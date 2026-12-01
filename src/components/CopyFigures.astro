@@ -1,0 +1,46 @@
+---
+/**
+ * The photographs of one copy section (service-copy.ts `figures`), drawn
+ * between the section's heading and its body. [slug].astro calls it in both
+ * places it draws a copy section, and a section with no figures never reaches
+ * it, so such a section is drawn exactly as it always was.
+ *
+ * Only the photographs are a component, on purpose. [slug].astro has a scoped
+ * stylesheet, so Astro puts its data-astro-cid attribute on every element in
+ * that template, including the section's wrapper, its measure div and its
+ * paragraphs. A section moved into a component of its own would lose that
+ * attribute and its markup would change on every page that has one. Keeping
+ * the wrapper and the paragraphs there is what leaves those pages as they were.
+ *
+ * Each photograph is a Plate: its alt text is the one sentence about the
+ * joinery, and the only visible words are the caption, which is the service
+ * name (a founder and Kas, 24 Nov 2026, K20). `label` is set to the same
+ * caption. Without it the enlarged photograph shows its alt text up to the
+ * first comma, which is a description under the picture, and descriptions
+ * under pictures came off on that instruction.
+ */
+import Plate from "./ds/Plate.astro";
+import type { Figure } from "../data/service-copy";
+
+interface Props {
+  items: Figure[];
+}
+
+const { items } = Astro.props;
+---
+
+<div style="max-width:var(--measure)">
+  {items.map((f) => (
+    <Plate
+      photo={f.src}
+      alt={f.alt}
+      width={f.width}
+      height={f.height}
+      ratio={`${f.width} / ${f.height}`}
+      subject={f.caption}
+      label={f.caption}
+      sizes="(max-width: 700px) 92vw, 420px"
+      style="max-width:420px;margin-bottom:var(--space-10)"
+    />
+  ))}
+</div>
