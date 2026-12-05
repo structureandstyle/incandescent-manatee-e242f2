@@ -138,8 +138,13 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
              alcoves may differ in width and matching details connect them
              (his built-in wardrobe guide, 24 Oct); "base cupboards with
              shelving above" is his live alcove page's own phrase, so the link
-             sentence is true of the live page. The alcove page's proposed
-             bedroom sentence (#88) is not reused.
+             sentence is true of the live page. Put in his "If you have X,
+             we'll Y" shape with "we" and "you" (K25), at the planning
+             session's request after the copy check of 5 Dec. It keeps "a
+             matching pair" and "even when one alcove is wider", so it is not
+             the alcove page's proposed bedroom sentence (#88), "If your
+             bedroom has a chimney breast, we'll design and fit a wardrobe
+             into each alcove beside it."
            - Loft rooms: wardrobes fit "under sloping ceilings" (Camden,
              23 Nov). Where the hanging and the drawers go under a slope is
              already on Camden, Islington, the walk-in page (#89), the walk-in
@@ -157,7 +162,7 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
         after: "cost",
         body: [
           [
-            "Wardrobes can fit into the alcoves either side of a chimney breast, as a matching pair even when one alcove is wider. If you'd rather have cupboards with shelving above, our ",
+            "If you have a chimney breast, we'll fit a matching pair of wardrobes into the alcoves either side, even when one alcove is wider. If you'd rather have cupboards with shelving above, our ",
             { href: "/alcove-units/", text: "alcove units" },
             " page covers those.",
           ],
@@ -193,12 +198,17 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
        other firms), and the depth and cost questions, which the walk-in page
        (#89) already answers.
 
-       Lifespan: his figure, "well beyond 10 years with normal use and care"
-       (Camden, 23 Nov), then the 10-year structural guarantee, which he put in
+       Lifespan: his own Camden sentence word for word (23 Nov; K4), "We
+       expect our fitted wardrobes to last well beyond 10 years with normal
+       use and care", then the 10-year structural guarantee, which he put in
        the same answer himself (K12 allows a trust fact the question invites;
-       K16 wants two or three sentences). The guarantee is in the words of
-       this page's own Guarantee row (Q35), not Camden's, so the live Camden
-       answer is not repeated.
+       K16 wants two or three sentences). The copy check of 5 Dec found our
+       "should last" softer than his "We expect" and the guarantee passive, so
+       the planning session asked for his sentence and the guarantee in "we":
+       "the structure and joinery for 10 years" is his Q35 as worded on the
+       home page FAQ and the cost guide. Camden asks the same question with
+       the same first sentence; it stays here as this page's main search
+       question (planning session, 5 Dec).
        Bespoke: he has not given a one-line definition of a bespoke wardrobe
        (his Camden answer to "What are bespoke fitted wardrobes?" is live there
        and is not reused whole), so this is our two-sentence draft from two of
@@ -216,7 +226,13 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
        hiring a carpenter?" are not repeated, and asked on a card. "Guarantee",
        the word this page uses; he wrote "warranty" there, and that card is
        open on the Islington link. No figures he left out (five million
-       pounds, the 2-year term). No comparison with other firms (Q29, Q59). */
+       pounds, the 2-year term). No comparison with other firms (Q29, Q59).
+       Its last sentence says what ours includes, as his Islington answer
+       ends ("We offer a 10-year structural warranty on our fitted joinery"),
+       added at the planning session's request on 5 Dec so the answer does
+       not only send the reader to check others. It is in this page's own
+       Guarantee row words (Q35, "the structural integrity of the joinery"),
+       so it is not the lifespan answer's sentence again. */
     faqs: [
       {
         q: "Where is the furniture made?",
@@ -232,7 +248,7 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
       },
       {
         q: "How long do fitted wardrobes last?",
-        a: "With normal use and care, our fitted wardrobes should last well beyond 10 years. The structural integrity of the joinery is guaranteed for 10 years.",
+        a: "We expect our fitted wardrobes to last well beyond 10 years with normal use and care. We guarantee the structure and joinery for 10 years.",
       },
       {
         q: "What is a bespoke wardrobe?",
@@ -240,7 +256,7 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
       },
       {
         q: "Who is the best for fitted wardrobes?",
-        a: "The best one for you is a company whose finished wardrobes and customer reviews you've seen for yourself. Before you choose, ask what its quote and guarantee include and whether it holds public liability insurance.",
+        a: "The best one for you is a company whose finished wardrobes and customer reviews you've seen for yourself. Before you choose, ask what its quote and guarantee include and whether it holds public liability insurance. Our guarantee covers the structural integrity of the joinery for 10 years.",
       },
     ],
   },
