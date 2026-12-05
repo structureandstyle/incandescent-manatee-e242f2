@@ -201,10 +201,12 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
        answer is not repeated.
        Bespoke: he has not given a one-line definition of a bespoke wardrobe
        (his Camden answer to "What are bespoke fitted wardrobes?" is live there
-       and is not reused), so this is our one-sentence draft from his own
-       words, "made to measure for your room" and the door style and finish
-       being the customer's choice (Camden, 23 Nov): the definition, then the
-       choice (K16), asked on a card. The page's opening already says how the
+       and is not reused whole), so this is our two-sentence draft from two of
+       his Camden phrases, "made to measure for your room" and the door style
+       and finish being the customer's choice (23 Nov): the definition, then
+       the choice (K16), asked on a card. The second sentence is not worded
+       "You choose the door style and finish.": that sentence is on the
+       alcove page (#88) word for word. The page's opening already says how the
        inside is planned, so the answer stops there. Our Camden line "designed for one room rather
        than bought in standard sizes" is not used: he replaced it.
        Best: answered as how to choose, from his Islington answer of 26 Nov
@@ -234,7 +236,7 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
       },
       {
         q: "What is a bespoke wardrobe?",
-        a: "A bespoke wardrobe is made to measure for your room. You choose the door style and finish.",
+        a: "A bespoke wardrobe is made to measure for your room. The door style and finish are your choice.",
       },
       {
         q: "Who is the best for fitted wardrobes?",
