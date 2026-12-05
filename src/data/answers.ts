@@ -340,6 +340,24 @@ export const ANSWERS = {
   walkInLShapeRoom: { value: null, about: "your smallest room for an L-shape" },
   walkInUShapeRoom: { value: null, about: "your smallest room for a U-shape" },
   walkInIslandRoom: { value: null, about: "your smallest room for an island" },
+  /**
+   * The fitted wardrobes service page, 5 December 2026 (ops research
+   * ss-money-pages-2026-12-05, PLAN.md section 3): three questions answered
+   * from Google's People also ask, a section on alcoves, loft rooms and
+   * walk-ins with a link to each page that covers them, and a second wardrobe
+   * review in the enquiry band, for him to read on its own review link (F2F
+   * ops clients/structure-and-style/fitted-wardrobes-preview/).
+   *
+   * No figure on the page waits on him (every one is his already), so this is
+   * the only key. It is in the page's gate (page-gates.ts), so while it is
+   * open /fitted-wardrobes/ is noindexed and out of the sitemap and, like any
+   * gated service page, out of the header, phone menu, footer and home page
+   * tiles on every page. This is the pillar page (15th for "fitted wardrobes
+   * north london" on 5 Dec), so ANSWER IT IN THE COMMIT THAT APPLIES HIS
+   * COMMENTS, before any merge, with the three alcove* and five walkIn* keys
+   * of the two branches below this one.
+   */
+  fittedWardrobesCheck: { value: null, about: "Kaspar has read the fitted wardrobes page (/fitted-wardrobes/) on the review link and his changes are in" },
 } as const satisfies Record<string, Answer>;
 
 export type QuestionKey = keyof typeof ANSWERS;

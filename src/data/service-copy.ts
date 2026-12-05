@@ -123,11 +123,87 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
        the days on site are the "On site" row, and scribing is the fitting
        section. The page is shorter by two headings and says the same things
        once. */
-    sections: [],
+    sections: [
+      /* NEW, 5 December 2026 (ops research ss-money-pages-2026-12-05, PLAN.md
+         section 3 item 2), waiting for his yes on the preview. One section,
+         three short paragraphs, each pointing to the page that covers that room
+         in full (K12: one sentence and a link where another page explains it).
+         It sits straight after the price, as the walk-in page's rooms section
+         does.
+
+         His facts only, in this page's own sentences (K11):
+           - Alcoves: wardrobes fit into alcoves (Camden, 23 Nov); the two
+             alcoves may differ in width and matching doors, heights and
+             handles connect them (his built-in wardrobe guide, 24 Oct). The
+             alcove page's proposed bedroom section (#88) and his guide's own
+             lines are not reused.
+           - Loft rooms: hanging where the ceiling is highest, drawers or
+             cupboards where it drops (Camden, 23 Nov; Islington, 26 Nov; his
+             guide). Worded apart from the walk-in page (#89), the walk-in
+             guide (#90) and his guide, which all carry the same fact.
+           - Walk-ins: he designs and fits them (his walk-in page). "Spare
+             bedroom" is not used: it is an open card on the walk-in page.
+         No link to /loft-wardrobes/ (not cleared by him) or the unpublished
+         walk-in guide. Nothing on over-bed wardrobes or sliding doors: he has
+         not said he fits them. */
+      {
+        meta: "Rooms",
+        heading: "Fitted wardrobes for alcoves, loft rooms and dressing rooms in north London",
+        after: "cost",
+        body: [
+          [
+            "We can fit a wardrobe into each alcove beside a chimney breast. Where one alcove is wider, both wardrobes can have matching doors, handles and heights, so they still look like a pair. If you'd rather have cupboards with open shelves above, our ",
+            { href: "/alcove-units/", text: "alcove units" },
+            " page covers those.",
+          ],
+          [
+            "Under the sloping ceiling of a loft room, we keep the tallest part for long coats and fit drawers or cupboards where it's low. Our ",
+            { href: "/journal/built-in-wardrobe-ideas/", text: "built-in wardrobe ideas" },
+            " guide shows how the doors and compartments work under a slope.",
+          ],
+          [
+            "If you can give a whole room to your clothes, we also design and fit ",
+            { href: "/walk-in-wardrobes/", text: "walk-in wardrobes" },
+            ".",
+          ],
+        ],
+      },
+    ],
     /* Three questions, his answers, 6 September 2026. The fourth, on the
        guarantee, came off: it repeated the "What happens afterwards" section
        word for word, and he wrote the new set as three. "Will you come back
-       if a door moves?" is now asked the way he phrased it. */
+       if a door moves?" is now asked the way he phrased it.
+
+       THE LAST THREE ARE OURS, 5 December 2026, waiting for his yes on the
+       preview. Each is a People also ask question Google showed on 5 Dec
+       (DataForSEO, desktop and mobile, from Belsize Park NW3; ops research
+       ss-money-pages-2026-12-05/serps-raw/), word for word:
+         - "How long do fitted wardrobes last?": "bespoke fitted wardrobes
+           london", desktop, 15:47 UTC.
+         - "What is a bespoke wardrobe?": "bespoke wardrobes london", desktop,
+           15:50 UTC, and "bespoke fitted wardrobes london", mobile, 16:06 UTC.
+         - "Who is the best for fitted wardrobes?": "fitted wardrobes", desktop,
+           15:52 UTC.
+       Left out: the IKEA, John Lewis, Wickes, B&Q and Howdens questions (about
+       other firms), and the depth and cost questions, which the walk-in page
+       (#89) already answers.
+
+       Lifespan: his figure, "well beyond 10 years with normal use and care"
+       (Camden, 23 Nov), and the 10-year structural guarantee he put in the
+       same answer himself (K12 allows a trust fact the question invites). The
+       live Camden answer is not repeated word for word.
+       Bespoke: he has not given a one-line definition of a bespoke wardrobe
+       (his Camden answer to "What are bespoke fitted wardrobes?" is live there
+       and is not reused), so this is our draft from his words "made to
+       measure" and the door style and finish being the customer's choice,
+       asked on a card. Our Camden line "rather than bought in standard sizes"
+       is not used: he replaced it.
+       Best: answered as how to choose, from his Islington answer of 26 Nov
+       (photos of completed projects, customer reviews, what the quote and
+       guarantee include, public liability insurance), in new sentences so the
+       live Islington answer is not repeated, and asked on a card. "Guarantee",
+       the word this page uses; he wrote "warranty" there, and that card is
+       open on the Islington link. No comparison with other firms (Q29, Q59). */
     faqs: [
       {
         q: "Where is the furniture made?",
@@ -140,6 +216,22 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
       {
         q: "How do I look after the finish?",
         a: "Care depends on the material and finish. We provide advice on how to clean and maintain your furniture, including which products to use and what to avoid.",
+      },
+      {
+        q: "How long do fitted wardrobes last?",
+        a: "With normal use and care, our fitted wardrobes should last well beyond 10 years. Their structure is covered by our 10-year guarantee.",
+      },
+      {
+        q: "What is a bespoke wardrobe?",
+        a: "A bespoke wardrobe is made to measure for one room, so its size, doors, finish and inside all follow your space and your choices. Every fitted wardrobe we design and fit is bespoke in that way.",
+      },
+      {
+        q: "Who is the best for fitted wardrobes?",
+        a: [
+          "The best one for you is a company you've checked first: photos of its finished work, its customer reviews and its public liability insurance. Then ask what the quote and the guarantee include. Photos of our finished work are in ",
+          { href: "/work/", text: "Recent work" },
+          ".",
+        ],
       },
     ],
   },
