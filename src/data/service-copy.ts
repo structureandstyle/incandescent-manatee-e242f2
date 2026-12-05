@@ -131,35 +131,40 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
          It sits straight after the price, as the walk-in page's rooms section
          does.
 
-         His facts only, in this page's own sentences (K11):
-           - Alcoves: wardrobes fit into alcoves (Camden, 23 Nov); the two
-             alcoves may differ in width and matching doors, heights and
-             handles connect them (his built-in wardrobe guide, 24 Oct). The
-             alcove page's proposed bedroom section (#88) and his guide's own
-             lines are not reused.
-           - Loft rooms: hanging where the ceiling is highest, drawers or
-             cupboards where it drops (Camden, 23 Nov; Islington, 26 Nov; his
-             guide). Worded apart from the walk-in page (#89), the walk-in
-             guide (#90) and his guide, which all carry the same fact.
+         His facts only, in this page's own sentences (K11), each kept to the
+         fact that says we fit it and a link, because the same detail already
+         sits on four or five other pages (the independent check of 5 Dec):
+           - Alcoves: wardrobes "fit into alcoves" (Camden, 23 Nov); the two
+             alcoves may differ in width and matching details connect them
+             (his built-in wardrobe guide, 24 Oct); "base cupboards with
+             shelving above" is his live alcove page's own phrase, so the link
+             sentence is true of the live page. The alcove page's proposed
+             bedroom sentence (#88) is not reused.
+           - Loft rooms: wardrobes fit "under sloping ceilings" (Camden,
+             23 Nov). Where the hanging and the drawers go under a slope is
+             already on Camden, Islington, the walk-in page (#89), the walk-in
+             guide (#90) and his wardrobe guide, so it is left to the guide.
            - Walk-ins: he designs and fits them (his walk-in page). "Spare
              bedroom" is not used: it is an open card on the walk-in page.
+             "Dressing rooms" is not in the heading: he has not used the word
+             himself and the paragraph does not need it.
          No link to /loft-wardrobes/ (not cleared by him) or the unpublished
          walk-in guide. Nothing on over-bed wardrobes or sliding doors: he has
          not said he fits them. */
       {
         meta: "Rooms",
-        heading: "Fitted wardrobes for alcoves, loft rooms and dressing rooms in north London",
+        heading: "Fitted wardrobes for alcoves, loft rooms and walk-ins in north London",
         after: "cost",
         body: [
           [
-            "We can fit a wardrobe into each alcove beside a chimney breast. Where one alcove is wider, both wardrobes can have matching doors, handles and heights, so they still look like a pair. If you'd rather have cupboards with open shelves above, our ",
+            "Wardrobes can fit into the alcoves either side of a chimney breast, as a matching pair even when one alcove is wider. If you'd rather have cupboards with shelving above, our ",
             { href: "/alcove-units/", text: "alcove units" },
             " page covers those.",
           ],
           [
-            "Under the sloping ceiling of a loft room, we keep the tallest part for long coats and fit drawers or cupboards where it's low. Our ",
+            "We can also fit wardrobes under the sloping ceiling of a loft room. Our ",
             { href: "/journal/built-in-wardrobe-ideas/", text: "built-in wardrobe ideas" },
-            " guide shows how the doors and compartments work under a slope.",
+            " guide shows how the hanging space and drawers are arranged under a slope.",
           ],
           [
             "If you can give a whole room to your clothes, we also design and fit ",
@@ -188,22 +193,27 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
        other firms), and the depth and cost questions, which the walk-in page
        (#89) already answers.
 
-       Lifespan: his figure, "well beyond 10 years with normal use and care"
-       (Camden, 23 Nov), and the 10-year structural guarantee he put in the
-       same answer himself (K12 allows a trust fact the question invites). The
-       live Camden answer is not repeated word for word.
+       Lifespan: his figure alone, "well beyond 10 years with normal use and
+       care" (Camden, 23 Nov). His Camden answer also names the 10-year
+       structural guarantee, but this page's Guarantee row already says it,
+       so it is not said twice here, and the live Camden answer is not
+       repeated.
        Bespoke: he has not given a one-line definition of a bespoke wardrobe
        (his Camden answer to "What are bespoke fitted wardrobes?" is live there
-       and is not reused), so this is our draft from his words "made to
-       measure" and the door style and finish being the customer's choice,
-       asked on a card. Our Camden line "rather than bought in standard sizes"
-       is not used: he replaced it.
+       and is not reused), so this is our one-sentence draft from his own
+       words, "made to measure for your room" and the door style and finish
+       being the customer's choice (Camden, 23 Nov), asked on a card. The
+       page's opening already says how the inside is planned, so the answer
+       stops at the definition. Our Camden line "designed for one room rather
+       than bought in standard sizes" is not used: he replaced it.
        Best: answered as how to choose, from his Islington answer of 26 Nov
        (photos of completed projects, customer reviews, what the quote and
        guarantee include, public liability insurance), in new sentences so the
-       live Islington answer is not repeated, and asked on a card. "Guarantee",
+       live Islington answer and Hampstead's "What should I check before
+       hiring a carpenter?" are not repeated, and asked on a card. "Guarantee",
        the word this page uses; he wrote "warranty" there, and that card is
-       open on the Islington link. No comparison with other firms (Q29, Q59). */
+       open on the Islington link. No figures he left out (five million
+       pounds, the 2-year term). No comparison with other firms (Q29, Q59). */
     faqs: [
       {
         q: "Where is the furniture made?",
@@ -219,19 +229,15 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
       },
       {
         q: "How long do fitted wardrobes last?",
-        a: "With normal use and care, our fitted wardrobes should last well beyond 10 years. Their structure is covered by our 10-year guarantee.",
+        a: "With normal use and care, our fitted wardrobes should last well beyond 10 years.",
       },
       {
         q: "What is a bespoke wardrobe?",
-        a: "A bespoke wardrobe is made to measure for one room, so its size, doors, finish and inside all follow your space and your choices. Every fitted wardrobe we design and fit is bespoke in that way.",
+        a: "A bespoke wardrobe is made to measure for your room, in the door style and finish you choose.",
       },
       {
         q: "Who is the best for fitted wardrobes?",
-        a: [
-          "The best one for you is a company you've checked first: photos of its finished work, its customer reviews and its public liability insurance. Then ask what the quote and the guarantee include. Photos of our finished work are in ",
-          { href: "/work/", text: "Recent work" },
-          ".",
-        ],
+        a: "The best one for you is a company whose finished wardrobes and customer reviews you've seen for yourself. Before you choose, ask what its quote and guarantee include and whether it holds public liability insurance.",
       },
     ],
   },
