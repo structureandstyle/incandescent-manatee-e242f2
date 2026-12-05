@@ -193,18 +193,19 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
        other firms), and the depth and cost questions, which the walk-in page
        (#89) already answers.
 
-       Lifespan: his figure alone, "well beyond 10 years with normal use and
-       care" (Camden, 23 Nov). His Camden answer also names the 10-year
-       structural guarantee, but this page's Guarantee row already says it,
-       so it is not said twice here, and the live Camden answer is not
-       repeated.
+       Lifespan: his figure, "well beyond 10 years with normal use and care"
+       (Camden, 23 Nov), then the 10-year structural guarantee, which he put in
+       the same answer himself (K12 allows a trust fact the question invites;
+       K16 wants two or three sentences). The guarantee is in the words of
+       this page's own Guarantee row (Q35), not Camden's, so the live Camden
+       answer is not repeated.
        Bespoke: he has not given a one-line definition of a bespoke wardrobe
        (his Camden answer to "What are bespoke fitted wardrobes?" is live there
        and is not reused), so this is our one-sentence draft from his own
        words, "made to measure for your room" and the door style and finish
-       being the customer's choice (Camden, 23 Nov), asked on a card. The
-       page's opening already says how the inside is planned, so the answer
-       stops at the definition. Our Camden line "designed for one room rather
+       being the customer's choice (Camden, 23 Nov): the definition, then the
+       choice (K16), asked on a card. The page's opening already says how the
+       inside is planned, so the answer stops there. Our Camden line "designed for one room rather
        than bought in standard sizes" is not used: he replaced it.
        Best: answered as how to choose, from his Islington answer of 26 Nov
        (photos of completed projects, customer reviews, what the quote and
@@ -229,11 +230,11 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
       },
       {
         q: "How long do fitted wardrobes last?",
-        a: "With normal use and care, our fitted wardrobes should last well beyond 10 years.",
+        a: "With normal use and care, our fitted wardrobes should last well beyond 10 years. The structural integrity of the joinery is guaranteed for 10 years.",
       },
       {
         q: "What is a bespoke wardrobe?",
-        a: "A bespoke wardrobe is made to measure for your room, in the door style and finish you choose.",
+        a: "A bespoke wardrobe is made to measure for your room. You choose the door style and finish.",
       },
       {
         q: "Who is the best for fitted wardrobes?",
