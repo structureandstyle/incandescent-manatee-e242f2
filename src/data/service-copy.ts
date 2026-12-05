@@ -283,7 +283,9 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
          advice, and nothing speaks for the council (rule K18). His one
          sentence runs to 32 words, so it is split in two to keep each under
          25; his closing clause is kept word for word after "This matters
-         most", which stands in for his "especially". He cut our "usually needs
+         most", which stands in for his "especially", and "the council"
+         reads "your council" because no council is named here (both named on
+         the card). He cut our "usually needs
          no planning permission" there, so nothing here says or implies it.
          This page covers several boroughs, so the one official link is the
          national list of listed buildings (Historic England, checked 5 Dec),
@@ -309,7 +311,7 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
         q: "Do you need planning permission for a walk-in wardrobe?",
         a: [
           { href: "https://historicengland.org.uk/listing/the-list/", text: "Check whether your home is listed" },
-          ". If it is, ask your council before work starts whether the joinery needs listed building consent. This matters most if fitting it involves removing or altering original skirting or wall panelling.",
+          ". If it is, ask your council before work starts whether the proposed joinery needs listed building consent. This matters most if fitting it involves removing or altering original skirting or wall panelling.",
         ],
       },
       {
