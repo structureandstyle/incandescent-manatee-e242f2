@@ -46,7 +46,11 @@ export const PAGE_GATES = {
   // The seven contracted service pages, all from the one template.
   "/fitted-wardrobes/": SERVICE_PAGE,
   "/walk-in-wardrobes/": SERVICE_PAGE,
-  "/alcove-units/": SERVICE_PAGE,
+  /* 5 Dec 2026: the alcove page's new copy waits for Kaspar on its own review
+     link, with two figures only he can give (answers.ts, the alcove* keys).
+     While any is open the page is noindexed and out of the menus; answer all
+     three before any merge. */
+  "/alcove-units/": [...SERVICE_PAGE, "alcoveUnitsCheck", "alcoveCupboardHeight", "alcoveWardrobesPrice"],
   "/fitted-wardrobe-cost/": SERVICE_PAGE,
   "/media-walls/": SERVICE_PAGE,
   "/bespoke-kitchens/": SERVICE_PAGE,
