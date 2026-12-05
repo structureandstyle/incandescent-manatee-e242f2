@@ -15,10 +15,10 @@
  * Prices appear ONLY in the priceTables and priceNotes of the cost guide,
  * transcribed from the client's pricing document of 31 Aug 2026, and in the
  * per-service price lines in site.ts from the same source. No other string
- * carries a figure beyond the confirmed £2,000 general minimum, with two
- * exceptions since 5 Dec 2026, each a People also ask answer repeating a
- * figure from those same sources: the alcove page's cost answer (£3,300) and
- * the walk-in page's cost answer (£2,300 and £5,000).
+ * carries a figure beyond the confirmed £2,000 general minimum, with one
+ * exception since 5 Dec 2026: the walk-in page's cost answer (£2,300 and
+ * £5,000), a People also ask answer repeating figures from those same
+ * sources.
  *
  * The manufacturing FAQ line appears exactly once on the site, on the fitted
  * wardrobes page, in the protocol's fixed wording. Do not repeat it anywhere
