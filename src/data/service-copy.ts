@@ -380,16 +380,22 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
          "fitted alcove wardrobes" about 70 (Google Ads, 5 Dec), and Search
          Console already shows this page at 14.3 for "alcove wardrobes north
          london" with no wardrobe text on it. His facts only: wardrobes fit into
-         alcoves, door style and finish are the customer's choice, long coats
-         and spare bedding (Camden, 23 Nov); the price movers are his fitted
-         wardrobe line (6 Sep). Whether he fits wardrobes in bedroom alcoves at
-         all, and his price, are the two cards. His Camden and Islington
-         sentences are not reused (rule K11). */
+         alcoves, door style and finish are the customer's choice (Camden, 23
+         Nov); the price movers are his fitted wardrobe line (6 Sep). The
+         examples were Camden's "long coats and spare bedding" until the copy
+         check of 5 Dec (rule K11): "shoes and bags" is from his built-in
+         wardrobe guide, "winter coats" is ours. The second and third
+         sentences were reworded the same day: Camden's wardrobe answer says
+         "You can choose the door style and finish, and we'll plan the hanging
+         space, shelves and drawers around what you need to store", and ours
+         was too close to it (K11, K12). Whether he fits wardrobes in bedroom
+         alcoves at all, and his price, are the two cards. His Camden and
+         Islington sentences are not reused (rule K11). */
       {
         meta: "Bedrooms",
         heading: "Alcove wardrobes for bedrooms in north London",
         body: [
-          "If your bedroom has a chimney breast, we'll design and fit a wardrobe into each alcove beside it. Inside, we plan hanging space, shelves and drawers around what you keep, such as long coats and spare bedding. You choose the door style and finish.",
+          "If your bedroom has a chimney breast, we'll design and fit a wardrobe into each alcove beside it. Inside, we lay out the space for what you keep, such as winter coats, shoes and bags. The door style and finish are your choice.",
           ["Alcove wardrobes start from ", { ask: "alcoveWardrobesPrice" }, ". Drawers, integrated lighting and the finish you choose move the price from there."],
         ],
       },
@@ -400,17 +406,21 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
        units london" on 5 Dec (desktop and mobile, from Belsize Park; ops
        research ss-money-pages-2026-12-05/serps-alcove.json). The fourth on
        that list, "How to make built-in alcove units?", is a DIY question and
-       is left out. Figures are his: the ceiling and cornice finish, the
-       cupboard height setting the split (drawing legend D) and the shelf
-       openings "for an initial layout" from his alcove guide (14 Oct); the
-       pair price, what it covers and "delivered and fitted" from his guide's
-       price panel. His guide gives no base cupboard height on purpose, so
+       is left out. Figures are his: the ceiling and cornice finish and the
+       cupboard height setting the split (drawing legend D), from his alcove
+       guide (14 Oct). His guide gives no base cupboard height on purpose, so
        that figure is an open question; if he would rather not give one, the
-       clause ", and is typically ..." comes out. "Worth it" is drafted from
-       his guide's layout section and asked on a card. The cost answer keeps
-       to his starting figure and spec (the question asks for one), a mover
-       after the price (protocol 12), and what the price row does not say:
-       delivered and fitted, the two-door and three-shelf spec, the quotation. */
+       clause ", and is typically ..." comes out. The shelf openings are not
+       repeated here: the built-in bookcases page carries them nearly word
+       for word (rule K12), so the answer links the guide's depth and spacing
+       section instead (copy check, 5 Dec). "Worth it" is drafted from his
+       guide's layout section and asked on a card. The cost answer carries no
+       figure, because the price row above has them all (copy check, 5 Dec):
+       only what the row does not say, "delivered and fitted" and the
+       two-door, three-shelf spec from his guide's price panel, and the fixed,
+       itemised quotation after the survey (site.ts, "a measured survey ...
+       gives a firm, itemised figure"). No drawings here: on a job that needs
+       design, drawings follow once the quotation is accepted (q13). */
     faqs: [
       {
         q: "How are uneven walls and skirting handled?",
@@ -433,16 +443,18 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
         a: [
           "Alcove units can run up to the ceiling, or stop beneath an existing cornice so the moulding stays visible. The base cupboard height sets the split between enclosed storage and open display, and is typically ",
           { ask: "alcoveCupboardHeight" },
-          ". For a first layout, shelf openings of around 250 to 350 mm suit books, and 350 to 450 mm or more suit larger pieces.",
+          ". Our alcove guide gives ",
+          { href: "/journal/alcove-units-guide/#sizes", text: "shelf spacing" },
+          " for books and for larger display pieces.",
         ],
       },
       {
         q: "Are alcove cupboards worth it?",
-        a: "They're worth it if you want cupboards and display shelves designed for the alcoves beside your fireplace. The cupboards keep things out of sight, and the shelves above take framed artwork and pieces you want on show.",
+        a: "Alcove cupboards are worth it when you want storage and display in the same alcove. The cupboards hide what you'd rather not show, and the shelves above take books and framed artwork.",
       },
       {
         q: "How much does alcove storage cost?",
-        a: "A pair of alcove units starts from £3,300 in melamine, delivered and fitted. That covers a two-door cupboard with three open shelves above in each alcove, up to about 1m wide. Drawers and integrated lighting add to it, and the measured survey turns it into a fixed, itemised quotation.",
+        a: "Each starting price covers a pair, delivered and fitted, with a two-door cupboard and three open shelves above in each alcove. After the measured survey, we give you a fixed, itemised quotation.",
       },
     ],
   },
