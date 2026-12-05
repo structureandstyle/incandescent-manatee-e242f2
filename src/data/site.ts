@@ -319,8 +319,13 @@ export const SERVICES: Service[] = [
     metaTitle: "Alcove units and shelving in north London",
     noMinimum: true,
     bandPrice: "Alcove units from £3,300 a pair",
+    /* 5 Dec 2026: "from £4,000 professionally sprayed" added, his sprayed MDF
+       pair price from the same pricing document (31 Aug 2026), already on the
+       cost guide's alcove table and in his alcove guide. Nothing else in the
+       line changed. Shown to him on the alcove page's review link before any
+       release (ops PLAN.md, ss-money-pages-2026-12-05, item 3). */
     price:
-      "From £3,300 for a pair of alcove units in melamine, from £3,600 hand-painted, and from £6,000 in oak veneer. Based on base cupboards with shelving over, up to about 1m per alcove. Shelving detail, drawers and lighting move it further.",
+      "From £3,300 for a pair of alcove units in melamine, from £3,600 hand-painted, from £4,000 professionally sprayed, and from £6,000 in oak veneer. Based on base cupboards with shelving over, up to about 1m per alcove. Shelving detail, drawers and lighting move it further.",
     title: "Alcove units and shelving",
     heading: "Alcove units, cupboards and shelving in north London",
     primary: "alcove units north london",

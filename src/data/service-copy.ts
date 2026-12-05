@@ -26,6 +26,19 @@
  * version of the shared template.
  */
 
+import type { QuestionKey } from "./answers";
+
+/**
+ * A paragraph or answer that needs more than plain words (5 Dec 2026, the
+ * alcove units page): plain runs, an inline link, or an open question that
+ * renders through <Value>, so it shows in <Ask> brackets until the client's
+ * answer lands in answers.ts. The key must also be in the page's gate
+ * (page-gates.ts), or verify fails the build. A plain string renders exactly
+ * as before, so pages that use none of this are unchanged.
+ */
+export type CopyPart = string | { href: string; text: string } | { ask: QuestionKey };
+export type CopyText = string | CopyPart[];
+
 export type ServiceCopy = {
   /** Body paragraphs rendered after the photography, before the spec sections. */
   intro: string[];
@@ -38,7 +51,7 @@ export type ServiceCopy = {
    */
   leads?: Record<string, string>;
   /** Extra sections. Set `after` to place one after a named shared section. */
-  sections: { meta: string; heading: string; body: string[]; after?: string }[];
+  sections: { meta: string; heading: string; body: CopyText[]; after?: string }[];
   /**
    * Guide-price tables, rendered directly after the cost section. Source:
    * the client's pricing document, 31 Aug 2026 (ops repo,
@@ -50,7 +63,7 @@ export type ServiceCopy = {
   /** Paragraphs rendered under the price tables. */
   priceNotes?: string[];
   /** Question-and-answer block. First sentence of every answer answers. */
-  faqs: { q: string; a: string }[];
+  faqs: { q: string; a: CopyText }[];
 };
 
 export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
@@ -223,13 +236,52 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
         /* The heading carries the phrase too, so it reaches an H2 rather than
            sitting in prose alone. Same edit as the intro, 5 Sep 2026. */
         heading: "Alcove cupboards, shelving and full-height runs",
-        /* His, 6 September 2026, one paragraph in place of our two. */
+        /* His, 6 September 2026, one paragraph in place of our two.
+           THE SECOND PARAGRAPH IS OURS, 5 December 2026 (ops research
+           ss-money-pages-2026-12-05, PLAN.md item 4), waiting for his yes on
+           the preview: the in-content link to his guide. The anchor is the
+           guide's own search, "alcove shelving ideas", so the guide answers
+           ideas searches and this page "alcove units london" (Search Console,
+           6 Nov to 3 Dec: Google preferred the guide for "alcove units"). */
         body: [
           "Alcove furniture can be designed in many different ways, from traditional base cupboards with shelving above to full-height cabinetry, open bookcases, display shelving and integrated media storage. Each design is tailored to the room and how the space will be used. Shelving, drawers, lighting and internal storage can all be incorporated, with painted, natural wood veneer and decorative finishes available to achieve anything from a traditional built-in look to a more contemporary design.",
+          ["Our guide to ", { href: "/journal/alcove-units-guide/", text: "alcove shelving ideas" }, " covers layouts, styles, materials and lighting."],
+        ],
+      },
+      /* PROPOSED, 5 December 2026: ours, shown on the preview as proposed,
+         with two closed cards (does he fit wardrobes in bedroom alcoves; his
+         starting price for a pair). If he says no, this whole section comes
+         out. Why: "alcove wardrobes" is about 140 London searches a month and
+         "fitted alcove wardrobes" about 70 (Google Ads, 5 Dec), and Search
+         Console already shows this page at 14.3 for "alcove wardrobes north
+         london" with no wardrobe text on it. His facts only: wardrobes fit into
+         alcoves, door style and finish are the customer's choice (Camden, 23
+         Nov); the two alcoves can differ in width (Islington, 26 Nov);
+         cupboards sit flush with the chimney breast or project beyond it (his
+         alcove guide). His Camden and Islington sentences are not reused
+         (rule K11). The price is an open question until he gives one. */
+      {
+        meta: "Bedrooms",
+        heading: "Alcove wardrobes for bedrooms in north London",
+        body: [
+          "If your bedroom has a chimney breast, we can design and fit a wardrobe into each alcove beside it. The two alcoves can differ in width, so each wardrobe is planned for its own side. The doors and finish can match across the pair.",
+          "Inside, we plan hanging space, shelves and drawers around what you keep, such as long coats and folded jumpers. The wardrobes can sit flush with the chimney breast or stand forward of it for more depth inside.",
+          ["Alcove wardrobes start from ", { ask: "alcoveWardrobesPrice" }, "."],
         ],
       },
     ],
-    /* The four questions stay; the four answers are his, 6 September 2026. */
+    /* The four questions stay; the four answers are his, 6 September 2026.
+       THE LAST THREE ARE OURS, 5 December 2026, waiting for his yes on the
+       preview. Each is a People also ask question Google showed for "alcove
+       units london" on 5 Dec (desktop and mobile, from Belsize Park; ops
+       research ss-money-pages-2026-12-05/serps-alcove.json). The fourth on
+       that list, "How to make built-in alcove units?", is a DIY question and
+       is left out. Figures are his: the ceiling and cornice finish and the
+       shelf openings from his alcove guide (14 Oct), the pair price, what it
+       covers and "delivered and fitted" from his pricing document and guide.
+       His guide gives no base cupboard height on purpose, so that figure is
+       an open question; if he would rather not give one, the sentence comes
+       out. "Worth it" is drafted in his register and asked on a card. */
     faqs: [
       {
         q: "How are uneven walls and skirting handled?",
@@ -246,6 +298,22 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
       {
         q: "How long does it take from survey to fitting?",
         a: "Lead time is typically 4 to 8 weeks, depending on the scope of the project, design requirements, chosen materials and our current schedule. Installation dates are confirmed as the project progresses.",
+      },
+      {
+        q: "How high should alcove units be?",
+        a: [
+          "Alcove units can run up to the ceiling, or stop just below an existing cornice so the moulding stays visible. The base cupboards are usually ",
+          { ask: "alcoveCupboardHeight" },
+          " high, with open shelves above. Between shelves, openings of around 250 to 350 mm suit books, and 350 to 450 mm or more suit larger display pieces.",
+        ],
+      },
+      {
+        q: "Are alcove cupboards worth it?",
+        a: "They're worth it if you want storage that fits each recess exactly and finishes the wall around the fireplace. The cupboards keep things like board games and paperwork out of sight, while the shelves above take books and display.",
+      },
+      {
+        q: "How much does alcove storage cost?",
+        a: "Our guide prices for a pair of alcove units start from £3,300 in melamine, delivered and fitted. That price covers a two-door cupboard with three open shelves above in each alcove, up to about 1m wide. Drawers, integrated lighting and full-height joinery add to it, and the measured survey turns it into a fixed, itemised quotation.",
       },
     ],
   },

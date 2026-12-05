@@ -17,6 +17,7 @@
  */
 import Base from "../layouts/Base.astro";
 import Value from "../components/Value.astro";
+import CopyParts from "../components/CopyParts.astro";
 import Wrap from "../components/ds/Wrap.astro";
 import Display from "../components/ds/Display.astro";
 import Kicker from "../components/ds/Kicker.astro";
@@ -462,7 +463,7 @@ const SECTIONS: Section[] = [
             <SectionHead meta={sec.meta} level={4}>{sec.heading}</SectionHead>
             <div style="max-width:var(--measure)">
               {sec.body.map((p, i) => (
-                <p style={i ? "margin-top:var(--space-10)" : undefined}>{p}</p>
+                <p style={i ? "margin-top:var(--space-10)" : undefined}>{typeof p === "string" ? p : <CopyParts parts={p} />}</p>
               ))}
             </div>
           </Wrap>
@@ -475,7 +476,7 @@ const SECTIONS: Section[] = [
         <SectionHead meta={sec.meta} level={4}>{sec.heading}</SectionHead>
         <div style="max-width:var(--measure)">
           {sec.body.map((p, i) => (
-            <p style={i ? "margin-top:var(--space-10)" : undefined}>{p}</p>
+            <p style={i ? "margin-top:var(--space-10)" : undefined}>{typeof p === "string" ? p : <CopyParts parts={p} />}</p>
           ))}
         </div>
       </Wrap>
@@ -505,7 +506,7 @@ const SECTIONS: Section[] = [
       <Wrap style="padding-bottom:var(--section-y)">
         <SectionHead meta="Questions" scribe>Asked before enquiring</SectionHead>
         <div style="margin-top:var(--space-12);max-width:var(--measure);border-bottom:var(--rule-hair)">
-          {copy.faqs.map((f) => <Faq q={f.q}>{f.a}</Faq>)}
+          {copy.faqs.map((f) => <Faq q={f.q}>{typeof f.a === "string" ? f.a : <CopyParts parts={f.a} />}</Faq>)}
         </div>
       </Wrap>
     )}
