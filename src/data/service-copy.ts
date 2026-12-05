@@ -60,8 +60,10 @@ export type ServiceCopy = {
    * off the page pending a ruling (see the ops notes).
    */
   priceTables?: { title: string; note: string; columns: string[]; rows: string[][] }[];
-  /** Paragraphs rendered under the price tables. */
-  priceNotes?: string[];
+  /** Paragraphs rendered under the price tables. A CopyText since 5 Dec 2026
+   *  (the cost guide's link to the walk-in page); plain strings render as
+   *  before. */
+  priceNotes?: CopyText[];
   /** Question-and-answer block. First sentence of every answer answers. */
   faqs: { q: string; a: CopyText }[];
 };
@@ -163,6 +165,57 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
       "after": "Rails, runners and hinges carry the daily traffic, and each carries its manufacturer's warranty.",
     },
     sections: [
+      /* NEW, 5 December 2026 (ops research ss-money-pages-2026-12-05, PLAN.md
+         section 2, items 1 and 2), waiting for his yes on the preview. Both
+         sit straight after the price (after: "cost"), whose "What moves it"
+         row already names the size of the room and the number of fitted runs.
+
+         The rooms: his own opening above names loft rooms, box rooms and
+         eaves, and it stays as he wrote it; this says only what we plan in
+         them. The loft facts are his (Camden, 23 Nov; Islington, 26 Nov:
+         hanging where the ceiling is highest, low drawers or cupboards under
+         the slopes, pull-out drawers for the deep spaces), in this page's own
+         sentences, not copied from those area pages (rule K11). The spare
+         bedroom line adds no detail he has not given: his H1 and description
+         already offer dressing rooms. */
+      {
+        meta: "Rooms",
+        heading: "Walk-in wardrobes for loft rooms and spare rooms in north London",
+        after: "cost",
+        body: [
+          "In a loft room, we'll put the hanging space where the ceiling is highest, with low drawers or cupboards under the slopes. Pull-out drawers make the deep space under the eaves easier to reach.",
+          "If you have a box room or spare bedroom, we can turn it into a dressing room, with a layout to suit its size.",
+        ],
+      },
+      /* The layouts: four of the six walk-in pages above this one on Google
+         give a room size for each layout; this page gave none. Every size is
+         his to give, so each is an open question (answers.ts, walkIn* keys)
+         with a closed card on the preview that also asks whether he fits that
+         layout at all. Nothing he has written says he fits a U-shape or an
+         island; his wardrobe guide covers an L-shaped run, and its corner
+         line ("the corner needs a planned access arrangement. Clothes,
+         shelves and drawers must remain reachable") is the third sentence. */
+      {
+        meta: "Layouts",
+        heading: "Walk-in wardrobe layouts and room sizes",
+        after: "cost",
+        body: [
+          [
+            "A single-wall walk-in runs along one wall and needs a room of at least ",
+            { ask: "walkInSingleWallRoom" },
+            ". An L-shape uses two walls that meet in a corner and needs at least ",
+            { ask: "walkInLShapeRoom" },
+            ". We plan the corner so clothes, shelves and drawers stay easy to reach.",
+          ],
+          [
+            "A U-shape uses three walls and needs at least ",
+            { ask: "walkInUShapeRoom" },
+            ". An island adds a unit in the middle, with room to walk round it, and needs at least ",
+            { ask: "walkInIslandRoom" },
+            ".",
+          ],
+        ],
+      },
       {
         meta: "Planning",
         heading: "Designed around what you keep",
@@ -201,6 +254,58 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
       {
         q: "What do you need from us before fitting?",
         a: "Clear personal belongings from the area being fitted and make sure we can reach it. Anything project-specific is agreed before installation, and floors and the surrounding area are protected before work starts.",
+      },
+      /* THE LAST THREE ARE OURS, 5 December 2026, waiting for his yes on the
+         preview. Each is a People also ask question Google showed for "walk in
+         wardrobes london" on 5 Dec (mobile, from Belsize Park; ops research
+         ss-money-pages-2026-12-05/serps-mobile-and-walkin.json), word for word.
+         The fourth on that list, "Does Wickes do fitted wardrobes?", is about
+         another firm and is left out.
+
+         Depth: his figures and hedges from the built-in wardrobe guide's
+         dimensions table (24 Oct): hinged, often around 600 to 650 mm overall;
+         around 550 to 600 mm clear inside for hanging; around 350 to 400 mm for
+         folded clothes; "Final sizes depend on your clothing, reach, room and
+         selected fittings".
+
+         Planning: his Islington answer (26 Nov: ask the council before work
+         starts whether the joinery needs listed building consent, especially
+         if fitting it alters original skirting or wall panelling). He cut our
+         "usually needs no planning permission" there, so nothing here says or
+         implies it, and nothing speaks for the council (rule K18). This page
+         covers several boroughs, so the one official link is the national
+         list of listed buildings (Historic England, checked 5 Dec), not one
+         council's page. Drafted from his words, so it is a card on the
+         preview.
+
+         Cost: the question asks about built-in wardrobes, so the first
+         sentence answers with his fitted wardrobe start (pricing document,
+         31 Aug: two doors in melamine from £2,300, the cost guide's own
+         description) and this page's walk-in start (6 Sep), then the cost
+         guide, which Google already picks for cost searches. */
+      {
+        q: "What is the depth of a built-in wardrobe?",
+        a: [
+          "A built-in wardrobe with hinged doors is often around 600 to 650 mm deep overall, with around 550 to 600 mm inside for hanging. Shelves for folded clothes can be shallower, at around 350 to 400 mm, and the final sizes depend on your clothes and the room. Our ",
+          { href: "/journal/built-in-wardrobe-ideas/", text: "guide to built-in wardrobe ideas" },
+          " lists the other starting sizes.",
+        ],
+      },
+      {
+        q: "Do you need planning permission for a walk-in wardrobe?",
+        a: [
+          "Your council decides whether your plans need permission, so ask them before work starts. If your home is listed, also ask whether the joinery needs listed building consent, especially if fitting it alters original skirting or wall panelling. You can ",
+          { href: "https://historicengland.org.uk/listing/the-list/", text: "check whether your home is listed" },
+          " online.",
+        ],
+      },
+      {
+        q: "How much does a built-in wardrobe cost in the UK?",
+        a: [
+          "Our built-in wardrobes start from £2,300 for two doors in melamine, and our walk-in wardrobes from around £5,000. Prices by size and finish are in our ",
+          { href: "/fitted-wardrobe-cost/", text: "fitted wardrobe cost guide" },
+          ".",
+        ],
       },
     ],
   },
@@ -444,7 +549,16 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
          generally start at £2,000 of value", which put a £2,000 start beside a
          service whose own page says £5,000 (Kaspar, 6 Sep). Now the walk-in
          page's own figure. */
-      "These tables cover fitted wardrobes and alcove units. Walk-in wardrobe cost is worked out per room instead, because a dressing room is priced by what goes into it rather than by door count; walk-in wardrobes typically start from around £5,000.",
+      /* 5 Dec 2026 (ops research ss-money-pages-2026-12-05, PLAN.md section 2
+         item 4): a link on the words "walk-in wardrobes" to /walk-in-wardrobes/,
+         which got in-content links from only 3 of the site's 21 pages. Every
+         word is unchanged. Kaspar sees it, with the before and after, as one
+         card on the walk-in page's review link; it waits for his yes there. */
+      [
+        "These tables cover fitted wardrobes and alcove units. Walk-in wardrobe cost is worked out per room instead, because a dressing room is priced by what goes into it rather than by door count; ",
+        { href: "/walk-in-wardrobes/", text: "walk-in wardrobes" },
+        " typically start from around £5,000.",
+      ],
     ],
     leads: {
       "cost": "This page is the whole answer: the range, what moves it, and what the number includes.",

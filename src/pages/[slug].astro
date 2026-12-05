@@ -453,7 +453,7 @@ const SECTIONS: Section[] = [
               </div>
             ))}
             {copy.priceNotes?.map((n) => (
-              <p style="max-width:var(--measure);margin-top:var(--space-8);font-size:var(--type-body-sm);color:var(--text-quiet)">{n}</p>
+              <p style="max-width:var(--measure);margin-top:var(--space-8);font-size:var(--type-body-sm);color:var(--text-quiet)">{typeof n === "string" ? n : <CopyParts parts={n} />}</p>
             ))}
           </Wrap>
         )}
