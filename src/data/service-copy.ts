@@ -204,9 +204,11 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
        the same answer himself (K12 allows a trust fact the question invites;
        K16 wants two or three sentences). The copy check of 5 Dec found our
        "should last" softer than his "We expect" and the guarantee passive, so
-       the planning session asked for his sentence and the guarantee in "we":
-       "the structure and joinery for 10 years" is his Q35 as worded on the
-       home page FAQ and the cost guide. Camden asks the same question with
+       the planning session asked for his sentence and the guarantee in "we".
+       The guarantee is in his own later words for this page, "the structural
+       integrity of the joinery" (Q35, reworded by him on 6 Sep to replace
+       "the structure and joinery", which the home page FAQ and the cost guide
+       still carry). Camden asks the same question with
        the same first sentence; it stays here as this page's main search
        question (planning session, 5 Dec).
        Bespoke: he has not given a one-line definition of a bespoke wardrobe
@@ -227,12 +229,12 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
        the word this page uses; he wrote "warranty" there, and that card is
        open on the Islington link. No figures he left out (five million
        pounds, the 2-year term). No comparison with other firms (Q29, Q59).
-       Its last sentence says what ours includes, as his Islington answer
-       ends ("We offer a 10-year structural warranty on our fitted joinery"),
-       added at the planning session's request on 5 Dec so the answer does
-       not only send the reader to check others. It is in this page's own
-       Guarantee row words (Q35, "the structural integrity of the joinery"),
-       so it is not the lifespan answer's sentence again. */
+       Its last sentence says what ours includes: his own closing line from
+       that Islington answer, "We offer a 10-year structural warranty on our
+       fitted joinery", with "guarantee", this page's word, for "warranty".
+       Added at the planning session's request on 5 Dec so the answer does
+       not only send the reader to check others. It is a different sentence
+       from the lifespan answer's guarantee line. */
     faqs: [
       {
         q: "Where is the furniture made?",
@@ -248,7 +250,7 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
       },
       {
         q: "How long do fitted wardrobes last?",
-        a: "We expect our fitted wardrobes to last well beyond 10 years with normal use and care. We guarantee the structure and joinery for 10 years.",
+        a: "We expect our fitted wardrobes to last well beyond 10 years with normal use and care. We guarantee the structural integrity of the joinery for 10 years.",
       },
       {
         q: "What is a bespoke wardrobe?",
@@ -256,7 +258,7 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
       },
       {
         q: "Who is the best for fitted wardrobes?",
-        a: "The best one for you is a company whose finished wardrobes and customer reviews you've seen for yourself. Before you choose, ask what its quote and guarantee include and whether it holds public liability insurance. Our guarantee covers the structural integrity of the joinery for 10 years.",
+        a: "The best one for you is a company whose finished wardrobes and customer reviews you've seen for yourself. Before you choose, ask what its quote and guarantee include and whether it holds public liability insurance. We offer a 10-year structural guarantee on our fitted joinery.",
       },
     ],
   },
