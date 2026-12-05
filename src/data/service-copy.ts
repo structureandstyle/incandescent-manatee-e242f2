@@ -259,14 +259,18 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
          Nov); the price movers are his fitted wardrobe line (6 Sep). The
          examples were Camden's "long coats and spare bedding" until the copy
          check of 5 Dec (rule K11): "shoes and bags" is from his built-in
-         wardrobe guide, "winter coats" is ours. Whether he fits wardrobes in
-         bedroom alcoves at all, and his price, are the two cards. His Camden
-         and Islington sentences are not reused (rule K11). */
+         wardrobe guide, "winter coats" is ours. The second and third
+         sentences were reworded the same day: Camden's wardrobe answer says
+         "You can choose the door style and finish, and we'll plan the hanging
+         space, shelves and drawers around what you need to store", and ours
+         was too close to it (K11, K12). Whether he fits wardrobes in bedroom
+         alcoves at all, and his price, are the two cards. His Camden and
+         Islington sentences are not reused (rule K11). */
       {
         meta: "Bedrooms",
         heading: "Alcove wardrobes for bedrooms in north London",
         body: [
-          "If your bedroom has a chimney breast, we'll design and fit a wardrobe into each alcove beside it. Inside, we plan hanging space, shelves and drawers around what you keep, such as winter coats, shoes and bags. You choose the door style and finish.",
+          "If your bedroom has a chimney breast, we'll design and fit a wardrobe into each alcove beside it. Inside, we lay out the space for what you keep, such as winter coats, shoes and bags. The door style and finish are your choice.",
           ["Alcove wardrobes start from ", { ask: "alcoveWardrobesPrice" }, ". Drawers, integrated lighting and the finish you choose move the price from there."],
         ],
       },
@@ -288,8 +292,10 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
        guide's layout section and asked on a card. The cost answer carries no
        figure, because the price row above has them all (copy check, 5 Dec):
        only what the row does not say, "delivered and fitted" and the
-       two-door, three-shelf spec from his guide's price panel, and the
-       drawings with a fixed, itemised quotation (his questionnaire, q20). */
+       two-door, three-shelf spec from his guide's price panel, and the fixed,
+       itemised quotation after the survey (site.ts, "a measured survey ...
+       gives a firm, itemised figure"). No drawings here: on a job that needs
+       design, drawings follow once the quotation is accepted (q13). */
     faqs: [
       {
         q: "How are uneven walls and skirting handled?",
@@ -312,9 +318,9 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
         a: [
           "Alcove units can run up to the ceiling, or stop beneath an existing cornice so the moulding stays visible. The base cupboard height sets the split between enclosed storage and open display, and is typically ",
           { ask: "alcoveCupboardHeight" },
-          ". Our alcove guide suggests ",
+          ". Our alcove guide gives ",
           { href: "/journal/alcove-units-guide/#sizes", text: "shelf spacing" },
-          " for books and larger display pieces.",
+          " for books and for larger display pieces.",
         ],
       },
       {
@@ -323,7 +329,7 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
       },
       {
         q: "How much does alcove storage cost?",
-        a: "Our guide prices are for a pair, delivered and fitted, with a two-door cupboard and three open shelves above in each alcove. After the measured survey, we send drawings of the agreed design with a fixed, itemised quotation.",
+        a: "Each starting price covers a pair, delivered and fitted, with a two-door cupboard and three open shelves above in each alcove. After the measured survey, we give you a fixed, itemised quotation.",
       },
     ],
   },
