@@ -336,10 +336,10 @@ export const ANSWERS = {
    * his. Each `about` is phrased to read in place inside its <Ask> bracket.
    */
   walkInWardrobesCheck: { value: null, about: "Kaspar has read the walk-in wardrobes page (/walk-in-wardrobes/) on the review link and his changes are in" },
-  walkInSingleWallRoom: { value: null, about: "your smallest room for a single wall" },
-  walkInLShapeRoom: { value: null, about: "your smallest room for an L-shape" },
-  walkInUShapeRoom: { value: null, about: "your smallest room for a U-shape" },
-  walkInIslandRoom: { value: null, about: "your smallest room for an island" },
+  walkInSingleWallRoom: { value: null, about: "single-wall room size" },
+  walkInLShapeRoom: { value: null, about: "L-shape room size" },
+  walkInUShapeRoom: { value: null, about: "U-shape room size" },
+  walkInIslandRoom: { value: null, about: "island room size" },
 } as const satisfies Record<string, Answer>;
 
 export type QuestionKey = keyof typeof ANSWERS;
