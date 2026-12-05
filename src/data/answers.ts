@@ -326,10 +326,11 @@ export const ANSWERS = {
    * All five keys are in the page's gate (page-gates.ts), so while any is open
    * /walk-in-wardrobes/ is noindexed and out of the sitemap and, like any gated
    * service page, out of the header, phone menu, footer and home page tiles.
-   * The live page ranks 8th on desktop for "walk in wardrobes london" (5 Dec),
-   * so ANSWER ALL FIVE IN THE COMMIT THAT APPLIES HIS COMMENTS, before any
-   * merge. If he does not fit one of the four layouts, take its sentence out of
-   * service-copy.ts and its key out of here and the gate in the same commit.
+   * The live page was 8th in one desktop check for "walk in wardrobes london"
+   * on 5 Dec (absent on mobile), so ANSWER ALL FIVE IN THE COMMIT THAT
+   * APPLIES HIS COMMENTS, before any merge. If he does not fit one of the four
+   * layouts, take its sentence out of service-copy.ts and its key out of here
+   * and the gate in the same commit.
    *
    * No provisional values on purpose: no other firm's room sizes stand in for
    * his. Each `about` is phrased to read in place inside its <Ask> bracket.

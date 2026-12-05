@@ -15,7 +15,10 @@
  * Prices appear ONLY in the priceTables and priceNotes of the cost guide,
  * transcribed from the client's pricing document of 31 Aug 2026, and in the
  * per-service price lines in site.ts from the same source. No other string
- * carries a figure beyond the confirmed £2,000 general minimum.
+ * carries a figure beyond the confirmed £2,000 general minimum, with two
+ * exceptions since 5 Dec 2026, each a People also ask answer repeating a
+ * figure from those same sources: the alcove page's cost answer (£3,300) and
+ * the walk-in page's cost answer (£2,300 and £5,000).
  *
  * The manufacturing FAQ line appears exactly once on the site, on the fitted
  * wardrobes page, in the protocol's fixed wording. Do not repeat it anywhere
@@ -174,17 +177,19 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
          eaves, and it stays as he wrote it; this says only what we plan in
          them. The loft facts are his (Camden, 23 Nov; Islington, 26 Nov:
          hanging where the ceiling is highest, low drawers or cupboards under
-         the slopes, pull-out drawers for the deep spaces), in this page's own
-         sentences, not copied from those area pages (rule K11). The spare
-         bedroom line adds no detail he has not given: his H1 and description
-         already offer dressing rooms. */
+         the slopes, pull-out drawers for the deep spaces), reworded for this
+         page with his "can" kept, so none of his area page lines is repeated
+         (rule K11; the independent check of 5 Dec caught a first draft that
+         was too close to Islington's). "Box room" and "dressing room" are his
+         words; "spare bedroom" is not, so it is a closed card on the preview
+         and comes out if he does not take that work on. */
       {
         meta: "Rooms",
-        heading: "Walk-in wardrobes for loft rooms and spare rooms in north London",
+        heading: "Walk-in wardrobes for loft rooms and box rooms in north London",
         after: "cost",
         body: [
-          "In a loft room, we'll put the hanging space where the ceiling is highest, with low drawers or cupboards under the slopes. Pull-out drawers make the deep space under the eaves easier to reach.",
-          "If you have a box room or spare bedroom, we can turn it into a dressing room, with a layout to suit its size.",
+          "In a loft room, we can put the rails where the roof is highest and use the low sides for drawers and cupboards. Where the space under the eaves runs deep, pull-out drawers can save you reaching to the back.",
+          "If you have a box room or a spare bedroom, we can turn it into a dressing room.",
         ],
       },
       /* The layouts: four of the six walk-in pages above this one on Google
@@ -268,9 +273,10 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
          folded clothes; "Final sizes depend on your clothing, reach, room and
          selected fittings".
 
-         Planning: his Islington answer (26 Nov: ask the council before work
-         starts whether the joinery needs listed building consent, especially
-         if fitting it alters original skirting or wall panelling). He cut our
+         Planning: his Islington answer (26 Nov: check whether the home is
+         listed, then ask the council before work starts whether the joinery
+         needs listed building consent, especially if fitting it alters
+         original skirting or wall panelling), in his order. He cut our
          "usually needs no planning permission" there, so nothing here says or
          implies it, and nothing speaks for the council (rule K18). This page
          covers several boroughs, so the one official link is the national
@@ -280,9 +286,11 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
 
          Cost: the question asks about built-in wardrobes, so the first
          sentence answers with his fitted wardrobe start (pricing document,
-         31 Aug: two doors in melamine from £2,300, the cost guide's own
-         description) and this page's walk-in start (6 Sep), then the cost
-         guide, which Google already picks for cost searches. */
+         31 Aug: two doors up to 1.2m in melamine from £2,300, the cost
+         guide's first row) and this page's walk-in start in his words (6 Sep:
+         "typically start from around £5,000"), then the cost guide. Semrush
+         listed the cost guide 8th for "walk in wardrobe cost" on 23 Nov,
+         though a live check that day did not find it in the top 26. */
       {
         q: "What is the depth of a built-in wardrobe?",
         a: [
@@ -294,15 +302,15 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
       {
         q: "Do you need planning permission for a walk-in wardrobe?",
         a: [
-          "Your council decides whether your plans need permission, so ask them before work starts. If your home is listed, also ask whether the joinery needs listed building consent, especially if fitting it alters original skirting or wall panelling. You can ",
+          "Your council decides whether your plans need permission, so ask them before work starts. You can ",
           { href: "https://historicengland.org.uk/listing/the-list/", text: "check whether your home is listed" },
-          " online.",
+          " online. If it is, ask whether the joinery needs listed building consent, especially if fitting it alters original skirting or wall panelling.",
         ],
       },
       {
         q: "How much does a built-in wardrobe cost in the UK?",
         a: [
-          "Our built-in wardrobes start from £2,300 for two doors in melamine, and our walk-in wardrobes from around £5,000. Prices by size and finish are in our ",
+          "Our built-in wardrobes start from £2,300 for two doors up to 1.2m wide in melamine, and our walk-in wardrobes typically from around £5,000. Prices by size and finish are in our ",
           { href: "/fitted-wardrobe-cost/", text: "fitted wardrobe cost guide" },
           ".",
         ],
