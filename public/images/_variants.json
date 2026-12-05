@@ -575,5 +575,35 @@
   400,
   640,
   900
+ ],
+ "/images/journal/walk-in-wardrobe-eaves.webp": [
+  400,
+  640,
+  900,
+  1280
+ ],
+ "/images/journal/walk-in-wardrobe-facing-runs.webp": [
+  400,
+  640,
+  900,
+  1280
+ ],
+ "/images/journal/walk-in-wardrobe-island.webp": [
+  400,
+  640,
+  900,
+  1280
+ ],
+ "/images/journal/walk-in-wardrobe-open-fronts.webp": [
+  400,
+  640,
+  900,
+  1280
+ ],
+ "/images/journal/walk-in-wardrobe-u-shape.webp": [
+  400,
+  640,
+  900,
+  1280
  ]
 }
