@@ -283,8 +283,9 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
        that figure is an open question; if he would rather not give one, the
        clause ", and is typically ..." comes out. "Worth it" is drafted from
        his guide's layout section and asked on a card. The cost answer keeps
-       to the starting figure (the question asks for one) plus what the price
-       row does not say. */
+       to his starting figure and spec (the question asks for one), a mover
+       after the price (protocol 12), and what the price row does not say:
+       delivered and fitted, the two-door and three-shelf spec, the quotation. */
     faqs: [
       {
         q: "How are uneven walls and skirting handled?",
@@ -312,11 +313,11 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
       },
       {
         q: "Are alcove cupboards worth it?",
-        a: "They're worth it if you want cupboards and display shelves designed for the alcoves beside your fireplace. The cupboards keep things out of sight, and the shelves above take framed pictures and pieces you want on show.",
+        a: "They're worth it if you want cupboards and display shelves designed for the alcoves beside your fireplace. The cupboards keep things out of sight, and the shelves above take framed artwork and pieces you want on show.",
       },
       {
         q: "How much does alcove storage cost?",
-        a: "A pair of alcove units starts from £3,300 in melamine, delivered and fitted. That covers a two-door cupboard with three open shelves above in each alcove. The measured survey then turns it into a fixed, itemised quotation for your design.",
+        a: "A pair of alcove units starts from £3,300 in melamine, delivered and fitted. That covers a two-door cupboard with three open shelves above in each alcove, up to about 1m wide. Drawers and integrated lighting add to it, and the measured survey turns it into a fixed, itemised quotation.",
       },
     ],
   },
