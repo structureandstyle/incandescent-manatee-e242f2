@@ -216,9 +216,10 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
        and is not reused whole), so this is our two-sentence draft from two of
        his Camden phrases, "made to measure for your room" and the door style
        and finish being the customer's choice (23 Nov): the definition, then
-       the choice (K16), asked on a card. The second sentence is not worded
-       "You choose the door style and finish.": that sentence is on the
-       alcove page (#88) word for word. The page's opening already says how the
+       the choice (K16), asked on a card. The second sentence matches no
+       other page: the alcove page (#88, e06d485) now ends its bedroom line
+       "The door style and finish are your choice.", and Camden says "You can
+       choose the door style and finish". The page's opening already says how the
        inside is planned, so the answer stops there. Our Camden line "designed for one room rather
        than bought in standard sizes" is not used: he replaced it.
        Best: answered as how to choose, from his Islington answer of 26 Nov
@@ -254,7 +255,7 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
       },
       {
         q: "What is a bespoke wardrobe?",
-        a: "A bespoke wardrobe is made to measure for your room. The door style and finish are your choice.",
+        a: "A bespoke wardrobe is made to measure for your room. You choose its door style and finish.",
       },
       {
         q: "Who is the best for fitted wardrobes?",
