@@ -189,7 +189,7 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
         heading: "Walk-in wardrobes for loft rooms and box rooms in north London",
         after: "cost",
         body: [
-          "If you have a loft room, we'll plan the walk-in around the sloping ceiling, with hanging space where it's highest.",
+          "If you have a loft room, we'll plan the walk-in around the sloping ceiling and can put hanging space where it's highest.",
           "If you have a box room or a spare bedroom, we can turn it into a dressing room.",
         ],
       },
@@ -197,11 +197,13 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
          each layout needs, and this page gave no size. Every size is his to
          give, so each is an open question (answers.ts, walkIn* keys) with a
          closed card on the preview that also asks whether he fits that
-         layout at all. Sizes vary by room, so the sentences say "normally"
-         and "would" (rule K9). Nothing he has written says he fits a U-shape
-         or an island; his wardrobe guide covers an L-shaped run, and its
-         corner line ("the corner needs a planned access arrangement. Clothes,
-         shelves and drawers must remain reachable") is the third sentence. */
+         layout at all. Sizes vary by room, so each paragraph says
+         "normally" once (rule K9), and the layout names are not explained
+         (rule K8). Nothing he has written says he fits a U-shape or an
+         island; his wardrobe guide covers an L-shaped run, and its corner
+         line ("the corner needs a planned access arrangement. Clothes,
+         shelves and drawers must remain reachable") is the third sentence,
+         with his "remain reachable" kept. */
       {
         meta: "Layouts",
         heading: "Walk-in wardrobe layouts and room sizes in north London",
@@ -210,14 +212,14 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
           [
             "We'd normally plan a single-wall walk-in for a room from ",
             { ask: "walkInSingleWallRoom" },
-            ". An L-shape turns one corner and would need a room from ",
+            ", and an L-shape for a room from ",
             { ask: "walkInLShapeRoom" },
-            ". We plan that corner so clothes, shelves and drawers stay easy to reach.",
+            ". We plan the corner so clothes, shelves and drawers remain reachable.",
           ],
           [
-            "We'd plan a U-shape, along three walls, for a room from ",
+            "We'd normally plan a U-shape for a room from ",
             { ask: "walkInUShapeRoom" },
-            ". An island adds a unit in the middle, with room to walk round it, and would need a room from ",
+            ". For a walk-in with an island in the middle, we'd plan for a room from ",
             { ask: "walkInIslandRoom" },
             ".",
           ],
@@ -272,8 +274,9 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
          Depth: his figures and hedges from the built-in wardrobe guide's
          dimensions table (24 Oct): hinged, often around 600 to 650 mm overall;
          around 550 to 600 mm clear inside for hanging; around 350 to 400 mm for
-         folded clothes; and his sentence "Final sizes depend on your clothing,
-         reach, room and selected fittings", word for word (rule K4).
+         folded clothes; his "conventional hanging"; and his sentence "Final
+         sizes depend on your clothing, reach, room and selected fittings",
+         word for word and on its own, last (rule K4).
 
          Planning: his listed-home step from Islington (26 Nov: check whether
          the home is listed; if it is, ask the council before work starts
@@ -283,9 +286,11 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
          advice, and nothing speaks for the council (rule K18). His one
          sentence runs to 32 words, so it is split in two to keep each under
          25; his closing clause is kept word for word after "This matters
-         most", which stands in for his "especially", and "the council"
-         reads "your council" because no council is named here (both named on
-         the card). He cut our "usually needs
+         most", which stands in for his "especially"; "If your home is
+         listed" reads "If it is"; and "the council" reads "your council"
+         because no council is named here. His first sentence there also named
+         conservation areas and Islington's map: here it is only "Check whether
+         your home is listed". All four changes are named on the card. He cut our "usually needs
          no planning permission" there, so nothing here says or implies it.
          This page covers several boroughs, so the one official link is the
          national list of listed buildings (Historic England, checked 5 Dec),
@@ -302,9 +307,9 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
       {
         q: "What is the depth of a built-in wardrobe?",
         a: [
-          "A hinged built-in wardrobe is often around 600 to 650 mm deep overall, with around 550 to 600 mm clear inside for hanging. Shelves for folded clothes can be around 350 to 400 mm deep. Final sizes depend on your clothing, reach, room and selected fittings, and our ",
+          "A hinged built-in wardrobe is often around 600 to 650 mm deep overall, with around 550 to 600 mm clear inside for conventional hanging. Shelves for folded clothes can be around 350 to 400 mm deep, and our ",
           { href: "/journal/built-in-wardrobe-ideas/", text: "guide to built-in wardrobe ideas" },
-          " lists the other starting sizes.",
+          " lists the other starting sizes. Final sizes depend on your clothing, reach, room and selected fittings.",
         ],
       },
       {
