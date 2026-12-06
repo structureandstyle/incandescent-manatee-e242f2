@@ -259,7 +259,7 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
          design week runs only where the project needs one." The weeks are his
          q07 ("how far ahead the work is booked"); the design week is q18 with
          q13's condition, as in the row beside it. */
-      "how-long": "We're usually booked four to eight weeks ahead. If your units need design work, we set aside a week for it first.",
+      "how-long": "We're usually booked four to eight weeks ahead. If your units need design work, we set aside a week for it.",
       "made-from": "The material is selected according to the design, finish, use and budget of the project.",
       /* OURS, reworded 6 Dec 2026 (same file): it was "Chimney breasts lean
          and alcove walls bow, so the unit is cut to the wall it actually
@@ -389,7 +389,13 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
        No photo on Selected work, Where we work, the questions or the band. */
     photoSubject: "Alcove units",
     photos: {
-      work: { file: "/images/alcove-units/alcove-units-03.webp" },
+      /* Alt texts here, not /work/'s, where /work/'s breaks K20 (05 names the
+         TV) or reads singular (03). 10's two framed family photos are blurred
+         in every size (6 Dec), as site PR #13 did for four others on 28 Oct. */
+      work: {
+        file: "/images/alcove-units/alcove-units-03.webp",
+        alt: "Alcove units: built-in bookshelves in three bays above white cupboards with dark knobs",
+      },
       cost: { file: "/images/alcove-units/alcove-units-07.webp" },
       /* Its /work/ alt opens "Alcove shelving filling...", which the area
          pages' shape would prefix with the service and a second colon. */
@@ -401,15 +407,18 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
       after: { file: "/images/alcove-units/alcove-units-10.webp", ratio: "3 / 4" },
     },
     photosNeeded: {
-      "how-long": "A photo from a fitting day, or a drawing from one of your alcove jobs",
-      "made-from": "A close-up of a finish on one of your alcove jobs",
+      "how-long": "A photo from a fitting day, or a drawing from one of your alcove installations",
+      "made-from": "A close-up of a finish on one of your alcove installations",
       bedrooms: "Wardrobes you've fitted in bedroom alcoves",
     },
     /* The facts are his live words: q07 ("Lead time typically 4 to 8
        weeks"), q35 ("10 years on the structural integrity of the joinery"),
        the pair price and the area. The labels are ours. */
     hero: {
-      photo: { file: "/images/alcove-units/alcove-units-05.webp" },
+      photo: {
+        file: "/images/alcove-units/alcove-units-05.webp",
+        alt: "Alcove units: white built-in shelving with glass shelves either side and Shaker-style cupboards below",
+      },
       layout: "a",
       facts: [
         { label: "Guide price", text: "From £3,300 a pair" },
