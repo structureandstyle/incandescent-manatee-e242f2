@@ -424,14 +424,15 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
        cupboard doors in alcove-units-08 (work-gallery.ts: "painted alcove
        cupboards"). Melamine and decorative: his decorative-board swatch, from
        walk-in-wardrobes-02, restored from site 20c3acc^ (materials README).
-       Veneer: we hold no photo of his own veneer work (veneered-board.webp is
-       a supplier sample we hold no licence for), so a grey box asks him. */
+       Veneer: veneered-board.webp, the veneer on his materials page (a sample
+       from Denis's 2 Sep set, not his own work). Denis, 6 Dec 2026: "keep the
+       veneer photo we have the ok" (materials README). */
     drawings: { "how-long": "alcove-design-drawing" },
     swatches: {
       "made-from": [
         { label: "painted MR MDF", file: "/images/alcove-units/swatch-painted.webp", alt: "Painted cupboard doors with round knobs" },
         { label: "melamine and decorative boards", file: "/images/materials/decorative-board.webp", alt: "A wood-effect decorative board, edge banded" },
-        { label: "natural wood veneer", needed: "A close-up of your veneer work" },
+        { label: "natural wood veneer", file: "/images/materials/veneered-board.webp", alt: "Natural wood veneer with a strong, dark grain" },
       ],
     },
     madeFromAsList: true,
