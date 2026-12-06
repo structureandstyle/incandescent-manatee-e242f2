@@ -50,7 +50,7 @@ export type Area = {
   /**
    * The photographs directly under the h1, labelled by type only. None is a
    * recorded job in the district, so none is captioned with a place. Each file
-   * must be in public/images/_selection.json, which supplies its size.
+   * must be in src/data/images/_selection.json, which supplies its size.
    */
   plates: (
     /* A photograph from the photo register (ops repo docs/photo-usage.csv) carries the

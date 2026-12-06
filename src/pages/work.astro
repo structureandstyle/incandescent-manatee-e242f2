@@ -46,7 +46,7 @@ import { BAND } from "../data/site-content";
 import { SERVICES, servicePath, serviceLabel } from "../data/site";
 import { WORK_GALLERY } from "../data/work-gallery";
 import { indexable } from "../data/page-gates";
-import selection from "../../public/images/_selection.json";
+import selection from "../data/images/_selection.json";
 
 const isIndexable = indexable("/work/");
 
@@ -66,7 +66,7 @@ const shots = WORK_GALLERY.map((s) => {
   const found = sizeOf.get(s.file);
   if (!found) {
     throw new Error(
-      `work-gallery.ts names ${s.file}, which is not in public/images/_selection.json. ` +
+      `work-gallery.ts names ${s.file}, which is not in src/data/images/_selection.json. ` +
         "Add it to the selection, or correct the path."
     );
   }

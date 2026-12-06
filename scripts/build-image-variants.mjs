@@ -14,7 +14,7 @@
  * cost guide, made it larger rather than smaller.
  *
  * This writes `<name>-<w>w.webp` beside each original for every width smaller
- * than the original, and `public/images/_variants.json` recording what exists.
+ * than the original, and `src/data/images/_variants.json` recording what exists.
  * Plate.astro reads that manifest and emits a srcset, so a phone fetches the
  * 400 or 640 and a desktop the original. Nothing is deleted: the original stays
  * the largest candidate and the plain `src`, so a browser that ignores srcset
@@ -43,6 +43,9 @@ import { dirname, join, relative, extname, basename } from "node:path";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const IMAGES = join(ROOT, "public/images");
+/* The two manifests live outside public/ from 6 December 2026, so the site no
+   longer serves them: the pages import them at build time and never fetch them. */
+const MANIFESTS = join(ROOT, "src/data/images");
 
 /**
  * The widths, chosen from what the layout actually asks for rather than from a
@@ -93,12 +96,12 @@ for await (const file of walk(IMAGES)) {
   console.log(`${key}  ${meta.width}px  ->  ${made.join(", ") || "no smaller widths"}`);
 }
 
-writeFileSync(join(IMAGES, "_variants.json"), JSON.stringify(manifest, null, 1) + "\n");
+writeFileSync(join(MANIFESTS, "_variants.json"),JSON.stringify(manifest, null, 1) + "\n");
 console.log(`\n${written} variants, ${(bytes / 1024 / 1024).toFixed(2)}MB, manifest written`);
 
 /* The share images. One per service, from its own first landscape photograph,
    because a portrait crops badly into a 1200 x 630 card. */
-const selection = JSON.parse(readFileSync(join(IMAGES, "_selection.json"), "utf8"));
+const selection = JSON.parse(readFileSync(join(MANIFESTS, "_selection.json"), "utf8"));
 const OG_DIR = join(ROOT, "public/og");
 if (!existsSync(OG_DIR)) mkdirSync(OG_DIR, { recursive: true });
 
