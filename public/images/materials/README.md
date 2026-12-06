@@ -42,8 +42,6 @@ photography outright.
 answered, so this section is a record rather than an open item. Do not re-raise
 it as a blocker.
 
-6 Dec 2026, Denis: we have the OK to use the veneered-board photo.
-
 **The improvement still worth having: photograph the offcuts.** Not because of
 the rights question, but because a corner of Kaspar's own board on a clean
 surface in daylight matches the warmth of the rest of the site, where a white

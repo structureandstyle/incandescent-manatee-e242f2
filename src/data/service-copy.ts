@@ -68,9 +68,9 @@ export type ServiceCopy = {
      (scripts/verify-build.mjs fails a release build that carries one). */
   photosNeeded?: Partial<Record<string, string>>;
   /* The first screen with his photograph and a facts strip in place of the
-     summary line (6 Dec 2026). `layout` is the founder's pick between two
-     demos: "a" the photo first, large, the strip under the H1; "b" the H1 and
-     strip beside the photo on a desktop, stacked on a phone. */
+     summary line (6 Dec 2026). `layout`: "a" the photo first, large, the
+     strip under the H1 (Denis's pick for the alcove page, 6 Dec 2026); "b"
+     the H1 and strip beside the photo on a desktop, stacked on a phone. */
   hero?: { photo: { file: string; ratio?: string; alt?: string }; layout: "a" | "b"; facts: { label: string; text: string }[] };
   /* The guide price row as a list (ours, so bulleted freely) and the lines
      kept under it. Every figure must also be in the service's own price line
@@ -383,8 +383,8 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
         a: "Each starting price covers a pair, delivered and fitted, with a two-door cupboard and three open shelves above in each alcove. After the measured survey, we give you a fixed, itemised quotation.",
       },
     ],
-    /* PHOTOS BESIDE THE SECTIONS, 6 December 2026: a demo for a founder, not
-       yet shown to Kaspar (Denis: "use photos that are suitable for each
+    /* PHOTOS BESIDE THE SECTIONS, 6 December 2026: Denis picked these on
+       demo A, then on the review link for Kaspar's yes (Denis: "use photos that are suitable for each
        section. If we don't have any, use a placeholder for Kas to provide
        one"). Each one checked by eye on 6 Dec:
        - first screen, 05: the professional white unit around a TV; also on
@@ -426,7 +426,7 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
        walk-in-wardrobes-02, restored from site 20c3acc^ (materials README).
        Veneer: veneered-board.webp, the veneer on his materials page (a sample
        from Denis's 2 Sep set, not his own work). Denis, 6 Dec 2026: "keep the
-       veneer photo we have the ok" (materials README). */
+       veneer photo we have the ok" (S&S ops alcove record, not the public README). */
     drawings: { "how-long": "alcove-design-drawing" },
     swatches: {
       "made-from": [

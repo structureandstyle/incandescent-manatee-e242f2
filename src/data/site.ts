@@ -329,7 +329,7 @@ export const SERVICES: Service[] = [
     title: "Alcove units and shelving",
     heading: "Alcove units, cupboards and shelving in north London",
     primary: "alcove units north london",
-    /* PROPOSED 6 Dec 2026, a demo for a founder, then a card for his yes (the
+    /* PROPOSED 6 Dec 2026, a card on the review link asks for his yes (the
        figures are his: the pair price, q35's 10 years on the structure, q07's
        lead time). It was "Built-in alcove units, cupboards and shelving for
        north London homes, measured and fitted to each recess with a choice of
