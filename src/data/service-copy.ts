@@ -80,6 +80,18 @@ export type ServiceCopy = {
      commas and the last "and" go. Split from answers.ts at render time, so
      the words cannot drift from his. */
   moversAsList?: boolean;
+  /* The made-from sentence (his, with the page's subject) as a list: the same
+     words, only the commas and the "or" go (Denis on demo A, 6 Dec 2026). */
+  madeFromAsList?: boolean;
+  /* On a phone, each spec row's label sits above its text instead of in a
+     narrow column beside it (Denis, 6 Dec: "align the text left side"). */
+  stackRowsOnPhones?: boolean;
+  /* A line drawing beside a section's lead, by section id, from
+     service-drawings.ts. */
+  drawings?: Partial<Record<string, string>>;
+  /* Small material samples beside a section's lead, by section id. A tile
+     with `needed` and no `file` is a preview-only grey box, like photosNeeded. */
+  swatches?: Partial<Record<string, { label: string; file?: string; alt?: string; needed?: string }[]>>;
   /**
    * Guide-price tables, rendered directly after the cost section. Source:
    * the client's pricing document, 31 Aug 2026 (ops repo,
@@ -259,7 +271,9 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
          design week runs only where the project needs one." The weeks are his
          q07 ("how far ahead the work is booked"); the design week is q18 with
          q13's condition, as in the row beside it. */
-      "how-long": "We're usually booked four to eight weeks ahead. If your units need design work, we set aside a week for it.",
+      /* Reworded again 6 Dec (planning session): "4 to 8 weeks" already shows
+         in the facts strip, his Booked ahead row and his FAQ (K12). */
+      "how-long": "Here's how the weeks split between booking, drawings and fitting.",
       "made-from": "The material is selected according to the design, finish, use and budget of the project.",
       /* OURS, reworded 6 Dec 2026 (same file): it was "Chimney breasts lean
          and alcove walls bow, so the unit is cut to the wall it actually
@@ -286,10 +300,9 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
           ["Our guide to ", { href: "/journal/alcove-units-guide/", text: "alcove shelving ideas" }, " covers layouts, styles, materials and lighting."],
         ],
       },
-      /* PROPOSED, 5 December 2026: ours, shown on the preview as proposed,
-         with two closed cards (does he fit wardrobes in bedroom alcoves; his
-         starting price for a pair). If he says no, this whole section comes
-         out. Why: "alcove wardrobes" is about 140 London searches a month and
+      /* NEW, 5 December 2026: ours. Shown as proposed until 6 Dec, when Denis
+         confirmed on demo A that he fits alcove wardrobes ("he does. no need
+         for this question"), so only the price card stays. Why: "alcove wardrobes" is about 140 London searches a month and
          "fitted alcove wardrobes" about 70 (Google Ads, 5 Dec), and Search
          Console already shows this page at 14.3 for "alcove wardrobes north
          london" with no wardrobe text on it. His facts only: wardrobes fit into
@@ -301,9 +314,8 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
          sentences were reworded the same day: Camden's wardrobe answer says
          "You can choose the door style and finish, and we'll plan the hanging
          space, shelves and drawers around what you need to store", and ours
-         was too close to it (K11, K12). Whether he fits wardrobes in bedroom
-         alcoves at all, and his price, are the two cards. His Camden and
-         Islington sentences are not reused (rule K11). */
+         was too close to it (K11, K12). His price is the card. His Camden
+         and Islington sentences are not reused (rule K11). */
       {
         meta: "Bedrooms",
         key: "bedrooms",
@@ -406,9 +418,25 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
       },
       after: { file: "/images/alcove-units/alcove-units-10.webp", ratio: "3 / 4" },
     },
+    /* How long has our design drawing (Denis, 6 Dec: "instead of a picture we
+       draw a plan ourselves"); made from has the material samples (Denis:
+       "all the materials as small pictures"). Painted: a crop of the painted
+       cupboard doors in alcove-units-08 (work-gallery.ts: "painted alcove
+       cupboards"). Melamine and decorative: his decorative-board swatch, from
+       walk-in-wardrobes-02, restored from site 20c3acc^ (materials README).
+       Veneer: we hold no photo of his own veneer work (veneered-board.webp is
+       a supplier sample we hold no licence for), so a grey box asks him. */
+    drawings: { "how-long": "alcove-design-drawing" },
+    swatches: {
+      "made-from": [
+        { label: "painted MR MDF", file: "/images/alcove-units/swatch-painted.webp", alt: "Painted cupboard doors with round knobs" },
+        { label: "melamine and decorative boards", file: "/images/materials/decorative-board.webp", alt: "A wood-effect decorative board, edge banded" },
+        { label: "natural wood veneer", needed: "A close-up of your veneer work" },
+      ],
+    },
+    madeFromAsList: true,
+    stackRowsOnPhones: true,
     photosNeeded: {
-      "how-long": "A photo from a fitting day, or a drawing from one of your alcove installations",
-      "made-from": "A close-up of a finish on one of your alcove installations",
       bedrooms: "Wardrobes you've fitted in bedroom alcoves",
     },
     /* The facts are his live words: q07 ("Lead time typically 4 to 8

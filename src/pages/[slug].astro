@@ -38,6 +38,7 @@ import { gateFor, indexable } from "../data/page-gates";
 import { unanswered, ANSWERS } from "../data/answers";
 import { photoAlt } from "../data/work-gallery";
 import { photoText } from "../data/plate-services";
+import { SERVICE_DRAWINGS } from "../data/service-drawings";
 import selection from "../../public/images/_selection.json";
 
 export function getStaticPaths() {
@@ -309,6 +310,31 @@ const sectionPhoto = (key: string) => photoFor(copy?.photos?.[key]);
 const PHOTO_SLOTS = process.env.SS_PREVIEW_PHOTO_SLOTS === "1";
 const photoNeeded = (key: string) => (PHOTO_SLOTS ? copy?.photosNeeded?.[key] : undefined);
 const hero = copy?.hero ? { ...copy.hero, photo: photoFor(copy.hero.photo)! } : null;
+/* A line drawing beside a section's lead (service-drawings.ts), its classes
+   prefixed as AreaSide.astro does, so the global ad- palette draws it. */
+const sectionDrawing = (key: string) => {
+  const id = copy?.drawings?.[key];
+  if (!id) return null;
+  const d = SERVICE_DRAWINGS[id];
+  if (!d) throw new Error(`${service.slug}: there is no service drawing called "${id}".`);
+  return { label: d.label, markup: d.markup.replace(/class="([a-z]+)"/g, 'class="ad-$1"') };
+};
+/* Material samples beside a section's lead. A tile still needed from him is
+   preview-only, like the grey photo boxes. */
+const sectionSwatches = (key: string) => {
+  const tiles = (copy?.swatches?.[key] ?? []).filter((t) => t.file || (PHOTO_SLOTS && t.needed));
+  return tiles.length ? tiles : null;
+};
+const hasSide = (key: string) => Boolean(sectionPhoto(key) || sectionDrawing(key) || sectionSwatches(key) || photoNeeded(key));
+/* His made-from sentence as a list, in his words: the lead-in up to "in",
+   the materials (the commas and the "or" go), then the closing phrase. */
+const madeFromList = (prose: string) => {
+  const m = prose.match(/^(.+? available in) (.+?), (with .+)$/);
+  if (!m) throw new Error(`${service.slug}: the made-from sentence no longer splits into a list.`);
+  return { lead: `${m[1]}:`, items: m[2].split(", ").map((x) => x.replace(/^or /, "")), tail: m[3] };
+};
+/* The list marker Denis asked for (6 Dec 2026): a dash, flush left. */
+const DASH_LIST = "margin:0;padding:0;list-style-type:'- ';list-style-position:inside";
 
 /* The guide price as a list: every figure in it must be in the service's own
    price line, so the two cannot disagree. */
@@ -451,16 +477,39 @@ const moversList = (() => {
       </Wrap>
     )}
 
+    {copy?.stackRowsOnPhones && (
+      <style is:inline set:html={"@media (max-width:600px){tr[data-stack-rows]>td{display:block;width:auto!important;padding-right:0!important}tr[data-stack-rows]>td:first-child{border-bottom:0!important;padding-bottom:0!important}}"} />
+    )}
     <!-- Question-shaped sections -->
     {SECTIONS.map((section) => (
       <>
         <Wrap style="padding-bottom:var(--section-y)">
           <SectionHead id={section.id} level={4}>{section.heading}</SectionHead>
           <div style="display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--gap-xl);align-items:start">
-            {sectionPhoto(section.id) || photoNeeded(section.id) ? (
+            {hasSide(section.id) ? (
               <div>
                 <p style="max-width:var(--measure-short);color:var(--text-quiet)">{copy?.leads?.[section.id] ?? service.leads?.[section.id] ?? section.lead}</p>
-                {sectionPhoto(section.id) ? (
+                {sectionDrawing(section.id) ? (
+                  <figure style="margin:var(--space-10) 0 0;border:var(--rule-hair);background:#f6f3ea;padding:var(--space-9)">
+                    <svg viewBox="0 0 320 240" role="img" aria-label={sectionDrawing(section.id)!.label} set:html={sectionDrawing(section.id)!.markup} style="display:block;width:100%;height:auto" />
+                  </figure>
+                ) : sectionSwatches(section.id) ? (
+                  <div style={`margin-top:var(--space-10);display:grid;grid-template-columns:${sectionSwatches(section.id)!.map(() => "minmax(0,1fr)").join(" ")};gap:var(--space-6);align-items:start`}>
+                    {sectionSwatches(section.id)!.map((t) => t.file ? (
+                      <figure style="margin:0">
+                        <div style="aspect-ratio:1 / 1;border:var(--rule-hair);overflow:hidden;background:var(--wash-char)">
+                          <img src={t.file} alt={t.alt ?? t.label} loading="lazy" decoding="async" style="display:block;width:100%;height:100%;object-fit:cover" />
+                        </div>
+                        <figcaption style="margin-top:var(--space-4)"><MonoLabel tone="soft">{t.label}</MonoLabel></figcaption>
+                      </figure>
+                    ) : (
+                      <figure data-photo-needed style="margin:0">
+                        <div style="aspect-ratio:1 / 1;display:grid;place-items:center;background:#e7e5e1;border:1px dashed #8d8a84;padding:var(--space-4);text-align:center;font-size:var(--type-body-sm)">{t.needed}</div>
+                        <figcaption style="margin-top:var(--space-4)"><MonoLabel tone="soft">{t.label}</MonoLabel></figcaption>
+                      </figure>
+                    ))}
+                  </div>
+                ) : sectionPhoto(section.id) ? (
                   <SectionPhoto
                     photo={sectionPhoto(section.id)!.file}
                     alt={sectionPhoto(section.id)!.alt}
@@ -485,7 +534,17 @@ const moversList = (() => {
             )}
             {section.prose ? (
               <div style="max-width:var(--measure)">
+                {copy?.madeFromAsList && section.id === "made-from" ? (
+                  <>
+                    <p>{madeFromList(section.prose).lead}</p>
+                    <ul style={DASH_LIST}>
+                      {madeFromList(section.prose).items.map((item) => <li>{item}</li>)}
+                    </ul>
+                    <p>{madeFromList(section.prose).tail}</p>
+                  </>
+                ) : (
                 <p>{section.prose}</p>
+                )}
                 {section.link && (
                   <p style="margin-top:var(--space-8)">
                     <Link href={section.link.href} variant="nav" chamfer>{section.link.label}</Link>
@@ -500,14 +559,14 @@ const moversList = (() => {
                   labelWidth="34%"
                 >
                   {section.rows.map((row) => (
-                    <tr>
+                    <tr data-stack-rows={copy?.stackRowsOnPhones ? "" : undefined}>
                       <td style="width:34%;padding:var(--space-4) 0;padding-right:var(--space-8);border-bottom:var(--rule-hair);vertical-align:top;text-transform:uppercase;letter-spacing:var(--ls-mono-table);font-size:var(--type-mono);color:var(--ink-soft)">
                         {row.label}
                       </td>
                       <td style="padding:var(--space-4) 0;border-bottom:var(--rule-hair);vertical-align:top">
                         {row.label === "Guide price" && copy?.priceList ? (
                           <>
-                            <ul style="margin:0;padding-left:1.1em">
+                            <ul style={DASH_LIST}>
                               {copy.priceList.items.map((item) => <li>{item}</li>)}
                             </ul>
                             {copy.priceList.notes.map((n) => <p style="margin-top:var(--space-4)">{n}</p>)}
@@ -515,7 +574,7 @@ const moversList = (() => {
                         ) : row.q === "q11" && moversList ? (
                           <>
                             {moversList.lead}
-                            <ul style="margin:var(--space-3) 0 0;padding-left:1.1em">
+                            <ul style={`${DASH_LIST};margin-top:var(--space-3)`}>
                               {moversList.items.map((item) => <li>{item}</li>)}
                             </ul>
                           </>

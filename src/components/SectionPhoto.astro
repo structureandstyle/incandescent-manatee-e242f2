@@ -7,10 +7,11 @@
  * on all seven service pages, photos or not. This keeps every page that shows
  * no photo byte-identical.
  *
- * No description under the picture, only the caption naming the service (ops
- * SS_KASPAR_REVIEW_RULES.md K20); the alt text is the area pages' shape.
+ * NO CAPTION UNDER THE PICTURE (Denis on demo A, 6 Dec 2026: "Leave it empty
+ * and let him choose wording for it"). The alt text is the area pages' shape;
+ * `subject` is only what the lightbox names an enlarged photo, which otherwise
+ * falls back to the alt text (Base.astro).
  */
-import MonoLabel from "./ds/MonoLabel.astro";
 import variants from "../../public/images/_variants.json";
 
 interface Props {
@@ -52,7 +53,4 @@ const srcset = widths.length
       style="width:100%;height:100%;object-fit:cover;cursor:zoom-in"
     />
   </div>
-  <figcaption style="display:flex;justify-content:space-between;gap:var(--space-8);flex-wrap:wrap;border-top:var(--rule-structure);padding-top:var(--space-5)">
-    <MonoLabel tone="default" style="letter-spacing:var(--ls-mono-table)">{subject}</MonoLabel>
-  </figcaption>
 </figure>
