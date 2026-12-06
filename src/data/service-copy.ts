@@ -91,7 +91,10 @@ export type ServiceCopy = {
   drawings?: Partial<Record<string, string>>;
   /* Small material samples beside a section's lead, by section id. A tile
      with `needed` and no `file` is a preview-only grey box, like photosNeeded. */
-  swatches?: Partial<Record<string, { label: string; file?: string; alt?: string; needed?: string }[]>>;
+  /* `illustration`: a generated image, not a photograph. Its <img> carries
+     data-illustration and the page gains the illustrations line
+     (IllustrationNote.astro), which verify-build.mjs checks (K23). */
+  swatches?: Partial<Record<string, { label: string; file?: string; alt?: string; needed?: string; illustration?: boolean }[]>>;
   /**
    * Guide-price tables, rendered directly after the cost section. Source:
    * the client's pricing document, 31 Aug 2026 (ops repo,
@@ -418,19 +421,23 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
       },
       after: { file: "/images/alcove-units/alcove-units-10.webp", ratio: "3 / 4" },
     },
-    /* How long has our design drawing (Denis, 6 Dec: "instead of a picture we
-       draw a plan ourselves"); made from has the material samples (Denis:
-       "all the materials as small pictures"). Painted: a crop of the painted
-       cupboard doors in alcove-units-08 (work-gallery.ts: "painted alcove
-       cupboards"). Melamine and decorative: his decorative-board swatch, from
+    /* How long has a diagram of its three rows, Book, Survey and On site
+       (Denis on the review link, 6 Dec: "replace this drawing with a diagram
+       ... Book - Survey - On site"; it replaced our pair-of-alcoves drawing).
+       Made from has the material samples (Denis: "all the materials as small
+       pictures"). Painted: an illustration, generated to the S&S render
+       protocol (Denis, 6 Dec: "we need a different photo here. you can
+       generate one"; prompt and source in the S&S ops alcove record), in
+       /images/journal/ with the site's other illustrations, so this page
+       carries the illustrations line. Melamine and decorative: his decorative-board swatch, from
        walk-in-wardrobes-02, restored from site 20c3acc^ (materials README).
        Veneer: veneered-board.webp, the veneer on his materials page (a sample
        from Denis's 2 Sep set, not his own work). Denis, 6 Dec 2026: "keep the
        veneer photo we have the ok" (S&S ops alcove record, not the public README). */
-    drawings: { "how-long": "alcove-design-drawing" },
+    drawings: { "how-long": "alcove-three-steps" },
     swatches: {
       "made-from": [
-        { label: "painted MR MDF", file: "/images/alcove-units/swatch-painted.webp", alt: "Painted cupboard doors with round knobs" },
+        { label: "painted MR MDF", file: "/images/journal/painted-shaker-door-sample-sage.webp", alt: "Painted MR MDF sample: a sage green painted door panel with a Shaker edge", illustration: true },
         { label: "melamine and decorative boards", file: "/images/materials/decorative-board.webp", alt: "A wood-effect decorative board, edge banded" },
         { label: "natural wood veneer", file: "/images/materials/veneered-board.webp", alt: "Natural wood veneer with a strong, dark grain" },
       ],
