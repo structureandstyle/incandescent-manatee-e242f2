@@ -16,7 +16,7 @@ export const SERVICE_DRAWINGS: Record<string, { markup: string; label: string }>
      plan ourselves". The green is the one idea: each unit fills its recess. */
   "alcove-design-drawing": {
     label:
-      "A design drawing of a pair of alcove units either side of a chimney breast. Above, the front view: in each alcove a two-door cupboard with three open shelves above it, running up to a cornice carried across the whole wall, and a fireplace with a mantel shelf in the chimney breast. Below, the plan from above: each unit fills its recess between the side wall and the chimney breast, shaded green.",
+      "A design drawing of a pair of alcove units either side of a chimney breast. Above, the front view: in each alcove, a two-door cupboard with three open shelves above it. The shelves run up to a cornice carried across the whole wall, and the chimney breast has a fireplace with a mantel shelf. Below, the plan from above: each unit fills its recess between the side wall and the chimney breast, shaded green.",
     markup: [
       // Front view: ceiling, floor and side walls, the cornice carried across
       '<path class="h" d="M8 10H312M8 150H312M12 10V150M308 10V150"/>',
