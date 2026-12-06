@@ -51,7 +51,35 @@ export type ServiceCopy = {
    */
   leads?: Record<string, string>;
   /** Extra sections. Set `after` to place one after a named shared section. */
-  sections: { meta: string; heading: string; body: CopyText[]; after?: string }[];
+  /* `key` names a section for `photos` and `photosNeeded` below (6 Dec 2026). */
+  sections: { meta: string; heading: string; body: CopyText[]; after?: string; key?: string }[];
+  /* PHOTOS BESIDE THE SECTIONS, 6 December 2026, alcove only (opt-in: a page
+     without these renders exactly as before). His real photographs, one beside
+     each section it suits, keyed by the template section id ("cost",
+     "fitting", "after") or a copy section's `key` ("work"). No visible
+     description under a picture, a caption naming the service only, alt text
+     from work-gallery.ts in the area pages' shape (plate-services.ts; ops
+     SS_KASPAR_REVIEW_RULES.md K20). `photoSubject` is that caption. */
+  photos?: Partial<Record<string, { file: string; ratio?: string; alt?: string }>>;
+  photoSubject?: string;
+  /* PREVIEW ONLY: a grey box saying which photo is still needed from him.
+     Rendered only when the build runs with SS_PREVIEW_PHOTO_SLOTS=1, so a
+     release build carries none and the section simply shows no picture
+     (scripts/verify-build.mjs fails a release build that carries one). */
+  photosNeeded?: Partial<Record<string, string>>;
+  /* The first screen with his photograph and a facts strip in place of the
+     summary line (6 Dec 2026). `layout` is the founder's pick between two
+     demos: "a" the photo first, large, the strip under the H1; "b" the H1 and
+     strip beside the photo on a desktop, stacked on a phone. */
+  hero?: { photo: { file: string; ratio?: string; alt?: string }; layout: "a" | "b"; facts: { label: string; text: string }[] };
+  /* The guide price row as a list (ours, so bulleted freely) and the lines
+     kept under it. Every figure must also be in the service's own price line
+     (site.ts), or the build stops. */
+  priceList?: { items: string[]; notes: string[] };
+  /* His q11 answer ("What moves it") as a list: the same words, only the
+     commas and the last "and" go. Split from answers.ts at render time, so
+     the words cannot drift from his. */
+  moversAsList?: boolean;
   /**
    * Guide-price tables, rendered directly after the cost section. Source:
    * the client's pricing document, 31 Aug 2026 (ops repo,
@@ -225,14 +253,24 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
          screenshot of its section: cost, made-from and after. How-long and
          fitting he did not raise, and they stay ours. */
       "cost": "Alcove units vary considerably depending on their size, finish and specification. The guide prices below are based on a typical pair of alcoves.",
-      "how-long": "Alcove work follows the same two clocks as any commission, and a design week runs only where the project needs one.",
+      /* OURS, reworded 6 Dec 2026 from ops research
+         ss-money-pages-2026-12-05/voice-rewrite/alcove-old-vs-new.md: it was
+         "Alcove work follows the same two clocks as any commission, and a
+         design week runs only where the project needs one." The weeks are his
+         q07 ("how far ahead the work is booked"); the design week is q18 with
+         q13's condition, as in the row beside it. */
+      "how-long": "We're usually booked four to eight weeks ahead. If your units need design work, we set aside a week for it first.",
       "made-from": "The material is selected according to the design, finish, use and budget of the project.",
-      "fitting": "Chimney breasts lean and alcove walls bow, so the unit is cut to the wall it actually meets.",
+      /* OURS, reworded 6 Dec 2026 (same file): it was "Chimney breasts lean
+         and alcove walls bow, so the unit is cut to the wall it actually
+         meets." */
+      "fitting": "If your chimney breast leans or the alcove walls aren't straight, we'll fit the units to them so they sit flush.",
       "after": "Alcove furniture is built for everyday use, with the structure and joinery covered for 10 years.",
     },
     sections: [
       {
         meta: "The work",
+        key: "work",
         /* The heading carries the phrase too, so it reaches an H2 rather than
            sitting in prose alone. Same edit as the intro, 5 Sep 2026. */
         heading: "Alcove cupboards, shelving and full-height runs",
@@ -268,6 +306,7 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
          Islington sentences are not reused (rule K11). */
       {
         meta: "Bedrooms",
+        key: "bedrooms",
         heading: "Alcove wardrobes for bedrooms in north London",
         body: [
           "If your bedroom has a chimney breast, we'll design and fit a wardrobe into each alcove beside it. Inside, we lay out the space for what you keep, such as winter coats, shoes and bags. The door style and finish are your choice.",
@@ -332,6 +371,66 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
         a: "Each starting price covers a pair, delivered and fitted, with a two-door cupboard and three open shelves above in each alcove. After the measured survey, we give you a fixed, itemised quotation.",
       },
     ],
+    /* PHOTOS BESIDE THE SECTIONS, 6 December 2026: a demo for a founder, not
+       yet shown to Kaspar (Denis: "use photos that are suitable for each
+       section. If we don't have any, use a placeholder for Kas to provide
+       one"). Each one checked by eye on 6 Dec:
+       - first screen, 05: the professional white unit around a TV; also on
+         Camden and /work/, and this page's share picture (a professional
+         photo used elsewhere may lead, a founder, 25 Nov)
+       - the work, 03: bookshelves in three bays over white cupboards; /work/
+         only. Its customer's framed photos are blurred (site PR #13)
+       - cost, 07: a pair either side of a fireplace, cupboards under open
+         shelves, close to what the pair price buys (K22); /work/ only live
+       - fitting, 09: a lit wall of shelving fitted wall to wall and to the
+         ceiling; also leads /built-in-bookcases/ (live, not yet indexed)
+       - after, 10: a full-height bookcase beside a window seat, in daily use;
+         /work/ only
+       No photo on Selected work, Where we work, the questions or the band. */
+    photoSubject: "Alcove units",
+    photos: {
+      work: { file: "/images/alcove-units/alcove-units-03.webp" },
+      cost: { file: "/images/alcove-units/alcove-units-07.webp" },
+      /* Its /work/ alt opens "Alcove shelving filling...", which the area
+         pages' shape would prefix with the service and a second colon. */
+      fitting: {
+        file: "/images/alcove-units/alcove-units-09.webp",
+        ratio: "3 / 4",
+        alt: "Alcove units filling a wall recess: lit white shelves at each side, a grey centre bay and cupboards along the bottom",
+      },
+      after: { file: "/images/alcove-units/alcove-units-10.webp", ratio: "3 / 4" },
+    },
+    photosNeeded: {
+      "how-long": "A photo from a fitting day, or a drawing from one of your alcove jobs",
+      "made-from": "A close-up of a finish on one of your alcove jobs",
+      bedrooms: "Wardrobes you've fitted in bedroom alcoves",
+    },
+    /* The facts are his live words: q07 ("Lead time typically 4 to 8
+       weeks"), q35 ("10 years on the structural integrity of the joinery"),
+       the pair price and the area. The labels are ours. */
+    hero: {
+      photo: { file: "/images/alcove-units/alcove-units-05.webp" },
+      layout: "a",
+      facts: [
+        { label: "Guide price", text: "From £3,300 a pair" },
+        { label: "Lead time", text: "Typically 4 to 8 weeks" },
+        { label: "Guarantee", text: "10 years on the structural integrity of the joinery" },
+        { label: "Area", text: "North London" },
+      ],
+    },
+    priceList: {
+      items: [
+        "Melamine, from £3,300 a pair",
+        "Hand-painted, from £3,600",
+        "Professionally sprayed, from £4,000",
+        "Oak veneer, from £6,000",
+      ],
+      notes: [
+        "Based on base cupboards with shelving over, up to about 1m per alcove.",
+        "Shelving detail, drawers and lighting move it further.",
+      ],
+    },
+    moversAsList: true,
   },
 
   "media-walls": {
