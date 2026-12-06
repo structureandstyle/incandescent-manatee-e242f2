@@ -29,7 +29,7 @@ import Faq from "../components/ds/Faq.astro";
 import Link from "../components/ds/Link.astro";
 import AreaList from "../components/AreaList.astro";
 import EnquiryActions from "../components/ds/EnquiryActions.astro";
-import Plate from "../components/ds/Plate.astro";
+import SectionPhoto from "../components/SectionPhoto.astro";
 
 import { SERVICES, SITE_URL, BUSINESS, servicePath, serviceLabel, type Service } from "../data/site";
 import { BAND } from "../data/site-content";
@@ -358,14 +358,14 @@ const moversList = (() => {
             facts beside the photo on a desktop; on a phone the grid stacks
             (site-layout.css, below 820px) with the words first. */}
         {hero.layout === "a" && (
-          <Plate
+          <SectionPhoto
             photo={hero.photo.file}
             alt={hero.photo.alt}
-            label={hero.photo.subject}
             subject={hero.photo.subject}
             width={hero.photo.w}
             height={hero.photo.h}
             ratio={hero.photo.ratio ?? "16 / 9"}
+            sizes="(max-width: 700px) 92vw, 1240px"
             eager
             style="margin-bottom:var(--space-13)"
           />
@@ -387,10 +387,9 @@ const moversList = (() => {
             <EnquiryActions style="margin-top:var(--space-15)" />
           </div>
           {hero.layout === "b" && (
-            <Plate
+            <SectionPhoto
               photo={hero.photo.file}
               alt={hero.photo.alt}
-              label={hero.photo.subject}
               subject={hero.photo.subject}
               width={hero.photo.w}
               height={hero.photo.h}
@@ -462,10 +461,9 @@ const moversList = (() => {
               <div>
                 <p style="max-width:var(--measure-short);color:var(--text-quiet)">{copy?.leads?.[section.id] ?? service.leads?.[section.id] ?? section.lead}</p>
                 {sectionPhoto(section.id) ? (
-                  <Plate
+                  <SectionPhoto
                     photo={sectionPhoto(section.id)!.file}
                     alt={sectionPhoto(section.id)!.alt}
-                    label={sectionPhoto(section.id)!.subject}
                     subject={sectionPhoto(section.id)!.subject}
                     width={sectionPhoto(section.id)!.w}
                     height={sectionPhoto(section.id)!.h}
@@ -622,10 +620,9 @@ const moversList = (() => {
         {sec.key && (sectionPhoto(sec.key) || photoNeeded(sec.key)) ? (
           <div data-photo-row={PHOTO_SLOTS ? "" : undefined} style="display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--gap-xl);align-items:start">
             {sectionPhoto(sec.key) ? (
-              <Plate
+              <SectionPhoto
                 photo={sectionPhoto(sec.key)!.file}
                 alt={sectionPhoto(sec.key)!.alt}
-                label={sectionPhoto(sec.key)!.subject}
                 subject={sectionPhoto(sec.key)!.subject}
                 width={sectionPhoto(sec.key)!.w}
                 height={sectionPhoto(sec.key)!.h}
