@@ -38,6 +38,44 @@ const STEPS: { x: number; icon: string; name: string; lines: string[] }[] = [
   { x: 266, icon: "square", name: "On site", lines: ["dates agreed", "when the deposit", "is paid"] },
 ];
 
+/* The walk-in page's three steps (7 Dec 2026): the same diagram, with the
+   words of its own rows. Booked ahead is q07 ("Lead time typically 4 to 8
+   weeks"); Survey to drawings and On site are his walk-in rows of 6 Sep 2026
+   ("Where design drawings are required, these are prepared for review ...";
+   "Installation typically takes around 3 to 5 days ..."). */
+const WALKIN_STEPS: { x: number; icon: string; name: string; lines: string[] }[] = [
+  { x: 54, icon: "calendar", name: "Book", lines: ["typically", "4 to 8 weeks"] },
+  { x: 160, icon: "tape", name: "Survey", lines: ["drawings for", "your review", "where required"] },
+  { x: 266, icon: "square", name: "On site", lines: ["typically", "around 3 to 5", "days"] },
+];
+
+/* The walk-in page's layouts (7 Dec 2026), the four the words name, as plan
+   views: the room from above with its door in the bottom wall, the storage
+   runs shaded green along the walls. No sizes, as his room sizes are still
+   open questions. Each room is 136 x 84, two to a row. */
+const ROOM_W = 136;
+const ROOM_H = 84;
+const DEPTH = 14;
+const room = (x: number, y: number, runs: ("top" | "left" | "right" | "island")[], name: string) => {
+  const r = (rx: number, ry: number, w: number, h: number) =>
+    `<rect class="gw" x="${rx}" y="${ry}" width="${w}" height="${h}"/><rect class="gt" x="${rx}" y="${ry}" width="${w}" height="${h}"/>`;
+  const top = runs.includes("top");
+  const shapes = runs.map((run) => {
+    if (run === "top") return r(x + 3, y + 3, ROOM_W - 6, DEPTH);
+    const from = top ? y + 3 + DEPTH : y + 3;
+    const to = y + ROOM_H - 3;
+    if (run === "left") return r(x + 3, from, DEPTH, to - from);
+    if (run === "right") return r(x + ROOM_W - 3 - DEPTH, from, DEPTH, to - from);
+    return r(x + ROOM_W / 2 - 20, y + 30, 40, 16);
+  });
+  // The walls, with a door opening in the bottom wall, its leaf and swing.
+  const d0 = x + 54;
+  const d1 = x + 82;
+  const walls = `<path class="k" d="M${d0} ${y + ROOM_H}H${x}V${y}H${x + ROOM_W}V${y + ROOM_H}H${d1}"/>`;
+  const door = `<path class="t" d="M${d0} ${y + ROOM_H}V${y + ROOM_H - 28}"/><path class="h" d="M${d0} ${y + ROOM_H - 28}A28 28 0 0 1 ${d1} ${y + ROOM_H}"/>`;
+  return shapes.join("") + walls + door + words(x + ROOM_W / 2, y + ROOM_H + 22, name, 14, true);
+};
+
 export const SERVICE_DRAWINGS: Record<string, { markup: string; label: string; viewBox?: string }> = {
   /* "How long does it take?" on /alcove-units/: its three rows, Booked ahead,
      Survey to drawings and On site, as three steps. Denis, on the review link,
@@ -61,6 +99,33 @@ export const SERVICE_DRAWINGS: Record<string, { markup: string; label: string; v
       '<path class="g" d="M85 24H129M123 19L129 24L123 29"/>',
       '<path class="g" d="M191 24H235M229 19L235 24L229 29"/>',
       ...STEPS.map((s) => words(s.x, 70, s.name, 16, true) + s.lines.map((l, i) => words(s.x, 92 + i * 17, l, 13)).join("")),
+    ].join(""),
+  },
+  /* "How long does it take?" on /walk-in-wardrobes/, as on the alcove page
+     (Denis's pattern, 7 Dec 2026), with this page's own rows. */
+  "walk-in-three-steps": {
+    label:
+      "A diagram of the three steps, left to right, each with a drawn icon. Book, a calendar: typically 4 to 8 weeks. Survey, a measuring tape: drawings for your review where required. On site, a try square: typically around 3 to 5 days.",
+    viewBox: "0 0 320 140",
+    markup: [
+      ...WALKIN_STEPS.map((s) => glyph(s.icon, s.x, 24, 0.82)),
+      '<path class="g" d="M85 24H129M123 19L129 24L123 29"/>',
+      '<path class="g" d="M191 24H235M229 19L235 24L229 29"/>',
+      ...WALKIN_STEPS.map((s) => words(s.x, 70, s.name, 16, true) + s.lines.map((l, i) => words(s.x, 92 + i * 17, l, 13)).join("")),
+    ].join(""),
+  },
+  /* The layouts section on /walk-in-wardrobes/ (Denis's "draw a plan
+     ourselves", 6 Dec 2026, applied to the walk-in page on 7 Dec): the four
+     layouts its words name, in the same order. */
+  "walk-in-layouts": {
+    label:
+      "Four plan views of a walk-in room from above, each with its door in the bottom wall and the storage shaded green. Single wall: storage along the back wall. L-shape: along the back and left walls. U-shape: along the back, left and right walls. Island: along the left and right walls, with a unit in the middle.",
+    viewBox: "0 0 320 244",
+    markup: [
+      room(14, 8, ["top"], "Single wall"),
+      room(170, 8, ["top", "left"], "L-shape"),
+      room(14, 128, ["top", "left", "right"], "U-shape"),
+      room(170, 128, ["left", "right", "island"], "Island"),
     ].join(""),
   },
 };

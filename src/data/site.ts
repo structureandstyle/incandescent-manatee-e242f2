@@ -308,8 +308,14 @@ export const SERVICES: Service[] = [
     title: "Walk-in wardrobes",
     heading: "Bespoke walk-in wardrobes and dressing rooms",
     primary: "bespoke walk in wardrobe",
+    /* PROPOSED 7 Dec 2026, a card on the review link asks for his yes, as on
+       the alcove page (the figures are his: the price line above, q35's 10
+       years on the structure, q07's lead time). It was "Bespoke walk-in
+       wardrobes and dressing room fit-outs for north London homes, including
+       loft rooms, box rooms and eaves where standard storage will not fit."
+       The title stays. */
     description:
-      "Bespoke walk-in wardrobes and dressing room fit-outs for north London homes, including loft rooms, box rooms and eaves where standard storage will not fit.",
+      "Walk-in wardrobes and dressing rooms designed and fitted in north London. From around £5,000. 10-year structural guarantee. Lead time typically 4 to 8 weeks.",
     summary:
       "Walk-in wardrobes and dressing rooms designed around the space and how you use it, with hanging, shelving, drawers, shoe storage and lighting planned together from the start.",
     wave: 1,
