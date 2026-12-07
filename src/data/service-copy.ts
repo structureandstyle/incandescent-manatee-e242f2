@@ -54,7 +54,50 @@ export type ServiceCopy = {
    */
   leads?: Record<string, string>;
   /** Extra sections. Set `after` to place one after a named shared section. */
-  sections: { meta: string; heading: string; body: CopyText[]; after?: string }[];
+  /* `key` names a section for `photos` and `photosNeeded` below (6 Dec 2026). */
+  sections: { meta: string; heading: string; body: CopyText[]; after?: string; key?: string }[];
+  /* PHOTOS BESIDE THE SECTIONS, 6 December 2026, alcove only (opt-in: a page
+     without these renders exactly as before). His real photographs, one beside
+     each section it suits, keyed by the template section id ("cost",
+     "fitting", "after") or a copy section's `key` ("work"). No visible
+     description under a picture, a caption naming the service only, alt text
+     from work-gallery.ts in the area pages' shape (plate-services.ts; ops
+     SS_KASPAR_REVIEW_RULES.md K20). `photoSubject` is that caption. */
+  photos?: Partial<Record<string, { file: string; ratio?: string; alt?: string }>>;
+  photoSubject?: string;
+  /* PREVIEW ONLY: a grey box saying which photo is still needed from him.
+     Rendered only when the build runs with SS_PREVIEW_PHOTO_SLOTS=1, so a
+     release build carries none and the section simply shows no picture
+     (scripts/verify-build.mjs fails a release build that carries one). */
+  photosNeeded?: Partial<Record<string, string>>;
+  /* The first screen with his photograph and a facts strip in place of the
+     summary line (6 Dec 2026). `layout`: "a" the photo first, large, the
+     strip under the H1 (Denis's pick for the alcove page, 6 Dec 2026); "b"
+     the H1 and strip beside the photo on a desktop, stacked on a phone. */
+  hero?: { photo: { file: string; ratio?: string; alt?: string }; layout: "a" | "b"; facts: { label: string; text: string }[] };
+  /* The guide price row as a list (ours, so bulleted freely) and the lines
+     kept under it. Every figure must also be in the service's own price line
+     (site.ts), or the build stops. */
+  priceList?: { items: string[]; notes: string[] };
+  /* His q11 answer ("What moves it") as a list: the same words, only the
+     commas and the last "and" go. Split from answers.ts at render time, so
+     the words cannot drift from his. */
+  moversAsList?: boolean;
+  /* The made-from sentence (his, with the page's subject) as a list: the same
+     words, only the commas and the "or" go (Denis on demo A, 6 Dec 2026). */
+  madeFromAsList?: boolean;
+  /* On a phone, each spec row's label sits above its text instead of in a
+     narrow column beside it (Denis, 6 Dec: "align the text left side"). */
+  stackRowsOnPhones?: boolean;
+  /* A line drawing beside a section's lead, by section id, from
+     service-drawings.ts. */
+  drawings?: Partial<Record<string, string>>;
+  /* Small material samples beside a section's lead, by section id. A tile
+     with `needed` and no `file` is a preview-only grey box, like photosNeeded. */
+  /* `illustration`: a generated image, not a photograph. Its <img> carries
+     data-illustration and the page gains the illustrations line
+     (IllustrationNote.astro), which verify-build.mjs checks (K23). */
+  swatches?: Partial<Record<string, { label: string; file?: string; alt?: string; needed?: string; illustration?: boolean }[]>>;
   /**
    * Guide-price tables, rendered directly after the cost section. Source:
    * the client's pricing document, 31 Aug 2026 (ops repo,
@@ -350,14 +393,26 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
          screenshot of its section: cost, made-from and after. How-long and
          fitting he did not raise, and they stay ours. */
       "cost": "Alcove units vary considerably depending on their size, finish and specification. The guide prices below are based on a typical pair of alcoves.",
-      "how-long": "Alcove work follows the same two clocks as any commission, and a design week runs only where the project needs one.",
+      /* OURS, reworded 6 Dec 2026 from ops research
+         ss-money-pages-2026-12-05/voice-rewrite/alcove-old-vs-new.md: it was
+         "Alcove work follows the same two clocks as any commission, and a
+         design week runs only where the project needs one." The weeks are his
+         q07 ("how far ahead the work is booked"); the design week is q18 with
+         q13's condition, as in the row beside it. */
+      /* Reworded again 6 Dec (planning session): "4 to 8 weeks" already shows
+         in the facts strip, his Booked ahead row and his FAQ (K12). */
+      "how-long": "Here's how the weeks split between booking, drawings and fitting.",
       "made-from": "The material is selected according to the design, finish, use and budget of the project.",
-      "fitting": "Chimney breasts lean and alcove walls bow, so the unit is cut to the wall it actually meets.",
+      /* OURS, reworded 6 Dec 2026 (same file): it was "Chimney breasts lean
+         and alcove walls bow, so the unit is cut to the wall it actually
+         meets." */
+      "fitting": "If your chimney breast leans or the alcove walls aren't straight, we'll fit the units to them so they sit flush.",
       "after": "Alcove furniture is built for everyday use, with the structure and joinery covered for 10 years.",
     },
     sections: [
       {
         meta: "The work",
+        key: "work",
         /* The heading carries the phrase too, so it reaches an H2 rather than
            sitting in prose alone. Same edit as the intro, 5 Sep 2026. */
         heading: "Alcove cupboards, shelving and full-height runs",
@@ -373,10 +428,9 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
           ["Our guide to ", { href: "/journal/alcove-units-guide/", text: "alcove shelving ideas" }, " covers layouts, styles, materials and lighting."],
         ],
       },
-      /* PROPOSED, 5 December 2026: ours, shown on the preview as proposed,
-         with two closed cards (does he fit wardrobes in bedroom alcoves; his
-         starting price for a pair). If he says no, this whole section comes
-         out. Why: "alcove wardrobes" is about 140 London searches a month and
+      /* NEW, 5 December 2026: ours. Shown as proposed until 6 Dec, when Denis
+         confirmed on demo A that he fits alcove wardrobes ("he does. no need
+         for this question"), so only the price card stays. Why: "alcove wardrobes" is about 140 London searches a month and
          "fitted alcove wardrobes" about 70 (Google Ads, 5 Dec), and Search
          Console already shows this page at 14.3 for "alcove wardrobes north
          london" with no wardrobe text on it. His facts only: wardrobes fit into
@@ -388,11 +442,11 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
          sentences were reworded the same day: Camden's wardrobe answer says
          "You can choose the door style and finish, and we'll plan the hanging
          space, shelves and drawers around what you need to store", and ours
-         was too close to it (K11, K12). Whether he fits wardrobes in bedroom
-         alcoves at all, and his price, are the two cards. His Camden and
-         Islington sentences are not reused (rule K11). */
+         was too close to it (K11, K12). His price is the card. His Camden
+         and Islington sentences are not reused (rule K11). */
       {
         meta: "Bedrooms",
+        key: "bedrooms",
         heading: "Alcove wardrobes for bedrooms in north London",
         body: [
           "If your bedroom has a chimney breast, we'll design and fit a wardrobe into each alcove beside it. Inside, we lay out the space for what you keep, such as winter coats, shoes and bags. The door style and finish are your choice.",
@@ -457,6 +511,96 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
         a: "Each starting price covers a pair, delivered and fitted, with a two-door cupboard and three open shelves above in each alcove. After the measured survey, we give you a fixed, itemised quotation.",
       },
     ],
+    /* PHOTOS BESIDE THE SECTIONS, 6 December 2026: Denis picked these on
+       demo A, then on the review link for Kaspar's yes (Denis: "use photos that are suitable for each
+       section. If we don't have any, use a placeholder for Kas to provide
+       one"). Each one checked by eye on 6 Dec:
+       - first screen, 05: the professional white unit around a TV; also on
+         Camden and /work/, and this page's share picture (a professional
+         photo used elsewhere may lead, a founder, 25 Nov)
+       - the work, 03: bookshelves in three bays over white cupboards; /work/
+         only. Its customer's framed photos are blurred (site PR #13)
+       - cost, 07: a pair either side of a fireplace, cupboards under open
+         shelves, close to what the pair price buys (K22); /work/ only live
+       - fitting, 09: a lit wall of shelving fitted wall to wall and to the
+         ceiling; also leads /built-in-bookcases/ (live, not yet indexed)
+       - after, 10: a full-height bookcase beside a window seat, in daily use;
+         /work/ only
+       No photo on Selected work, Where we work, the questions or the band. */
+    photoSubject: "Alcove units",
+    photos: {
+      /* Alt texts here, not /work/'s, where /work/'s breaks K20 (05 names the
+         TV) or reads singular (03). 10's two framed family photos are blurred
+         in every size (6 Dec), as site PR #13 did for four others on 28 Oct. */
+      work: {
+        file: "/images/alcove-units/alcove-units-03.webp",
+        alt: "Alcove units: built-in bookshelves in three bays above white cupboards with dark knobs",
+      },
+      cost: { file: "/images/alcove-units/alcove-units-07.webp" },
+      /* Its /work/ alt opens "Alcove shelving filling...", which the area
+         pages' shape would prefix with the service and a second colon. */
+      fitting: {
+        file: "/images/alcove-units/alcove-units-09.webp",
+        ratio: "3 / 4",
+        alt: "Alcove units filling a wall recess: lit white shelves at each side, a grey centre bay and cupboards along the bottom",
+      },
+      after: { file: "/images/alcove-units/alcove-units-10.webp", ratio: "3 / 4" },
+    },
+    /* How long has a diagram of its three rows, Book, Survey and On site
+       (Denis on the review link, 6 Dec: "replace this drawing with a diagram
+       ... Book - Survey - On site"; it replaced our pair-of-alcoves drawing).
+       Made from has the material samples (Denis: "all the materials as small
+       pictures"). Painted: an illustration, generated to the S&S render
+       protocol (Denis, 6 Dec: "we need a different photo here. you can
+       generate one"; prompt and source in the S&S ops alcove record), in
+       /images/journal/ with the site's other illustrations, so this page
+       carries the illustrations line. Melamine and decorative: his decorative-board swatch, from
+       walk-in-wardrobes-02, restored from site 20c3acc^ (materials README).
+       Veneer: veneered-board.webp, the veneer on his materials page (a sample
+       from Denis's 2 Sep set, not his own work). Denis, 6 Dec 2026: "keep the
+       veneer photo we have the ok" (S&S ops alcove record, not the public README). */
+    drawings: { "how-long": "alcove-three-steps" },
+    swatches: {
+      "made-from": [
+        { label: "painted MR MDF", file: "/images/journal/painted-shaker-door-sample-sage.webp", alt: "Painted MR MDF sample: a sage green painted door panel with a Shaker edge", illustration: true },
+        { label: "melamine and decorative boards", file: "/images/materials/decorative-board.webp", alt: "A wood-effect decorative board, edge banded" },
+        { label: "natural wood veneer", file: "/images/materials/veneered-board.webp", alt: "Natural wood veneer with a strong, dark grain" },
+      ],
+    },
+    madeFromAsList: true,
+    stackRowsOnPhones: true,
+    photosNeeded: {
+      bedrooms: "Wardrobes you've fitted in bedroom alcoves",
+    },
+    /* The facts are his live words: q07 ("Lead time typically 4 to 8
+       weeks"), q35 ("10 years on the structural integrity of the joinery"),
+       the pair price and the area. The labels are ours. */
+    hero: {
+      photo: {
+        file: "/images/alcove-units/alcove-units-05.webp",
+        alt: "Alcove units: white built-in shelving with glass shelves either side and Shaker-style cupboards below",
+      },
+      layout: "a",
+      facts: [
+        { label: "Guide price", text: "From £3,300 a pair" },
+        { label: "Lead time", text: "Typically 4 to 8 weeks" },
+        { label: "Guarantee", text: "10 years on the structural integrity of the joinery" },
+        { label: "Area", text: "North London" },
+      ],
+    },
+    priceList: {
+      items: [
+        "Melamine, from £3,300 a pair",
+        "Hand-painted, from £3,600",
+        "Professionally sprayed, from £4,000",
+        "Oak veneer, from £6,000",
+      ],
+      notes: [
+        "Based on base cupboards with shelving over, up to about 1m per alcove.",
+        "Shelving detail, drawers and lighting move it further.",
+      ],
+    },
+    moversAsList: true,
   },
 
   "media-walls": {
