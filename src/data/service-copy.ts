@@ -205,8 +205,11 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
          square wall is the exception in these rooms rather than the rule.";
          "Rails, runners and hinges carry the daily traffic, and each carries
          its manufacturer's warranty." The facts stay: the itemised quotation
-         (site.ts), the hardware warranty (q35), scribing (q31). */
-      "cost": "We'll give you one itemised quotation for the whole room.",
+         (site.ts), the hardware warranty (q35), scribing (q31). Tightened the
+         same day after an independent check: the quotation follows the survey
+         for the agreed design (q20, site.ts), and "rails" left the warranty
+         line because q35 names hinges, runners and other hardware only. */
+      "cost": "After the survey, we'll prepare an itemised quotation for the agreed design.",
       /* Kaspar's own line, 6 September 2026, in place of ours about the design
          week. His says what a reader of this page is actually asking: a
          walk-in is a bigger job than a wardrobe run and the time follows the
@@ -220,7 +223,7 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
       "how-long": "Walk-in wardrobes are larger projects, so installation time depends on the size of the room and the specification.",
       "made-from": "In a walk-in you see the inside every day, so its finish matters as much as the outside.",
       "fitting": "If your walls or ceiling aren't straight, we'll fit the walk-in to follow them, with no gaps.",
-      "after": "You'll use the rails, runners and hinges every day, and each comes with its manufacturer's warranty.",
+      "after": "You'll use the runners and hinges every day, and each comes with its manufacturer's warranty.",
     },
     sections: [
       /* NEW, 5 December 2026 (ops research ss-money-pages-2026-12-05, PLAN.md
@@ -302,7 +305,7 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
         key: "planning",
         heading: "Walk-in wardrobes planned around what you keep",
         body: [
-          "We'll set the rail heights for what you hang, and the drawers and shelves for what you fold. We'll ask about all of it at the consultation.",
+          "At the consultation we'll ask what you hang and what you fold, then plan the rails, drawers and shelves around it.",
           "We can add mirrors, glass, metal details, specialist handles and lighting where the design calls for them.",
         ],
       },
@@ -311,7 +314,7 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
         key: "finish",
         heading: "Walk-in wardrobe finishes to match your home",
         body: [
-          "You can choose spray-painted or hand-painted finishes, natural or stained veneers, or decorative boards. We'll help you pick one that suits the design, how you use the room and what it needs to match.",
+          "Painted finishes can be sprayed or hand-painted, and veneers can be natural or stained. We'll help you pick a finish that suits the design, how you use the room and what it needs to match.",
         ],
       },
     ],
