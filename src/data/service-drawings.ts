@@ -56,7 +56,9 @@ const WALKIN_STEPS: { x: number; icon: string; name: string; lines: string[] }[]
    for a straightforward fitted wardrobe". */
 const FITTED_STEPS: { x: number; icon: string; name: string; lines: string[] }[] = [
   { x: 54, icon: "calendar", name: "Book", lines: ["typically", "4 to 8 weeks"] },
-  { x: 160, icon: "tape", name: "Survey", lines: ["quotation and", "drawings for", "your review"] },
+  /* "any required" kept (an independent check, 8 Dec): his row makes the
+     drawings conditional, and the walk-in diagram keeps its "where required". */
+  { x: 160, icon: "tape", name: "Survey", lines: ["quotation and", "any required", "drawings"] },
   { x: 266, icon: "square", name: "On site", lines: ["typically", "2 to 3 days"] },
 ];
 
@@ -129,7 +131,7 @@ export const SERVICE_DRAWINGS: Record<string, { markup: string; label: string; v
      walk-in pages (the planning session, 8 Dec 2026), with this page's rows. */
   "fitted-three-steps": {
     label:
-      "A diagram of the three steps, left to right, each with a drawn icon. Book, a calendar: typically 4 to 8 weeks. Survey, a measuring tape: the quotation and drawings for your review. On site, a try square: typically 2 to 3 days.",
+      "A diagram of the three steps, left to right, each with a drawn icon. Book, a calendar: typically 4 to 8 weeks. Survey, a measuring tape: the quotation and any required drawings. On site, a try square: typically 2 to 3 days.",
     viewBox: "0 0 320 140",
     markup: [
       ...FITTED_STEPS.map((s) => glyph(s.icon, s.x, 24, 0.82)),

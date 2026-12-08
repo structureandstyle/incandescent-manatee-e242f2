@@ -164,7 +164,7 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
       "cost": "After we've measured the room, we'll give you a firm, itemised price for your bespoke wardrobe.",
       "how-long": "Here's how the weeks split between booking, drawings and fitting.",
       "made-from": "Which board suits a built-in wardrobe depends on the room, the finish you want and the budget.",
-      "fitting": "A wardrobe often meets the floor, both walls and the ceiling, so we'll fit it to each of them.",
+      "fitting": "A wardrobe often meets the floor, the walls and the ceiling, so we'll fit it to each of them.",
       /* His, 6 September 2026. The guarantee and adjustment rows under it
          are Q35 and Q36, reworded the same day: see answers.ts. */
       /* His sentence, 7 September 2026 at 21:22, placed here by Denis on
@@ -333,18 +333,24 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
          to ceiling along two walls, his strongest fitted wardrobe photo and
          landscape, so it takes the 16:9 first screen; also on the home page,
          Hampstead and Recent work
-       - cost, 04: a two-door wardrobe open on a light wood-grain interior
-         with a rail, shelves and four drawers, close to the "straightforward
-         internal layout, standard shelving and hanging space" his What's
-         included row describes (K22); Recent work only
-       - rooms, 03: navy panelled doors under a sloping loft ceiling with a
-         roof window (the planning session's suggestion); Recent work, and the
-         held Primrose Hill page
+       - cost, 12: the Islington wardrobe with its four doors open on a
+         hanging rail and shelves, the "straightforward internal layout,
+         standard shelving and hanging space" his What's included row
+         describes; a 4-door run, which the price list's 4-door figure covers
+         (K22); Recent work only
+       - rooms, 03: navy panelled doors under a sloping loft ceiling (the
+         planning session's suggestion); Recent work, and the held Primrose
+         Hill page
        - fitting, 02: a white Shaker run fitted wall to wall up to the cornice;
          Recent work only (its blurred patch is site PR #13's)
-       - after, 12: the Islington wardrobe with its four doors open, the
-         hinges in view, in the aftercare section about adjustments; Recent
-         work only
+       - after, 04: a wardrobe open on its doors and drawers, the moving parts
+         his Adjustments row names; Recent work only
+       Reordered the same day after an independent check: 04 first stood
+       beside the cost section, straight after 08, and both are from the
+       green-walled house (04 is likely the inside of the 08 run), so the same
+       room came twice in a row. 12 and 04 swapped. Two alt texts are this
+       page's own (K20: one short sentence about the joinery; /work/'s for 12
+       runs to 40 words and 03's names the roof window).
        Left out: 10, the loft unit of 03 before its doors went on (same room,
        floor sheeting and a paint tin in view); 11, the same Islington
        wardrobe as 12, closed, and portrait, which the 16:9 first screen would
@@ -355,10 +361,17 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
        6 Dec). */
     photoSubject: "Fitted wardrobes",
     photos: {
-      cost: { file: "/images/fitted-wardrobes/fitted-wardrobes-04.webp", ratio: "3 / 4" },
-      rooms: { file: "/images/fitted-wardrobes/fitted-wardrobes-03.webp" },
+      cost: {
+        file: "/images/fitted-wardrobes/fitted-wardrobes-12.webp",
+        ratio: "3 / 4",
+        alt: "Fitted wardrobe with its four white doors open: a hanging rail and shelves, lined in grey and softly lit",
+      },
+      rooms: {
+        file: "/images/fitted-wardrobes/fitted-wardrobes-03.webp",
+        alt: "Fitted wardrobes under a sloping ceiling: navy panelled doors, with lit open shelves at the end",
+      },
       fitting: { file: "/images/fitted-wardrobes/fitted-wardrobes-02.webp" },
-      after: { file: "/images/fitted-wardrobes/fitted-wardrobes-12.webp", ratio: "3 / 4" },
+      after: { file: "/images/fitted-wardrobes/fitted-wardrobes-04.webp", ratio: "3 / 4" },
     },
     /* How long's three rows as three steps, as on the alcove and walk-in
        pages, with this page's own row words (service-drawings.ts). */
