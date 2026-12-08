@@ -472,7 +472,7 @@ export const AREAS: Area[] = [
     h1: "Bespoke wardrobes and alcove units in Swiss Cottage",
     kicker: "Bespoke joinery in Swiss Cottage",
     description:
-      "Bespoke wardrobes, walk-in wardrobes and alcove units designed and fitted for mansion flats and terraced houses around Swiss Cottage, with guide prices.",
+      "Bespoke wardrobes and alcove cupboards for Swiss Cottage homes with very large windows or chimney breast alcoves, designed and fitted, with guide prices.",
     /* bespoke wardrobes swiss cottage is the area's largest product search on record: 19 impressions
        at position 22.3 in Search Console, 18 Aug to 25 Sep 2026 (ops research/hampstead-2026-10-03/
        evidence.md, local branch area-pages/no-client-work-2026-11-06), where carpenter swiss cottage
@@ -496,15 +496,17 @@ export const AREAS: Area[] = [
        out, so neither stays (one job, one area page). The page now opens with the white Shaker wardrobe
        wall (fitted-wardrobes-02, 27 Aug 2024; on /work/, /about/ and the new fitted wardrobes page, on no
        area page), the best wardrobe photograph free of every other area page; a photograph used elsewhere
-       may lead (a founder, 25 Nov). Then the same house's alcove units (alcove-units-01, on /work/ only),
-       which the alcoves section describes. The grey sliding illustration stays: doors closed in one
+       may lead (a founder, 25 Nov). Then the same house's alcove units (alcove-units-01, on / and /work/, and
+       on the live site's old Kentish Town entry until Kentish Town's ready page goes live: send that first),
+       low cupboards under lit shelves, a different layout from the alcoves section's full-height cupboards.
+       Its shelves carry blurred ornaments, and its Drive original sits in _Not for publication: Denis to say. The grey sliding illustration stays: doors closed in one
        plane, slim recessed pulls, nothing on show; its alt drops the window, curtain and bed (K20).
        Captions name the service only. */
     plates: [
       {
         file: "/images/fitted-wardrobes/fitted-wardrobes-02.webp",
         type: "Fitted wardrobes",
-        alt: "Fitted wardrobes with eight white Shaker doors in four pairs and black bar handles, running from wall to wall up to the cornice.",
+        alt: "Fitted wardrobes with eight white Shaker doors in four pairs and black bar handles, finished under the cornice.",
       },
       {
         file: "/images/alcove-units/alcove-units-01.webp",
@@ -536,7 +538,7 @@ export const AREAS: Area[] = [
     h1: "Fitted wardrobes and alcove units in Highgate",
     kicker: "Bespoke joinery in Highgate",
     description:
-      "Fitted wardrobes, alcove units and shelving designed and installed for Highgate's Georgian and Victorian homes and flats above shops, with guide prices.",
+      "Fitted wardrobes under loft slopes, alcove shelving and storage for narrow rooms above shops in Highgate, with guide prices.",
     /* No wardrobe or alcove search is measured for Highgate. Keyword Planner's only figures are the
        carpenter highgate group (10 each, London, 14 Nov 2026), not product searches; Search Console's
        one product search is bespoke kitchens highgate, 2 impressions at 45.5 (11 Oct to 8 Nov), and
@@ -561,22 +563,27 @@ export const AREAS: Area[] = [
        alcove units page, on no area page; a photograph used elsewhere may lead, a founder, 25 Nov), then
        the register's Shaker wardrobe (ssp-037) and the hall cupboard with its bench seat
        (doors-panelling-01, on /work/ only), which the narrow rooms section is closest to. No illustration
-       is left, so the page carries no illustrations line. Captions name the service only. */
+       is left, so the page carries no illustrations line. Captions name the service only.
+       For Denis (8 Dec check): the SW7 flat is also Kentish Town's lead (bespoke-kitchens-07) and Primrose
+       Hill's parked lead (ssp-010), so one job sits on three area pages unless one gives it up; ssp-037
+       has a black cable tie on its left handle (the register says retouch); the hall plate's caption,
+       Doors and panelling, names a service no section of this page is about. No free photograph of
+       another job fits, so all three stay until Denis says. */
     plates: [
       {
         file: "/images/alcove-units/alcove-units-07.webp",
         type: "Alcove units",
-        alt: "Alcove units either side of a black cast-iron fireplace, with white Shaker cupboards below floating shelves.",
+        alt: "Alcove units either side of a black fireplace, with white Shaker cupboards and brass knobs below open shelving.",
       },
       {
         file: "/images/library/ssp-037.webp",
         type: "Fitted wardrobes",
-        alt: "Fitted wardrobe with two white Shaker doors and brass bar handles, set flush with the panelled wall beside it.",
+        alt: "Fitted wardrobe with two white Shaker doors and brass bar handles, beside panelled walls.",
       },
       {
         file: "/images/doors-panelling/doors-panelling-01.webp",
         type: "Doors and panelling",
-        alt: "Panelled hall with a fitted two-door Shaker cupboard and a bench seat with drawers below it.",
+        alt: "Two-door Shaker cupboard and a bench seat with drawers below it, in a panelled hall.",
       },
     ],
     summary: "Georgian village houses, Victorian terraces and flats, split between Camden and Haringey.",
@@ -594,7 +601,7 @@ export const AREAS: Area[] = [
     h1: "Fitted and walk-in wardrobes in West Hampstead",
     kicker: "Bespoke joinery in West Hampstead",
     description:
-      "Fitted wardrobes, walk-in wardrobes and alcove units designed and installed for mansion flats, Edwardian houses and terraces in West Hampstead.",
+      "Wardrobes for shallow alcoves in West Hampstead's mansion flats, walk-in wardrobes for Edwardian houses and alcove shelving for its terraces.",
     /* No product search is measured for West Hampstead. Keyword Planner returned nothing for any
        West Hampstead phrase (London, 14 Nov 2026); Search Console's only area queries are carpenter
        south hampstead (12 impressions at 1.9, 11 Oct to 8 Nov; 24 at 7.96, 18 Aug to 25 Sep) and
@@ -618,7 +625,11 @@ export const AREAS: Area[] = [
        alcove units page, on no area page), for the alcove shelving section, and the Shaker alcove
        wardrobes illustration, which shows what the mansion flats section describes: doors closed, each
        wardrobe forward of the breast with a finished side, nothing on show. Its alt drops the window (K20).
-       Captions name the service only. */
+       Captions name the service only.
+       For Denis (8 Dec check): the June 2025 walk-in is also on Primrose Hill's parked page (ssp-014,
+       its doorway view), so the job sits on two area pages unless one gives it up. alcove-units-03 is a
+       phone shot with blur patches and a red sign at its edge, and its Drive original sits in _Not for
+       publication. No free photograph of another job fits, so both stay until Denis says. */
     plates: [
       {
         file: "/images/walk-in-wardrobes/walk-in-wardrobes-01.webp",
@@ -628,7 +639,7 @@ export const AREAS: Area[] = [
       {
         file: "/images/alcove-units/alcove-units-03.webp",
         type: "Alcove units",
-        alt: "White built-in shelving with open shelves above a run of Shaker cupboards with black knobs.",
+        alt: "Alcove unit with white open shelving in three bays above a run of Shaker cupboards with black knobs.",
       },
       {
         file: "/images/journal/westhampstead-shaker-alcove-wardrobes.webp",
@@ -636,7 +647,7 @@ export const AREAS: Area[] = [
         ai: true,
         width: 1536,
         height: 1024,
-        alt: "Fitted wardrobes with Shaker doors in soft stone either side of a chimney breast, each standing forward of the breast with a finished side and brass bar handles.",
+        alt: "Fitted Shaker wardrobes in soft stone stand forward of the chimney breast either side, with finished sides and brass handles.",
       },
     ],
     summary: "Red-brick Victorian and Edwardian houses and mansion flats around West End Lane.",
