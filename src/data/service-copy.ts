@@ -54,7 +54,52 @@ export type ServiceCopy = {
    */
   leads?: Record<string, string>;
   /** Extra sections. Set `after` to place one after a named shared section. */
-  sections: { meta: string; heading: string; body: CopyText[]; after?: string }[];
+  /* `key` names a section for `photos` and `photosNeeded` below (6 Dec 2026). */
+  sections: { meta: string; heading: string; body: CopyText[]; after?: string; key?: string }[];
+  /* PHOTOS BESIDE THE SECTIONS, 6 December 2026, alcove only (opt-in: a page
+     without these renders exactly as before). His real photographs, one beside
+     each section it suits, keyed by the template section id ("cost",
+     "fitting", "after") or a copy section's `key` ("work"). No visible
+     description under a picture, a caption naming the service only, alt text
+     from work-gallery.ts in the area pages' shape (plate-services.ts; ops
+     SS_KASPAR_REVIEW_RULES.md K20). `photoSubject` is that caption. */
+  photos?: Partial<Record<string, { file: string; ratio?: string; alt?: string }>>;
+  photoSubject?: string;
+  /* PREVIEW ONLY: a grey box saying which photo is still needed from him.
+     Rendered only when the build runs with SS_PREVIEW_PHOTO_SLOTS=1, so a
+     release build carries none and the section simply shows no picture
+     (scripts/verify-build.mjs fails a release build that carries one). */
+  photosNeeded?: Partial<Record<string, string>>;
+  /* The first screen with his photograph and a facts strip in place of the
+     summary line (6 Dec 2026). `layout`: "a" the photo first, large, the
+     strip under the H1 (Denis's pick for the alcove page, 6 Dec 2026); "b"
+     the H1 and strip beside the photo on a desktop, stacked on a phone. */
+  /* A fact's text may carry an open question (CopyText, 8 Dec 2026: the
+     walk-in page's starting price); a plain string renders as before. */
+  hero?: { photo: { file: string; ratio?: string; alt?: string }; layout: "a" | "b"; facts: { label: string; text: CopyText }[] };
+  /* The guide price row as a list (ours, so bulleted freely) and the lines
+     kept under it. Every figure must also be in the service's own price line
+     (site.ts), or the build stops. */
+  priceList?: { items: string[]; notes: string[] };
+  /* His q11 answer ("What moves it") as a list: the same words, only the
+     commas and the last "and" go. Split from answers.ts at render time, so
+     the words cannot drift from his. */
+  moversAsList?: boolean;
+  /* The made-from sentence (his, with the page's subject) as a list: the same
+     words, only the commas and the "or" go (Denis on demo A, 6 Dec 2026). */
+  madeFromAsList?: boolean;
+  /* On a phone, each spec row's label sits above its text instead of in a
+     narrow column beside it (Denis, 6 Dec: "align the text left side"). */
+  stackRowsOnPhones?: boolean;
+  /* A line drawing beside a section's lead, by section id, from
+     service-drawings.ts. */
+  drawings?: Partial<Record<string, string>>;
+  /* Small material samples beside a section's lead, by section id. A tile
+     with `needed` and no `file` is a preview-only grey box, like photosNeeded. */
+  /* `illustration`: a generated image, not a photograph. Its <img> carries
+     data-illustration and the page gains the illustrations line
+     (IllustrationNote.astro), which verify-build.mjs checks (K23). */
+  swatches?: Partial<Record<string, { label: string; file?: string; alt?: string; needed?: string; illustration?: boolean }[]>>;
   /**
    * Guide-price tables, rendered directly after the cost section. Source:
    * the client's pricing document, 31 Aug 2026 (ops repo,
@@ -271,7 +316,20 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
       "Loft rooms, box rooms and spaces under eaves can also work particularly well for fitted storage, with sloping ceilings and awkward angles incorporated into the design rather than simply boxed off.",
     ],
     leads: {
-      "cost": "A whole room's fit-out sits behind a single itemised quotation for the agreed scope.",
+      /* OURS, reworded 7 Dec 2026 (the alcove pattern: our stiff lines plain).
+         The cost, made-from, fitting and after leads are ours, from 31 Aug
+         2026 (site b010483), before his 6 Sep review; only the how-long lead
+         below is his. They were: "A whole room's fit-out sits behind a single
+         itemised quotation for the agreed scope."; "In a walk-in the inside is
+         on show, so interior finishes matter as much as fronts."; "A flat,
+         square wall is the exception in these rooms rather than the rule.";
+         "Rails, runners and hinges carry the daily traffic, and each carries
+         its manufacturer's warranty." The facts stay: the itemised quotation
+         (site.ts), the hardware warranty (q35), scribing (q31). Tightened the
+         same day after an independent check: the quotation follows the survey
+         for the agreed design (q20, site.ts), and "rails" left the warranty
+         line because q35 names hinges, runners and other hardware only. */
+      "cost": "After the survey, we'll prepare an itemised quotation for the agreed design.",
       /* Kaspar's own line, 6 September 2026, in place of ours about the design
          week. His says what a reader of this page is actually asking: a
          walk-in is a bigger job than a wardrobe run and the time follows the
@@ -283,9 +341,9 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
          rows are the shared Q22, Q24, Q28, Q43, Q31 and Q33, identical on
          every service page. Nothing was changed on the strength of it. */
       "how-long": "Walk-in wardrobes are larger projects, so installation time depends on the size of the room and the specification.",
-      "made-from": "In a walk-in the inside is on show, so interior finishes matter as much as fronts.",
-      "fitting": "A flat, square wall is the exception in these rooms rather than the rule.",
-      "after": "Rails, runners and hinges carry the daily traffic, and each carries its manufacturer's warranty.",
+      "made-from": "In a walk-in you see the inside every day, so its finish matters as much as the outside.",
+      "fitting": "If your walls or ceiling aren't straight, we'll fit the walk-in to follow them, with no gaps.",
+      "after": "You'll use the runners and hinges every day, and each comes with its manufacturer's warranty.",
     },
     sections: [
       /* NEW, 5 December 2026 (ops research ss-money-pages-2026-12-05, PLAN.md
@@ -302,10 +360,12 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
          ideas guide. On the preview a closed card shows this section beside
          his opening and asks whether it may be added (planning session's
          call, 5 Dec). "Box room" and "dressing room" are his words; "spare
-         bedroom" is not, so it is a closed card on the preview and comes out
-         if he does not take that work on. */
+         bedroom" is not. ANSWERED 8 Dec 2026: Denis answered for him on the
+         review link ("i already anwsered this question for him. i said yes,
+         he does"), so "or a spare bedroom" stays and the card is gone. */
       {
         meta: "Rooms",
+        key: "rooms",
         heading: "Walk-in wardrobes for loft rooms and box rooms in north London",
         after: "cost",
         body: [
@@ -326,6 +386,7 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
          with his "remain reachable" kept. */
       {
         meta: "Layouts",
+        key: "layouts",
         heading: "Walk-in wardrobe layouts and room sizes in north London",
         after: "cost",
         body: [
@@ -345,19 +406,36 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
           ],
         ],
       },
+      /* OURS, 30 Aug 2026 (site 8225494), from his questionnaire answers q15,
+         q42 and q24; reworded 7 Dec 2026 in plain words (the alcove pattern),
+         the facts unchanged. Headings were "Designed around what you keep" and
+         "Matching what you already own" (now the product, then what it is
+         planned around, rule K17). "So you do not need to arrive with a plan"
+         went: his own answer to "Do you design it, or do I?" says it (K12).
+         Bodies were: "Rail heights come from what hangs. Drawer and shelf
+         splits come from what folds. We ask about all of it at the
+         consultation, so you do not need to arrive with a plan." / "Mirrors,
+         glass, metal details and specialist handles can be worked into the
+         design, and integrated lighting is specified where the design calls
+         for it." / "Finishes include spray-painted and hand-painted work,
+         natural and stained veneers, and decorative boards. There is no single
+         house finish: the right one depends on the design, how the room is
+         used and what it needs to match." */
       {
         meta: "Planning",
-        heading: "Designed around what you keep",
+        key: "planning",
+        heading: "Walk-in wardrobes planned around what you keep",
         body: [
-          "Rail heights come from what hangs. Drawer and shelf splits come from what folds. We ask about all of it at the consultation, so you do not need to arrive with a plan.",
-          "Mirrors, glass, metal details and specialist handles can be worked into the design, and integrated lighting is specified where the design calls for it.",
+          "At the consultation we'll ask what you hang and what you fold, then plan the rails, drawers and shelves around it.",
+          "We can add mirrors, glass, metal details, specialist handles and lighting where the design calls for them.",
         ],
       },
       {
         meta: "Finish",
-        heading: "Matching what you already own",
+        key: "finish",
+        heading: "Walk-in wardrobe finishes to match your home",
         body: [
-          "Finishes include spray-painted and hand-painted work, natural and stained veneers, and decorative boards. There is no single house finish: the right one depends on the design, how the room is used and what it needs to match.",
+          "Painted finishes can be sprayed or hand-painted, and veneers can be natural or stained. We'll help you pick a finish that suits the design, how you use the room and what it needs to match.",
         ],
       },
     ],
@@ -403,14 +481,15 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
          whether the joinery needs listed building consent, "especially if
          fitting it involves removing or altering original skirting or wall
          panelling"), in his order and nothing wider: no general planning
-         advice, and nothing speaks for the council (rule K18). His one
-         sentence runs to 32 words, so it is split in two to keep each under
-         25; his closing clause is kept word for word after "This matters
-         most", which stands in for his "especially"; "If your home is
-         listed" reads "If it is"; and "the council" reads "your council"
-         because no council is named here. His first sentence there also named
-         conservation areas and Islington's map: here it is only "Check whether
-         your home is listed". All four changes are named on the card. He cut our "usually needs
+         advice, and nothing speaks for the council (rule K18). 8 Dec 2026:
+         HIS SENTENCE WORD FOR WORD, as he wrote it on the Islington page (32
+         words: the 25-word limit is for our lines, not his). It had been split
+         and reworded (7 Dec), which broke the standing rule that his words
+         never change; the planning session put it back when Denis moved on
+         without choosing. His first sentence there names conservation areas
+         and Islington's own map, which do not fit a page covering several
+         boroughs, so the line before his is ours: "Check whether your home is
+         listed", linked to the national list. The card says which is his. He cut our "usually needs
          no planning permission" there, so nothing here says or implies it.
          This page covers several boroughs, so the one official link is the
          national list of listed buildings (Historic England, checked 5 Dec),
@@ -423,7 +502,13 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
          guide's first row) and this page's walk-in start in his words (6 Sep:
          "typically start from around £5,000"). Then one thing that moves the
          price, his (Islington FAQ, 26 Nov: "Melamine is usually our most
-         affordable option"), then the cost guide (rule K16). */
+         affordable option"), then the cost guide (rule K16).
+         8 Dec 2026 (Denis on the review link: "the answer here has to say that
+         the prices are for London not UK in general"): the first sentence is
+         ours, built round his figures, so "In London," opens it; "wide" went
+         to keep it under 25 words (his pricing document says "up to 1.2m").
+         His "walk-in wardrobes typically start from around £5,000" and his
+         melamine sentence are untouched, and the question stays Google's. */
       {
         q: "What is the depth of a built-in wardrobe?",
         a: [
@@ -436,18 +521,91 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
         q: "Do you need planning permission for a walk-in wardrobe?",
         a: [
           { href: "https://historicengland.org.uk/listing/the-list/", text: "Check whether your home is listed" },
-          ". If it is, ask your council before work starts whether the proposed joinery needs listed building consent. This matters most if fitting it involves removing or altering original skirting or wall panelling.",
+          ". If your home is listed, ask the council before work starts whether the proposed joinery needs listed building consent, especially if fitting it involves removing or altering original skirting or wall panelling.",
         ],
       },
       {
         q: "How much does a built-in wardrobe cost in the UK?",
         a: [
-          "Our built-in wardrobes start from £2,300 for two doors up to 1.2m wide in melamine, and walk-in wardrobes typically start from around £5,000. Melamine is usually our most affordable option. Prices by size and finish are in our ",
+          "In London, our built-in wardrobes start from £2,300 for two doors up to 1.2m in melamine, and walk-in wardrobes typically start from around £5,000. Melamine is usually our most affordable option. Prices by size and finish are in our ",
           { href: "/fitted-wardrobe-cost/", text: "fitted wardrobe cost guide" },
           ".",
         ],
       },
     ],
+    /* THE ALCOVE PATTERN, 7 December 2026 (Denis on the planning session:
+       "Yes, do the walk in"; ops research ss-money-pages-2026-12-05,
+       alcove-pattern-2026-12-06.md): his photos beside the sections, a facts
+       strip on the first screen, his lists as lists, our drawings, the three
+       material samples, grey boxes for the photos still needed from him.
+       Every piece is opt-in and other pages build byte-identical.
+
+       Photos, each checked by eye on 7 Dec. Where else each is live on the
+       released site: the home page and Recent work for 01; Recent work for
+       02. Both are also on held (noindexed) area pages: 01 Primrose Hill, 02
+       Highgate.
+       - first screen, walk-in-wardrobes-01: the white walk-in with lit
+         shelving, rails and a stack of black-handled drawers, his best
+       - cost, walk-in-wardrobes-02: an L-shaped walk-in in a wood-grain
+         board, a modest specification beside "from around £5,000" (K22)
+       - rooms: fitted-wardrobes-03 (a fitted wardrobe under a sloping loft
+         ceiling) stood here on 7 Dec and came off on 8 Dec (Denis: "That's
+         not an walk in wardrobe"). We hold no photo of a walk-in in a loft
+         room or box room, so a grey box asks him for one; with none, an
+         illustration goes there (Denis: "ask for one from Kas otherwise we
+         might need to use generated"). Nothing generated yet.
+       Left out: walk-in-wardrobes-03, the same white room as 01, which the
+       photo register marks not publishable (a label on a shoe cubby, an item
+       hanging from the door knob); fitted-wardrobes-10, the same loft unit as
+       fitted-wardrobes-03 before its doors went on, with a paint tin and the
+       floor sheeting in view. Five sections have no photo that suits them, so
+       each has a preview-only grey box with its own card. No caption under
+       any photo (Denis, 6 Dec). */
+    photoSubject: "Walk-in wardrobes",
+    photos: {
+      cost: { file: "/images/walk-in-wardrobes/walk-in-wardrobes-02.webp", ratio: "3 / 4" },
+    },
+    photosNeeded: {
+      rooms: "A walk-in you've fitted in a loft room or box room",
+      /* Widened 8 Dec 2026 (Denis: "or a walk - in in the process, not
+         finished product. This could work as well here"). */
+      fitting: "A walk-in you've fitted where the walls or ceiling weren't straight, or one part way through fitting",
+      after: "One of your walk-ins in daily use",
+      planning: "The inside of one of your walk-ins: rails, drawers and shelves",
+      finish: "A walk-in you've matched to furniture already in the room",
+    },
+    /* Our drawings (service-drawings.ts): the four layouts the words name, as
+       plan views with no sizes, and How long's three rows as three steps, as
+       on the alcove page, with this page's own row words. */
+    drawings: { "how-long": "walk-in-three-steps", layouts: "walk-in-layouts" },
+    /* The same three samples as the alcove page (see its note). */
+    swatches: {
+      "made-from": [
+        { label: "painted MR MDF", file: "/images/journal/painted-shaker-door-sample-sage.webp", alt: "Painted MR MDF sample: a sage green painted door panel with a Shaker edge", illustration: true },
+        { label: "melamine and decorative boards", file: "/images/materials/decorative-board.webp", alt: "A wood-effect decorative board, edge banded" },
+        { label: "natural wood veneer", file: "/images/materials/veneered-board.webp", alt: "Natural wood veneer with a strong, dark grain" },
+      ],
+    },
+    madeFromAsList: true,
+    moversAsList: true,
+    stackRowsOnPhones: true,
+    /* The facts are his live words: q07 ("Lead time typically 4 to 8
+       weeks"), q35 ("10 years on the structural integrity of the joinery")
+       and the area. The labels are ours. The guide price is his starting
+       figure, an open question since 8 Dec 2026 (answers.ts,
+       walkInFromPrice; Denis: "i dont like from 'around 5000'. we need to ask
+       Kas what is his baseline and use that number. e.g. From 5000."). His
+       own "typically start from around £5,000" sentences stay as written. */
+    hero: {
+      photo: { file: "/images/walk-in-wardrobes/walk-in-wardrobes-01.webp" },
+      layout: "a",
+      facts: [
+        { label: "Guide price", text: ["From £", { ask: "walkInFromPrice" }] },
+        { label: "Lead time", text: "Typically 4 to 8 weeks" },
+        { label: "Guarantee", text: "10 years on the structural integrity of the joinery" },
+        { label: "Area", text: "North London" },
+      ],
+    },
   },
 
   "alcove-units": {
@@ -470,14 +628,26 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
          screenshot of its section: cost, made-from and after. How-long and
          fitting he did not raise, and they stay ours. */
       "cost": "Alcove units vary considerably depending on their size, finish and specification. The guide prices below are based on a typical pair of alcoves.",
-      "how-long": "Alcove work follows the same two clocks as any commission, and a design week runs only where the project needs one.",
+      /* OURS, reworded 6 Dec 2026 from ops research
+         ss-money-pages-2026-12-05/voice-rewrite/alcove-old-vs-new.md: it was
+         "Alcove work follows the same two clocks as any commission, and a
+         design week runs only where the project needs one." The weeks are his
+         q07 ("how far ahead the work is booked"); the design week is q18 with
+         q13's condition, as in the row beside it. */
+      /* Reworded again 6 Dec (planning session): "4 to 8 weeks" already shows
+         in the facts strip, his Booked ahead row and his FAQ (K12). */
+      "how-long": "Here's how the weeks split between booking, drawings and fitting.",
       "made-from": "The material is selected according to the design, finish, use and budget of the project.",
-      "fitting": "Chimney breasts lean and alcove walls bow, so the unit is cut to the wall it actually meets.",
+      /* OURS, reworded 6 Dec 2026 (same file): it was "Chimney breasts lean
+         and alcove walls bow, so the unit is cut to the wall it actually
+         meets." */
+      "fitting": "If your chimney breast leans or the alcove walls aren't straight, we'll fit the units to them so they sit flush.",
       "after": "Alcove furniture is built for everyday use, with the structure and joinery covered for 10 years.",
     },
     sections: [
       {
         meta: "The work",
+        key: "work",
         /* The heading carries the phrase too, so it reaches an H2 rather than
            sitting in prose alone. Same edit as the intro, 5 Sep 2026. */
         heading: "Alcove cupboards, shelving and full-height runs",
@@ -493,10 +663,9 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
           ["Our guide to ", { href: "/journal/alcove-units-guide/", text: "alcove shelving ideas" }, " covers layouts, styles, materials and lighting."],
         ],
       },
-      /* PROPOSED, 5 December 2026: ours, shown on the preview as proposed,
-         with two closed cards (does he fit wardrobes in bedroom alcoves; his
-         starting price for a pair). If he says no, this whole section comes
-         out. Why: "alcove wardrobes" is about 140 London searches a month and
+      /* NEW, 5 December 2026: ours. Shown as proposed until 6 Dec, when Denis
+         confirmed on demo A that he fits alcove wardrobes ("he does. no need
+         for this question"), so only the price card stays. Why: "alcove wardrobes" is about 140 London searches a month and
          "fitted alcove wardrobes" about 70 (Google Ads, 5 Dec), and Search
          Console already shows this page at 14.3 for "alcove wardrobes north
          london" with no wardrobe text on it. His facts only: wardrobes fit into
@@ -508,11 +677,11 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
          sentences were reworded the same day: Camden's wardrobe answer says
          "You can choose the door style and finish, and we'll plan the hanging
          space, shelves and drawers around what you need to store", and ours
-         was too close to it (K11, K12). Whether he fits wardrobes in bedroom
-         alcoves at all, and his price, are the two cards. His Camden and
-         Islington sentences are not reused (rule K11). */
+         was too close to it (K11, K12). His price is the card. His Camden
+         and Islington sentences are not reused (rule K11). */
       {
         meta: "Bedrooms",
+        key: "bedrooms",
         heading: "Alcove wardrobes for bedrooms in north London",
         body: [
           "If your bedroom has a chimney breast, we'll design and fit a wardrobe into each alcove beside it. Inside, we lay out the space for what you keep, such as winter coats, shoes and bags. The door style and finish are your choice.",
@@ -577,6 +746,96 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
         a: "Each starting price covers a pair, delivered and fitted, with a two-door cupboard and three open shelves above in each alcove. After the measured survey, we give you a fixed, itemised quotation.",
       },
     ],
+    /* PHOTOS BESIDE THE SECTIONS, 6 December 2026: Denis picked these on
+       demo A, then on the review link for Kaspar's yes (Denis: "use photos that are suitable for each
+       section. If we don't have any, use a placeholder for Kas to provide
+       one"). Each one checked by eye on 6 Dec:
+       - first screen, 05: the professional white unit around a TV; also on
+         Camden and /work/, and this page's share picture (a professional
+         photo used elsewhere may lead, a founder, 25 Nov)
+       - the work, 03: bookshelves in three bays over white cupboards; /work/
+         only. Its customer's framed photos are blurred (site PR #13)
+       - cost, 07: a pair either side of a fireplace, cupboards under open
+         shelves, close to what the pair price buys (K22); /work/ only live
+       - fitting, 09: a lit wall of shelving fitted wall to wall and to the
+         ceiling; also leads /built-in-bookcases/ (live, not yet indexed)
+       - after, 10: a full-height bookcase beside a window seat, in daily use;
+         /work/ only
+       No photo on Selected work, Where we work, the questions or the band. */
+    photoSubject: "Alcove units",
+    photos: {
+      /* Alt texts here, not /work/'s, where /work/'s breaks K20 (05 names the
+         TV) or reads singular (03). 10's two framed family photos are blurred
+         in every size (6 Dec), as site PR #13 did for four others on 28 Oct. */
+      work: {
+        file: "/images/alcove-units/alcove-units-03.webp",
+        alt: "Alcove units: built-in bookshelves in three bays above white cupboards with dark knobs",
+      },
+      cost: { file: "/images/alcove-units/alcove-units-07.webp" },
+      /* Its /work/ alt opens "Alcove shelving filling...", which the area
+         pages' shape would prefix with the service and a second colon. */
+      fitting: {
+        file: "/images/alcove-units/alcove-units-09.webp",
+        ratio: "3 / 4",
+        alt: "Alcove units filling a wall recess: lit white shelves at each side, a grey centre bay and cupboards along the bottom",
+      },
+      after: { file: "/images/alcove-units/alcove-units-10.webp", ratio: "3 / 4" },
+    },
+    /* How long has a diagram of its three rows, Book, Survey and On site
+       (Denis on the review link, 6 Dec: "replace this drawing with a diagram
+       ... Book - Survey - On site"; it replaced our pair-of-alcoves drawing).
+       Made from has the material samples (Denis: "all the materials as small
+       pictures"). Painted: an illustration, generated to the S&S render
+       protocol (Denis, 6 Dec: "we need a different photo here. you can
+       generate one"; prompt and source in the S&S ops alcove record), in
+       /images/journal/ with the site's other illustrations, so this page
+       carries the illustrations line. Melamine and decorative: his decorative-board swatch, from
+       walk-in-wardrobes-02, restored from site 20c3acc^ (materials README).
+       Veneer: veneered-board.webp, the veneer on his materials page (a sample
+       from Denis's 2 Sep set, not his own work). Denis, 6 Dec 2026: "keep the
+       veneer photo we have the ok" (S&S ops alcove record, not the public README). */
+    drawings: { "how-long": "alcove-three-steps" },
+    swatches: {
+      "made-from": [
+        { label: "painted MR MDF", file: "/images/journal/painted-shaker-door-sample-sage.webp", alt: "Painted MR MDF sample: a sage green painted door panel with a Shaker edge", illustration: true },
+        { label: "melamine and decorative boards", file: "/images/materials/decorative-board.webp", alt: "A wood-effect decorative board, edge banded" },
+        { label: "natural wood veneer", file: "/images/materials/veneered-board.webp", alt: "Natural wood veneer with a strong, dark grain" },
+      ],
+    },
+    madeFromAsList: true,
+    stackRowsOnPhones: true,
+    photosNeeded: {
+      bedrooms: "Wardrobes you've fitted in bedroom alcoves",
+    },
+    /* The facts are his live words: q07 ("Lead time typically 4 to 8
+       weeks"), q35 ("10 years on the structural integrity of the joinery"),
+       the pair price and the area. The labels are ours. */
+    hero: {
+      photo: {
+        file: "/images/alcove-units/alcove-units-05.webp",
+        alt: "Alcove units: white built-in shelving with glass shelves either side and Shaker-style cupboards below",
+      },
+      layout: "a",
+      facts: [
+        { label: "Guide price", text: "From £3,300 a pair" },
+        { label: "Lead time", text: "Typically 4 to 8 weeks" },
+        { label: "Guarantee", text: "10 years on the structural integrity of the joinery" },
+        { label: "Area", text: "North London" },
+      ],
+    },
+    priceList: {
+      items: [
+        "Melamine, from £3,300 a pair",
+        "Hand-painted, from £3,600",
+        "Professionally sprayed, from £4,000",
+        "Oak veneer, from £6,000",
+      ],
+      notes: [
+        "Based on base cupboards with shelving over, up to about 1m per alcove.",
+        "Shelving detail, drawers and lighting move it further.",
+      ],
+    },
+    moversAsList: true,
   },
 
   "media-walls": {

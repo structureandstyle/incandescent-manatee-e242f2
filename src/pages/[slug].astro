@@ -29,12 +29,17 @@ import Faq from "../components/ds/Faq.astro";
 import Link from "../components/ds/Link.astro";
 import AreaList from "../components/AreaList.astro";
 import EnquiryActions from "../components/ds/EnquiryActions.astro";
+import SectionPhoto from "../components/SectionPhoto.astro";
+import IllustrationNote from "../components/IllustrationNote.astro";
 
 import { SERVICES, SITE_URL, BUSINESS, servicePath, serviceLabel, type Service } from "../data/site";
 import { BAND } from "../data/site-content";
 import { SERVICE_COPY } from "../data/service-copy";
 import { gateFor, indexable } from "../data/page-gates";
-import { unanswered } from "../data/answers";
+import { unanswered, ANSWERS } from "../data/answers";
+import { photoAlt } from "../data/work-gallery";
+import { photoText } from "../data/plate-services";
+import { SERVICE_DRAWINGS } from "../data/service-drawings";
 import selection from "../../public/images/_selection.json";
 
 export function getStaticPaths() {
@@ -286,6 +291,85 @@ const SECTIONS: Section[] = [
     ],
   },
 ];
+
+/* PHOTOS BESIDE THE SECTIONS, 6 December 2026 (service-copy.ts `photos`).
+   Opt-in: a page whose copy names no photos renders exactly as before. Sizes
+   come from the photo selection, as /work/ and the area pages read them; the
+   alt text is the area pages' shape, service first, then what the photograph
+   shows (plate-services.ts). */
+const allPhotos = Object.values(sel).flat();
+const photoFor = (spec?: { file: string; ratio?: string; alt?: string }) => {
+  if (!spec) return null;
+  const found = allPhotos.find((p) => p.file === spec.file);
+  if (!found) throw new Error(`${service.slug}: ${spec.file} is not in public/images/_selection.json.`);
+  const subject = copy?.photoSubject ?? service.title;
+  return { ...spec, w: found.w, h: found.h, subject, alt: photoText(subject, spec.alt ?? photoAlt(spec.file, subject)) };
+};
+const sectionPhoto = (key: string) => photoFor(copy?.photos?.[key]);
+/* Preview only: the grey box for a photo still needed from him. Never in a
+   release build (no SS_PREVIEW_PHOTO_SLOTS), where the section shows no picture. */
+const PHOTO_SLOTS = process.env.SS_PREVIEW_PHOTO_SLOTS === "1";
+const photoNeeded = (key: string) => (PHOTO_SLOTS ? copy?.photosNeeded?.[key] : undefined);
+const hero = copy?.hero ? { ...copy.hero, photo: photoFor(copy.hero.photo)! } : null;
+/* A line drawing beside a section's lead (service-drawings.ts), its classes
+   prefixed as AreaSide.astro does, so the global ad- palette draws it. */
+const sectionDrawing = (key: string) => {
+  const id = copy?.drawings?.[key];
+  if (!id) return null;
+  const d = SERVICE_DRAWINGS[id];
+  if (!d) throw new Error(`${service.slug}: there is no service drawing called "${id}".`);
+  return { label: d.label, viewBox: d.viewBox ?? "0 0 320 240", markup: d.markup.replace(/class="([a-z]+)"/g, 'class="ad-$1"') };
+};
+/* Material samples beside a section's lead. A tile still needed from him is
+   preview-only, like the grey photo boxes. */
+const sectionSwatches = (key: string) => {
+  const tiles = (copy?.swatches?.[key] ?? []).filter((t) => t.file || (PHOTO_SLOTS && t.needed));
+  return tiles.length ? tiles : null;
+};
+const hasIllustration = Object.values(copy?.swatches ?? {}).some((tiles) => (tiles ?? []).some((t) => t.illustration && t.file));
+if (hasIllustration && !(copy?.faqs.length)) throw new Error(`${service.slug}: an illustration needs the FAQs, where the illustrations line goes.`);
+const hasSide = (key: string) => Boolean(sectionPhoto(key) || sectionDrawing(key) || sectionSwatches(key) || photoNeeded(key));
+/* His made-from sentence as a list, in his words: the lead-in up to "in",
+   the materials (the commas and the "or" go), then the closing phrase. */
+const madeFromList = (prose: string) => {
+  const m = prose.match(/^(.+? available in) (.+?), (with .+)$/);
+  if (!m) throw new Error(`${service.slug}: the made-from sentence no longer splits into a list.`);
+  return { lead: `${m[1]}:`, items: m[2].split(", ").map((x) => x.replace(/^or /, "")), tail: m[3] };
+};
+/* The list marker Denis asked for (6 Dec 2026): a dash, flush left. */
+const DASH_LIST = "margin:0;padding:0;list-style-type:'- ';list-style-position:inside";
+
+/* The guide price as a list: every figure in it must be in the service's own
+   price line, so the two cannot disagree. */
+for (const item of copy?.priceList?.items ?? []) {
+  for (const figure of item.match(/£[\d,]+/g) ?? []) {
+    if (!(service.price ?? "").includes(figure)) {
+      throw new Error(`${service.slug}: the guide price list says ${figure}, which the price line in site.ts does not.`);
+    }
+  }
+}
+/* His q11 answer as a list, in his words: the lead-in before the colon, then
+   each comma-separated part; only the commas and the last "and" go. A page
+   with its own "What moves it" line (service.priceMovers, his, 6 Sep 2026:
+   the walk-in page) lists that line instead, which has no lead-in. */
+const moversList = (() => {
+  if (!copy?.moversAsList) return null;
+  if (service.priceMovers) {
+    const parts = service.priceMovers.split(", ");
+    const last = parts.pop() ?? "";
+    const cut = last.lastIndexOf(" and ");
+    if (cut < 0) throw new Error(`${service.slug}: the price movers' last part has no "and" to split.`);
+    return { lead: "", items: [...parts, last.slice(0, cut), last.slice(cut + 5)] };
+  }
+  const value = String(ANSWERS.q11.value ?? "");
+  const colon = value.indexOf(": ");
+  if (colon < 0) throw new Error(`${service.slug}: q11 has no lead-in to list.`);
+  const parts = value.slice(colon + 2).split(", ");
+  const last = parts.pop() ?? "";
+  const cut = last.lastIndexOf(" and ");
+  if (cut < 0) throw new Error(`${service.slug}: q11's last part has no "and" to split.`);
+  return { lead: value.slice(0, colon + 1), items: [...parts, last.slice(0, cut), last.slice(cut + 5)] };
+})();
 ---
 
 <Base
@@ -298,6 +382,63 @@ const SECTIONS: Section[] = [
 >
   <article>
     <!-- Hero -->
+    {hero ? (
+      <Wrap style="padding-top:var(--hero-y);padding-bottom:var(--section-y)">
+        <nav aria-label="Breadcrumb" style="margin-bottom:var(--space-10)">
+          <MonoLabel tone="soft">
+            <Link href="/" variant="nav">Home</Link>
+            <span aria-hidden="true" style="padding:0 var(--space-5)">/</span>
+            {service.title}
+          </MonoLabel>
+        </nav>
+        {/* Two layouts (6 Dec 2026); Denis picked A for the alcove page. A: the photo
+            first and large, the H1 and the facts under it. B: the H1 and the
+            facts beside the photo on a desktop; on a phone the grid stacks
+            (site-layout.css, below 820px) with the words first. */}
+        {hero.layout === "a" && (
+          <SectionPhoto
+            photo={hero.photo.file}
+            alt={hero.photo.alt}
+            subject={hero.photo.subject}
+            width={hero.photo.w}
+            height={hero.photo.h}
+            ratio={hero.photo.ratio ?? "16 / 9"}
+            sizes="(max-width: 700px) 92vw, 1240px"
+            eager
+            style="margin-bottom:var(--space-13)"
+          />
+        )}
+        <div style={hero.layout === "b" ? "display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:var(--gap-xl);align-items:center" : undefined}>
+          <div>
+            <Kicker scribe>{service.kicker ?? service.primary}</Kicker>
+            <Display level={1} as="h1" measure="var(--measure-display)" style="margin:var(--space-12) 0 var(--space-13)">
+              {service.heading}
+            </Display>
+            <dl style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:var(--space-8) var(--gap-md);margin:0;max-width:var(--measure)">
+              {hero.facts.map((f) => (
+                <div style="border-top:var(--rule-hair);padding-top:var(--space-5)">
+                  <dt><MonoLabel tone="soft">{f.label}</MonoLabel></dt>
+                  <dd style="margin:var(--space-3) 0 0">{typeof f.text === "string" ? f.text : <CopyParts parts={f.text} />}</dd>
+                </div>
+              ))}
+            </dl>
+            <EnquiryActions style="margin-top:var(--space-15)" />
+          </div>
+          {hero.layout === "b" && (
+            <SectionPhoto
+              photo={hero.photo.file}
+              alt={hero.photo.alt}
+              subject={hero.photo.subject}
+              width={hero.photo.w}
+              height={hero.photo.h}
+              ratio={hero.photo.ratio ?? "4 / 3"}
+              sizes="(max-width: 820px) 92vw, 40vw"
+              eager
+            />
+          )}
+        </div>
+      </Wrap>
+    ) : (
     <Wrap style="padding-top:var(--hero-y);padding-bottom:var(--section-y)">
       <nav aria-label="Breadcrumb" style="margin-bottom:var(--space-10)">
         <MonoLabel tone="soft">
@@ -322,6 +463,7 @@ const SECTIONS: Section[] = [
           Two buttons, shared with the enquiry band (EnquiryActions.astro). */}
       <EnquiryActions style="margin-top:var(--space-15)" />
     </Wrap>
+    )}
 
     {/*
       THE PER-SERVICE GALLERY CAME OFF ON 6 SEPTEMBER 2026, Kaspar's
@@ -347,16 +489,74 @@ const SECTIONS: Section[] = [
       </Wrap>
     )}
 
+    {copy?.stackRowsOnPhones && (
+      <style is:inline set:html={"@media (max-width:600px){tr[data-stack-rows]>td{display:block;width:auto!important;padding-right:0!important}tr[data-stack-rows]>td:first-child{border-bottom:0!important;padding-bottom:0!important}}"} />
+    )}
     <!-- Question-shaped sections -->
     {SECTIONS.map((section) => (
       <>
         <Wrap style="padding-bottom:var(--section-y)">
           <SectionHead id={section.id} level={4}>{section.heading}</SectionHead>
           <div style="display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--gap-xl);align-items:start">
-            <p style="max-width:var(--measure-short);color:var(--text-quiet)">{copy?.leads?.[section.id] ?? service.leads?.[section.id] ?? section.lead}</p>
+            {hasSide(section.id) ? (
+              <div>
+                <p style="max-width:var(--measure-short);color:var(--text-quiet)">{copy?.leads?.[section.id] ?? service.leads?.[section.id] ?? section.lead}</p>
+                {sectionDrawing(section.id) ? (
+                  <figure style="margin:var(--space-10) 0 0;border:var(--rule-hair);background:#f6f3ea;padding:var(--space-9)">
+                    <svg viewBox={sectionDrawing(section.id)!.viewBox} role="img" aria-label={sectionDrawing(section.id)!.label} set:html={sectionDrawing(section.id)!.markup} style="display:block;width:100%;height:auto" />
+                  </figure>
+                ) : sectionSwatches(section.id) ? (
+                  <div style={`margin-top:var(--space-10);display:grid;grid-template-columns:${sectionSwatches(section.id)!.map(() => "minmax(0,1fr)").join(" ")};gap:var(--space-6);align-items:start`}>
+                    {sectionSwatches(section.id)!.map((t) => t.file ? (
+                      <figure style="margin:0">
+                        <div style="aspect-ratio:1 / 1;border:var(--rule-hair);overflow:hidden;background:var(--wash-char)">
+                          <img src={t.file} alt={t.alt ?? t.label} data-illustration={t.illustration ? "" : undefined} loading="lazy" decoding="async" style="display:block;width:100%;height:100%;object-fit:cover" />
+                        </div>
+                        <figcaption style="margin-top:var(--space-4)"><MonoLabel tone="soft">{t.label}</MonoLabel></figcaption>
+                      </figure>
+                    ) : (
+                      <figure data-photo-needed style="margin:0">
+                        <div style="aspect-ratio:1 / 1;display:grid;place-items:center;background:#e7e5e1;border:1px dashed #8d8a84;padding:var(--space-4);text-align:center;font-size:var(--type-body-sm)">{t.needed}</div>
+                        <figcaption style="margin-top:var(--space-4)"><MonoLabel tone="soft">{t.label}</MonoLabel></figcaption>
+                      </figure>
+                    ))}
+                  </div>
+                ) : sectionPhoto(section.id) ? (
+                  <SectionPhoto
+                    photo={sectionPhoto(section.id)!.file}
+                    alt={sectionPhoto(section.id)!.alt}
+                    subject={sectionPhoto(section.id)!.subject}
+                    width={sectionPhoto(section.id)!.w}
+                    height={sectionPhoto(section.id)!.h}
+                    ratio={sectionPhoto(section.id)!.ratio ?? "3 / 2"}
+                    sizes="(max-width: 820px) 92vw, 34vw"
+                    style="margin-top:var(--space-10)"
+                  />
+                ) : (
+                  <figure data-photo-needed style="margin:var(--space-10) 0 0;display:grid;place-items:center;aspect-ratio:3 / 2;background:#e7e5e1;border:1px dashed #8d8a84;padding:var(--space-8);text-align:center">
+                    <figcaption>
+                      <MonoLabel tone="soft">Photo needed from you</MonoLabel>
+                      <span style="display:block;margin-top:var(--space-4);font-size:var(--type-body-sm)">{photoNeeded(section.id)}</span>
+                    </figcaption>
+                  </figure>
+                )}
+              </div>
+            ) : (
+              <p style="max-width:var(--measure-short);color:var(--text-quiet)">{copy?.leads?.[section.id] ?? service.leads?.[section.id] ?? section.lead}</p>
+            )}
             {section.prose ? (
               <div style="max-width:var(--measure)">
+                {copy?.madeFromAsList && section.id === "made-from" ? (
+                  <>
+                    <p>{madeFromList(section.prose).lead}</p>
+                    <ul style={DASH_LIST}>
+                      {madeFromList(section.prose).items.map((item) => <li>{item}</li>)}
+                    </ul>
+                    <p>{madeFromList(section.prose).tail}</p>
+                  </>
+                ) : (
                 <p>{section.prose}</p>
+                )}
                 {section.link && (
                   <p style="margin-top:var(--space-8)">
                     <Link href={section.link.href} variant="nav" chamfer>{section.link.label}</Link>
@@ -371,12 +571,30 @@ const SECTIONS: Section[] = [
                   labelWidth="34%"
                 >
                   {section.rows.map((row) => (
-                    <tr>
+                    <tr data-stack-rows={copy?.stackRowsOnPhones ? "" : undefined}>
                       <td style="width:34%;padding:var(--space-4) 0;padding-right:var(--space-8);border-bottom:var(--rule-hair);vertical-align:top;text-transform:uppercase;letter-spacing:var(--ls-mono-table);font-size:var(--type-mono);color:var(--ink-soft)">
                         {row.label}
                       </td>
                       <td style="padding:var(--space-4) 0;border-bottom:var(--rule-hair);vertical-align:top">
-                        {row.q ? <Value q={row.q} /> : row.text}
+                        {row.label === "Guide price" && copy?.priceList ? (
+                          <>
+                            <ul style={DASH_LIST}>
+                              {copy.priceList.items.map((item) => <li>{item}</li>)}
+                            </ul>
+                            {copy.priceList.notes.map((n) => <p style="margin-top:var(--space-4)">{n}</p>)}
+                          </>
+                        ) : row.label === "What moves it" && row.text && moversList ? (
+                          <ul style={DASH_LIST}>
+                            {moversList.items.map((item) => <li>{item}</li>)}
+                          </ul>
+                        ) : row.q === "q11" && moversList ? (
+                          <>
+                            {moversList.lead}
+                            <ul style={`${DASH_LIST};margin-top:var(--space-3)`}>
+                              {moversList.items.map((item) => <li>{item}</li>)}
+                            </ul>
+                          </>
+                        ) : row.q ? <Value q={row.q} /> : row.text}
                       </td>
                     </tr>
                   ))}
@@ -461,11 +679,49 @@ const SECTIONS: Section[] = [
         {copy?.sections.filter((sec) => sec.after === section.id).map((sec) => (
           <Wrap style="padding-bottom:var(--section-y)">
             <SectionHead meta={sec.meta} level={4}>{sec.heading}</SectionHead>
+            {/* A picture beside a placed section (7 Dec 2026, the walk-in page):
+                his photo, our line drawing or a preview-only grey box on the
+                left, the words on the right, as the trailing sections below.
+                Opt-in by `key`: a section without one renders as before. */}
+            {sec.key && (sectionPhoto(sec.key) || sectionDrawing(sec.key) || photoNeeded(sec.key)) ? (
+              <div data-photo-row={PHOTO_SLOTS && photoNeeded(sec.key) ? "" : undefined} style="display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--gap-xl);align-items:start">
+                <div>
+                {sectionDrawing(sec.key) ? (
+                  <figure style="margin:0;border:var(--rule-hair);background:#f6f3ea;padding:var(--space-9)">
+                    <svg viewBox={sectionDrawing(sec.key)!.viewBox} role="img" aria-label={sectionDrawing(sec.key)!.label} set:html={sectionDrawing(sec.key)!.markup} style="display:block;width:100%;height:auto" />
+                  </figure>
+                ) : sectionPhoto(sec.key) ? (
+                  <SectionPhoto
+                    photo={sectionPhoto(sec.key)!.file}
+                    alt={sectionPhoto(sec.key)!.alt}
+                    subject={sectionPhoto(sec.key)!.subject}
+                    width={sectionPhoto(sec.key)!.w}
+                    height={sectionPhoto(sec.key)!.h}
+                    ratio={sectionPhoto(sec.key)!.ratio ?? "3 / 2"}
+                    sizes="(max-width: 820px) 92vw, 34vw"
+                  />
+                ) : (
+                  <figure data-photo-needed style="margin:0;display:grid;place-items:center;aspect-ratio:3 / 2;background:#e7e5e1;border:1px dashed #8d8a84;padding:var(--space-8);text-align:center">
+                    <figcaption>
+                      <MonoLabel tone="soft">Photo needed from you</MonoLabel>
+                      <span style="display:block;margin-top:var(--space-4);font-size:var(--type-body-sm)">{photoNeeded(sec.key)}</span>
+                    </figcaption>
+                  </figure>
+                )}
+                </div>
+                <div style="max-width:var(--measure)">
+                  {sec.body.map((p, i) => (
+                    <p style={i ? "margin-top:var(--space-10)" : undefined}>{typeof p === "string" ? p : <CopyParts parts={p} />}</p>
+                  ))}
+                </div>
+              </div>
+            ) : (
             <div style="max-width:var(--measure)">
               {sec.body.map((p, i) => (
                 <p style={i ? "margin-top:var(--space-10)" : undefined}>{typeof p === "string" ? p : <CopyParts parts={p} />}</p>
               ))}
             </div>
+            )}
           </Wrap>
         ))}
       </>
@@ -474,11 +730,41 @@ const SECTIONS: Section[] = [
     {copy && copy.sections.filter((sec) => !sec.after).map((sec) => (
       <Wrap style="padding-bottom:var(--section-y)">
         <SectionHead meta={sec.meta} level={4}>{sec.heading}</SectionHead>
+        {sec.key && (sectionPhoto(sec.key) || photoNeeded(sec.key)) ? (
+          <div data-photo-row={PHOTO_SLOTS ? "" : undefined} style="display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--gap-xl);align-items:start">
+            <div>
+            {sectionPhoto(sec.key) ? (
+              <SectionPhoto
+                photo={sectionPhoto(sec.key)!.file}
+                alt={sectionPhoto(sec.key)!.alt}
+                subject={sectionPhoto(sec.key)!.subject}
+                width={sectionPhoto(sec.key)!.w}
+                height={sectionPhoto(sec.key)!.h}
+                ratio={sectionPhoto(sec.key)!.ratio ?? "3 / 2"}
+                sizes="(max-width: 820px) 92vw, 34vw"
+              />
+            ) : (
+              <figure data-photo-needed style="margin:0;display:grid;place-items:center;aspect-ratio:3 / 2;background:#e7e5e1;border:1px dashed #8d8a84;padding:var(--space-8);text-align:center">
+                <figcaption>
+                  <MonoLabel tone="soft">Photo needed from you</MonoLabel>
+                  <span style="display:block;margin-top:var(--space-4);font-size:var(--type-body-sm)">{photoNeeded(sec.key)}</span>
+                </figcaption>
+              </figure>
+            )}
+            </div>
+            <div style="max-width:var(--measure)">
+              {sec.body.map((p, i) => (
+                <p style={i ? "margin-top:var(--space-10)" : undefined}>{typeof p === "string" ? p : <CopyParts parts={p} />}</p>
+              ))}
+            </div>
+          </div>
+        ) : (
         <div style="max-width:var(--measure)">
           {sec.body.map((p, i) => (
             <p style={i ? "margin-top:var(--space-10)" : undefined}>{typeof p === "string" ? p : <CopyParts parts={p} />}</p>
           ))}
         </div>
+        )}
       </Wrap>
     ))}
 
@@ -508,6 +794,9 @@ const SECTIONS: Section[] = [
         <div style="margin-top:var(--space-12);max-width:var(--measure);border-bottom:var(--rule-hair)">
           {copy.faqs.map((f) => <Faq q={f.q}>{typeof f.a === "string" ? f.a : <CopyParts parts={f.a} />}</Faq>)}
         </div>
+        {/* The illustrations line, near the end, on a page that shows a
+            generated image beside his photographs (K23). */}
+        {hasIllustration && <IllustrationNote style="margin-top:var(--space-12)" />}
       </Wrap>
     )}
 

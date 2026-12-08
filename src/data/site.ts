@@ -5,6 +5,7 @@
  * variation everywhere. Citations are checked character by character, so a
  * second version of the phone number or the name is a real cost.
  */
+import { ANSWERS } from "./answers";
 
 export const SITE_URL = "https://structureandstyle.co.uk";
 
@@ -308,8 +309,17 @@ export const SERVICES: Service[] = [
     title: "Walk-in wardrobes",
     heading: "Bespoke walk-in wardrobes and dressing rooms",
     primary: "bespoke walk in wardrobe",
+    /* PROPOSED 7 Dec 2026, a card on the review link asks for his yes, as on
+       the alcove page (the figures are his: q35's 10 years on the structure,
+       q07's lead time). It was "Bespoke walk-in wardrobes and dressing room
+       fit-outs for north London homes, including loft rooms, box rooms and
+       eaves where standard storage will not fit." The title stays.
+       8 Dec 2026: the price is his starting figure, an open question
+       (answers.ts, walkInFromPrice), in place of "From around £5,000"
+       (Denis: "i dont like from 'around 5000'"). Unanswered, the page is
+       noindexed and this shows the bracket text. */
     description:
-      "Bespoke walk-in wardrobes and dressing room fit-outs for north London homes, including loft rooms, box rooms and eaves where standard storage will not fit.",
+      `Walk-in wardrobes and dressing rooms designed and fitted in north London. From £${ANSWERS.walkInFromPrice.value ?? "[your starting price]"}. 10-year structural guarantee. Lead time typically 4 to 8 weeks.`,
     summary:
       "Walk-in wardrobes and dressing rooms designed around the space and how you use it, with hanging, shelving, drawers, shoe storage and lighting planned together from the start.",
     wave: 1,
@@ -329,8 +339,14 @@ export const SERVICES: Service[] = [
     title: "Alcove units and shelving",
     heading: "Alcove units, cupboards and shelving in north London",
     primary: "alcove units north london",
+    /* PROPOSED 6 Dec 2026, a card on the review link asks for his yes (the
+       figures are his: the pair price, q35's 10 years on the structure, q07's
+       lead time). It was "Built-in alcove units, cupboards and shelving for
+       north London homes, measured and fitted to each recess with a choice of
+       layouts and finishes." The title stays (ops research
+       ss-money-pages-2026-12-05/top4-2026-12-06/RECOMMENDATION.md). */
     description:
-      "Built-in alcove units, cupboards and shelving for north London homes, measured and fitted to each recess with a choice of layouts and finishes.",
+      "Alcove units and shelving designed and fitted in north London. From £3,300 a pair. 10-year structural guarantee. Lead time typically 4 to 8 weeks.",
     summary:
       "No two alcoves in a period house are the same width. Each unit is built to its own measurements and cut to follow the wall.",
     wave: 1,

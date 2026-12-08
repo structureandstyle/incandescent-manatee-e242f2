@@ -506,6 +506,12 @@ for (const file of files) {
     errors.push(`${page}  draft journal content in a production build`);
   }
 
+  // A grey "photo needed" box is for a review link only (SS_PREVIEW_PHOTO_SLOTS=1,
+  // [slug].astro, 6 Dec 2026). Any other build that carries one has leaked it.
+  if (process.env.SS_PREVIEW_PHOTO_SLOTS !== "1" && html.includes("data-photo-needed")) {
+    errors.push(`${page}  a preview-only "photo needed" box outside a preview build`);
+  }
+
   if (isCaseStudy(page)) {
     const draftBar = html.includes("data-case-study-draft");
     if (!noindex && draftBar) errors.push(`${page}  INDEXABLE case study still under the draft bar`);
