@@ -511,7 +511,7 @@ export const AREAS: Area[] = [
       {
         file: "/images/alcove-units/alcove-units-01.webp",
         type: "Alcove units",
-        alt: "Alcove units either side of a fireplace, with white cupboards and black knobs under lit open shelves that run up to the cornice.",
+        alt: "Alcove units with lit open shelves to the cornice over white cupboards with black knobs, a fireplace between them.",
       },
       {
         file: "/images/journal/swiss-grey-sliding-wardrobe.webp",
@@ -538,7 +538,7 @@ export const AREAS: Area[] = [
     h1: "Fitted wardrobes and alcove units in Highgate",
     kicker: "Bespoke joinery in Highgate",
     description:
-      "Fitted wardrobes under loft slopes, alcove shelving and storage for narrow rooms above shops in Highgate, with guide prices.",
+      "Fitted wardrobes under loft slopes, alcove shelving and storage for narrow rooms above shops in Highgate, designed and installed, with guide prices.",
     /* No wardrobe or alcove search is measured for Highgate. Keyword Planner's only figures are the
        carpenter highgate group (10 each, London, 14 Nov 2026), not product searches; Search Console's
        one product search is bespoke kitchens highgate, 2 impressions at 45.5 (11 Oct to 8 Nov), and
