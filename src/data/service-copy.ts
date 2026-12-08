@@ -361,14 +361,15 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
          whether the joinery needs listed building consent, "especially if
          fitting it involves removing or altering original skirting or wall
          panelling"), in his order and nothing wider: no general planning
-         advice, and nothing speaks for the council (rule K18). His one
-         sentence runs to 32 words, so it is split in two to keep each under
-         25; his closing clause is kept word for word after "This matters
-         most", which stands in for his "especially"; "If your home is
-         listed" reads "If it is"; and "the council" reads "your council"
-         because no council is named here. His first sentence there also named
-         conservation areas and Islington's map: here it is only "Check whether
-         your home is listed". All four changes are named on the card. He cut our "usually needs
+         advice, and nothing speaks for the council (rule K18). 8 Dec 2026:
+         HIS SENTENCE WORD FOR WORD, as he wrote it on the Islington page (32
+         words: the 25-word limit is for our lines, not his). It had been split
+         and reworded (7 Dec), which broke the standing rule that his words
+         never change; the planning session put it back when Denis moved on
+         without choosing. His first sentence there names conservation areas
+         and Islington's own map, which do not fit a page covering several
+         boroughs, so the line before his is ours: "Check whether your home is
+         listed", linked to the national list. The card says which is his. He cut our "usually needs
          no planning permission" there, so nothing here says or implies it.
          This page covers several boroughs, so the one official link is the
          national list of listed buildings (Historic England, checked 5 Dec),
@@ -400,7 +401,7 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
         q: "Do you need planning permission for a walk-in wardrobe?",
         a: [
           { href: "https://historicengland.org.uk/listing/the-list/", text: "Check whether your home is listed" },
-          ". If it is, ask your council before work starts whether the proposed joinery needs listed building consent. This matters most if fitting it involves removing or altering original skirting or wall panelling.",
+          ". If your home is listed, ask the council before work starts whether the proposed joinery needs listed building consent, especially if fitting it involves removing or altering original skirting or wall panelling.",
         ],
       },
       {
