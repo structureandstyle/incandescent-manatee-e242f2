@@ -323,7 +323,8 @@ export const ANSWERS = {
    * section on the rooms he fits, for him to read on its own review link (F2F
    * ops clients/structure-and-style/walk-in-preview/).
    *
-   * All five keys are in the page's gate (page-gates.ts), so while any is open
+   * All five keys (six from 8 Dec, with walkInFromPrice below) are in the
+   * page's gate (page-gates.ts), so while any is open
    * /walk-in-wardrobes/ is noindexed and out of the sitemap and, like any gated
    * service page, out of the header, phone menu, footer and home page tiles.
    * The live page was 8th in one desktop check for "walk in wardrobes london"
@@ -340,6 +341,14 @@ export const ANSWERS = {
   walkInLShapeRoom: { value: null, about: "L-shape room size" },
   walkInUShapeRoom: { value: null, about: "U-shape room size" },
   walkInIslandRoom: { value: null, about: "island room size" },
+  /**
+   * 8 December 2026 (Denis on the review link: "i dont like from 'around
+   * 5000'. we need to ask Kas what is his baseline and use that number. e.g.
+   * From 5000."). His lowest starting price for a walk-in, the number only
+   * (no £): the facts strip reads "From £" then this, and so does the page's
+   * Google description (site.ts). In the page's gate like the other five.
+   */
+  walkInFromPrice: { value: null, about: "your starting price" },
 } as const satisfies Record<string, Answer>;
 
 export type QuestionKey = keyof typeof ANSWERS;

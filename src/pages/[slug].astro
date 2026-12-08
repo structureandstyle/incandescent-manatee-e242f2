@@ -298,14 +298,11 @@ const SECTIONS: Section[] = [
    alt text is the area pages' shape, service first, then what the photograph
    shows (plate-services.ts). */
 const allPhotos = Object.values(sel).flat();
-/* `subject` on one photo (7 Dec 2026, the walk-in page): a photo of a
-   different service, named for what it is, so a fitted wardrobe beside a
-   walk-in section is never called a walk-in. */
-const photoFor = (spec?: { file: string; ratio?: string; alt?: string; subject?: string }) => {
+const photoFor = (spec?: { file: string; ratio?: string; alt?: string }) => {
   if (!spec) return null;
   const found = allPhotos.find((p) => p.file === spec.file);
   if (!found) throw new Error(`${service.slug}: ${spec.file} is not in public/images/_selection.json.`);
-  const subject = spec.subject ?? copy?.photoSubject ?? service.title;
+  const subject = copy?.photoSubject ?? service.title;
   return { ...spec, w: found.w, h: found.h, subject, alt: photoText(subject, spec.alt ?? photoAlt(spec.file, subject)) };
 };
 const sectionPhoto = (key: string) => photoFor(copy?.photos?.[key]);
@@ -421,7 +418,7 @@ const moversList = (() => {
               {hero.facts.map((f) => (
                 <div style="border-top:var(--rule-hair);padding-top:var(--space-5)">
                   <dt><MonoLabel tone="soft">{f.label}</MonoLabel></dt>
-                  <dd style="margin:var(--space-3) 0 0">{f.text}</dd>
+                  <dd style="margin:var(--space-3) 0 0">{typeof f.text === "string" ? f.text : <CopyParts parts={f.text} />}</dd>
                 </div>
               ))}
             </dl>

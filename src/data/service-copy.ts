@@ -63,9 +63,7 @@ export type ServiceCopy = {
      description under a picture, a caption naming the service only, alt text
      from work-gallery.ts in the area pages' shape (plate-services.ts; ops
      SS_KASPAR_REVIEW_RULES.md K20). `photoSubject` is that caption. */
-  /* `subject` on one photo: a different service's photo, named for what it
-     is (7 Dec 2026, a fitted wardrobe beside the walk-in page's loft rooms). */
-  photos?: Partial<Record<string, { file: string; ratio?: string; alt?: string; subject?: string }>>;
+  photos?: Partial<Record<string, { file: string; ratio?: string; alt?: string }>>;
   photoSubject?: string;
   /* PREVIEW ONLY: a grey box saying which photo is still needed from him.
      Rendered only when the build runs with SS_PREVIEW_PHOTO_SLOTS=1, so a
@@ -76,7 +74,9 @@ export type ServiceCopy = {
      summary line (6 Dec 2026). `layout`: "a" the photo first, large, the
      strip under the H1 (Denis's pick for the alcove page, 6 Dec 2026); "b"
      the H1 and strip beside the photo on a desktop, stacked on a phone. */
-  hero?: { photo: { file: string; ratio?: string; alt?: string }; layout: "a" | "b"; facts: { label: string; text: string }[] };
+  /* A fact's text may carry an open question (CopyText, 8 Dec 2026: the
+     walk-in page's starting price); a plain string renders as before. */
+  hero?: { photo: { file: string; ratio?: string; alt?: string }; layout: "a" | "b"; facts: { label: string; text: CopyText }[] };
   /* The guide price row as a list (ours, so bulleted freely) and the lines
      kept under it. Every figure must also be in the service's own price line
      (site.ts), or the build stops. */
@@ -240,8 +240,9 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
          ideas guide. On the preview a closed card shows this section beside
          his opening and asks whether it may be added (planning session's
          call, 5 Dec). "Box room" and "dressing room" are his words; "spare
-         bedroom" is not, so it is a closed card on the preview and comes out
-         if he does not take that work on. */
+         bedroom" is not. ANSWERED 8 Dec 2026: Denis answered for him on the
+         review link ("i already anwsered this question for him. i said yes,
+         he does"), so "or a spare bedroom" stays and the card is gone. */
       {
         meta: "Rooms",
         key: "rooms",
@@ -380,7 +381,13 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
          guide's first row) and this page's walk-in start in his words (6 Sep:
          "typically start from around £5,000"). Then one thing that moves the
          price, his (Islington FAQ, 26 Nov: "Melamine is usually our most
-         affordable option"), then the cost guide (rule K16). */
+         affordable option"), then the cost guide (rule K16).
+         8 Dec 2026 (Denis on the review link: "the answer here has to say that
+         the prices are for London not UK in general"): the first sentence is
+         ours, built round his figures, so "In London," opens it; "wide" went
+         to keep it under 25 words (his pricing document says "up to 1.2m").
+         His "walk-in wardrobes typically start from around £5,000" and his
+         melamine sentence are untouched, and the question stays Google's. */
       {
         q: "What is the depth of a built-in wardrobe?",
         a: [
@@ -399,7 +406,7 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
       {
         q: "How much does a built-in wardrobe cost in the UK?",
         a: [
-          "Our built-in wardrobes start from £2,300 for two doors up to 1.2m wide in melamine, and walk-in wardrobes typically start from around £5,000. Melamine is usually our most affordable option. Prices by size and finish are in our ",
+          "In London, our built-in wardrobes start from £2,300 for two doors up to 1.2m in melamine, and walk-in wardrobes typically start from around £5,000. Melamine is usually our most affordable option. Prices by size and finish are in our ",
           { href: "/fitted-wardrobe-cost/", text: "fitted wardrobe cost guide" },
           ".",
         ],
@@ -413,35 +420,35 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
        Every piece is opt-in and other pages build byte-identical.
 
        Photos, each checked by eye on 7 Dec. Where else each is live on the
-       released site: the home page and Recent work for 01; Recent work for 02
-       and fitted-wardrobes-03. All three are also on held (noindexed) area
-       pages: 01 Primrose Hill, 02 Highgate, fitted-wardrobes-03 Primrose Hill.
+       released site: the home page and Recent work for 01; Recent work for
+       02. Both are also on held (noindexed) area pages: 01 Primrose Hill, 02
+       Highgate.
        - first screen, walk-in-wardrobes-01: the white walk-in with lit
          shelving, rails and a stack of black-handled drawers, his best
        - cost, walk-in-wardrobes-02: an L-shaped walk-in in a wood-grain
          board, a modest specification beside "from around £5,000" (K22)
-       - rooms, fitted-wardrobes-03: NOT A WALK-IN, a fitted wardrobe under a
-         sloping loft ceiling, shown for the sloping ceiling the section talks
-         about, named as a fitted wardrobe in its alt text and lightbox
+       - rooms: fitted-wardrobes-03 (a fitted wardrobe under a sloping loft
+         ceiling) stood here on 7 Dec and came off on 8 Dec (Denis: "That's
+         not an walk in wardrobe"). We hold no photo of a walk-in in a loft
+         room or box room, so a grey box asks him for one; with none, an
+         illustration goes there (Denis: "ask for one from Kas otherwise we
+         might need to use generated"). Nothing generated yet.
        Left out: walk-in-wardrobes-03, the same white room as 01, which the
        photo register marks not publishable (a label on a shoe cubby, an item
        hanging from the door knob); fitted-wardrobes-10, the same loft unit as
        fitted-wardrobes-03 before its doors went on, with a paint tin and the
-       floor sheeting in view. Four sections have no photo that suits them, so
+       floor sheeting in view. Five sections have no photo that suits them, so
        each has a preview-only grey box with its own card. No caption under
        any photo (Denis, 6 Dec). */
     photoSubject: "Walk-in wardrobes",
     photos: {
       cost: { file: "/images/walk-in-wardrobes/walk-in-wardrobes-02.webp", ratio: "3 / 4" },
-      rooms: {
-        file: "/images/fitted-wardrobes/fitted-wardrobes-03.webp",
-        ratio: "16 / 9",
-        subject: "Fitted wardrobes",
-        alt: "Fitted wardrobes under a sloping ceiling: navy panelled doors, with lit open shelves at the end",
-      },
     },
     photosNeeded: {
-      fitting: "A walk-in you've fitted where the walls or ceiling weren't straight",
+      rooms: "A walk-in you've fitted in a loft room or box room",
+      /* Widened 8 Dec 2026 (Denis: "or a walk - in in the process, not
+         finished product. This could work as well here"). */
+      fitting: "A walk-in you've fitted where the walls or ceiling weren't straight, or one part way through fitting",
       after: "One of your walk-ins in daily use",
       planning: "The inside of one of your walk-ins: rails, drawers and shelves",
       finish: "A walk-in you've matched to furniture already in the room",
@@ -461,15 +468,18 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
     madeFromAsList: true,
     moversAsList: true,
     stackRowsOnPhones: true,
-    /* The facts are his live words: his price line in site.ts ("typically
-       start from around £5,000"), q07 ("Lead time typically 4 to 8 weeks"),
-       q35 ("10 years on the structural integrity of the joinery") and the
-       area. The labels are ours. */
+    /* The facts are his live words: q07 ("Lead time typically 4 to 8
+       weeks"), q35 ("10 years on the structural integrity of the joinery")
+       and the area. The labels are ours. The guide price is his starting
+       figure, an open question since 8 Dec 2026 (answers.ts,
+       walkInFromPrice; Denis: "i dont like from 'around 5000'. we need to ask
+       Kas what is his baseline and use that number. e.g. From 5000."). His
+       own "typically start from around £5,000" sentences stay as written. */
     hero: {
       photo: { file: "/images/walk-in-wardrobes/walk-in-wardrobes-01.webp" },
       layout: "a",
       facts: [
-        { label: "Guide price", text: "Typically from around £5,000" },
+        { label: "Guide price", text: ["From £", { ask: "walkInFromPrice" }] },
         { label: "Lead time", text: "Typically 4 to 8 weeks" },
         { label: "Guarantee", text: "10 years on the structural integrity of the joinery" },
         { label: "Area", text: "North London" },
