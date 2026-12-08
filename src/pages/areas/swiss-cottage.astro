@@ -1,5 +1,55 @@
 ---
 /**
+ * READY FOR KASPAR'S REVIEW, 8 Dec 2026 (Denis, 8 Dec: the three parked pages go to Kaspar with the
+ * month 4 report, "Yes, ready them"; a founders' link first). Brought from 466cde5 to the Belsize Park and
+ * Kentish Town standard (ba75cad) and to the founders' rules of 6 to 8 Dec:
+ *   - Sections cut to the two room situations this page has that no other area page carries in the
+ *     same words: the very large upper-floor windows and full-height alcove cupboards on Belsize Road.
+ *     Gone: the mansion flats section (wall to wall, Shaker or handleless: Belsize Park's), the loft
+ *     section (Camden, Islington, Belsize Park and Highgate carry loft rooms; Highgate keeps it), the
+ *     shelf spacing (West Hampstead keeps it) and the cornice line (Belsize Park, Camden and Hampstead
+ *     carry it; Highgate keeps the other cornice option).
+ *   - Every section that describes joinery has line drawings of it under the words (AreaSide below,
+ *     sc- ids in area-drawings.ts). Listed homes is rules only, so it has none.
+ *   - The walk-in price card is firm, "From £5,000." (founders, 6 to 8 Dec: London prices, firm, never
+ *     "from around"). Belsize Park's card still reads "Typically from around £5,000."
+ *   - FAQ answers rewritten in this page's own sentences: on 26 Nov they followed his wardrobe guide's
+ *     wording too closely (founders, 6 Dec: his lines from other pages are never copied).
+ *   - Access: the lift and his working hours (Hampstead 8 Nov), not the managing agent and sections
+ *     lines Belsize Park and Highgate carry.
+ *   - Pictures (areas.ts): the two drawer photos are off (one job twice, phone shots into an open
+ *     carcass, and the May 2026 house may be Hampstead's live lead); the lead is the white Shaker
+ *     wardrobe wall (fitted-wardrobes-02) and its house's alcove units follow (alcove-units-01).
+ * FACT LIST (claim: source).
+ *   - The three products and their links: the service pages. South Hampstead and the streets off
+ *     Finchley Road: facts file, framing and S1 1.1.
+ *   - Mansion flats and tall terraced houses: facts file S1 5.5 and 5.6. A very large window or
+ *     alcoves beside a chimney breast: S1 5.12, and "if" in the section below.
+ *   - Very large upper-floor windows on Compayne Gardens and east of Fairhazel Gardens: S1 5.12.
+ *     A full-height wardrobe on the wall beside the window, the glass kept clear: his facts table
+ *     (Islington 26 Nov: storage along a side wall keeps the window clear; a wardrobe can run to the
+ *     ceiling). Low drawers under the window: his Islington opening (the low space beneath a sash
+ *     window), 26 Nov.
+ *   - Belsize Road's tall terraced houses, three storeys over a basement: S1 5.6. Full-height alcove
+ *     cupboards where enclosed storage comes first: his alcove guide ("Full-height cupboards and mixed
+ *     layouts") and his Islington FAQ (26 Nov). Board games: his own list of things people store (K11).
+ *   - Several buildings on Maresfield Gardens listed (the church, Nos 20 and 48) and others around it:
+ *     S2 draft 4.12 and 1.3. Camden's listed buildings page: S6. Ask the council before work starts,
+ *     skirting and panelling: his facts table (Islington 26 Nov), K18.
+ *   - Unloading and parking agreed before fitting day; who applies for a permit; floors and stairs
+ *     protected: his facts table (Hampstead 8 and 10 Nov, Camden 23 Nov, Islington 26 Nov), K19.
+ *     Camden's zones page (street or postcode) and trade permits page: S7, links checked 8 Dec 2026.
+ *     Lift details asked of the customer, 8am to 5pm on weekdays and adjusted to the building: his
+ *     facts table (Hampstead 8 Nov). No lift is claimed for any block: "if your block has a lift".
+ *   - FAQs (questions unchanged, all three from Google's People also ask, 17 Nov): drawers behind the
+ *     doors or in their own section below, hinges planned to clear them (his wardrobe guide, Drawers and
+ *     Internal drawers; facts table, Camden 23 Nov); hinged doors need swing space and give the widest
+ *     choice of style, sliding doors overlap (his guide, Hinged or sliding); two rails for shorter
+ *     clothes, a tall section sized from the longest garment on its hanger (his guide, Storage).
+ *   - No Ask bracket: every figure on the page is his. One question card on the review link, on the
+ *     window section (see the founders' link notes).
+ * The 26 Nov notes below describe the parked text, which this replaces.
+ *
  * REWRITTEN TO SS_WRITING_FOR_KASPAR.md, 26 Nov 2026 (a founder: the remaining
  * area pages rewritten "based on the new knowledge" of what Kaspar comments on;
  * ops rulings D3 and D7). Gone: the tavern, the name, the appraisal lines, the
@@ -191,7 +241,7 @@ const PRICES = [
     art: "walk-in-wardrobes",
     name: "Walk-in wardrobes",
     href: "/walk-in-wardrobes/",
-    price: "Typically from around £5,000.",
+    price: "From £5,000.",
     moves: "The size of the room, number of fitted runs, internal layout, materials and finishes, and integrated lighting move the figure.",
   },
   {
@@ -203,7 +253,6 @@ const PRICES = [
   },
 ];
 const P2 = "margin-top:var(--space-10)";
-const TEXT = "max-width:var(--measure)";
 const SECTION = "padding-bottom:var(--section-y)";
 const EXT = { target: "_blank", rel: "noopener" };
 ---
@@ -211,71 +260,53 @@ const EXT = { target: "_blank", rel: "noopener" };
 <AreaPage area={area}>
   <Fragment slot="lede">
     <p>
-      We design and fit <Link href="/fitted-wardrobes/">bespoke wardrobes</Link>, <Link href="/walk-in-wardrobes/">walk-in wardrobes</Link> and <Link href="/alcove-units/">alcove units</Link> for homes around Swiss Cottage, including South Hampstead and the streets off Finchley Road. In mansion flats and large Victorian houses, we can plan the storage around a sloping loft ceiling or a very large upper-floor window.
+      We design and fit <Link href="/fitted-wardrobes/">bespoke wardrobes</Link>, <Link href="/walk-in-wardrobes/">walk-in wardrobes</Link> and <Link href="/alcove-units/">alcove units</Link> for homes around Swiss Cottage, including South Hampstead and the streets off Finchley Road. In its mansion flats and tall terraced houses, we can plan storage around a very large window or the alcoves beside a chimney breast.
     </p>
   </Fragment>
 
   <Wrap style={SECTION}>
-    <SectionHead meta="Mansion flats" level={4}>Bespoke wardrobes for mansion flats in Swiss Cottage</SectionHead>
-    <div style={TEXT}>
+    <SectionHead meta="Large windows" level={4}>Bespoke wardrobes for rooms with large windows in Swiss Cottage</SectionHead>
+    <AreaSide below drawing={["sc-wardrobe-beside-window", "sc-drawers-under-window"]}>
       <p>
-        On Canfield Gardens and the streets east of Fairhazel Gardens, many homes are flats in mansion blocks. If you live in one, we can fit a bedroom wardrobe wall to wall, with Shaker or handleless doors in the finish you choose. We can run it to the ceiling, so spare bedding and suitcases can go up high, out of the way.
-      </p>
-    </div>
-  </Wrap>
-
-  <Wrap style={SECTION}>
-    <SectionHead meta="Large windows" level={4}>Fitted storage around large upper-floor windows in Swiss Cottage</SectionHead>
-    <AreaSide drawing="studio-mansion">
-      <p>
-        Some homes on Compayne Gardens have very large windows on their upper floors. If your room has one, we can fit a full-height wardrobe along a side wall and keep the window clear. Below the window, low drawers or a cupboard can use the space without covering the glass.
+        Some homes on Compayne Gardens and east of Fairhazel Gardens have very large windows on their upper floors. If your bedroom has one, we can fit a full-height wardrobe on the wall beside it and keep the glass clear. Under the window, low drawers can use the space without blocking the light.
       </p>
     </AreaSide>
   </Wrap>
 
   <Wrap style={SECTION}>
-    <SectionHead meta="Loft rooms" level={4}>Fitted wardrobes for loft rooms in South Hampstead</SectionHead>
-    <AreaSide drawing="gabled-semis">
+    <SectionHead meta="Alcoves" level={4}>Alcove units with full-height cupboards in Swiss Cottage's terraced houses</SectionHead>
+    <AreaSide below drawing="sc-alcove-cupboards-full-height">
       <p>
-        Many of the larger houses in South Hampstead have loft rooms with sloping ceilings. Coats and dresses can hang where the room is tallest, with low drawers or cupboards fitted under the slope. We'll plan every door so it opens fully beneath the sloping ceiling.
+        Belsize Road is lined with tall terraced houses, three storeys over a basement. If your living room has alcoves beside the chimney breast, we can fill each one with <Link href="/journal/alcove-units-guide/">cupboards from the floor to the ceiling</Link>. Behind the doors, there's room for board games, files and anything you'd rather not have on show.
       </p>
     </AreaSide>
-  </Wrap>
-
-  <Wrap style={SECTION}>
-    <SectionHead meta="Alcoves" level={4}>Alcove units for living rooms in Swiss Cottage's Victorian houses</SectionHead>
-    <div style={TEXT}>
-      <p>
-        If your home on Belsize Road or nearby has a chimney breast, we can fit <Link href="/alcove-units/">alcove units</Link> on both sides. Each side can have low cupboards under open shelves, or a full-height cupboard with doors to the top. We'll <Link href="/journal/alcove-units-guide/">space the shelves</Link> for what you keep on them, with openings of around 250 to 350 mm for books and more for larger pieces.
-      </p>
-    </div>
   </Wrap>
 
   <Wrap style={SECTION}>
     <SectionHead meta="Listed homes" level={4}>Fitted joinery in listed homes around Swiss Cottage</SectionHead>
-    <div style={TEXT}>
+    <div style="max-width:var(--measure)">
       <p>
-        For a home on Maresfield Gardens, Netherhall Gardens or nearby, you can see if it's listed on <Link href="https://www.camden.gov.uk/listed-buildings" {...EXT}>Camden Council's listed buildings page</Link>. If it is, ask the council before work starts whether the joinery you're planning needs listed building consent. This matters most if fitting it means removing or changing original skirting or wall panelling.
+        Several buildings on Maresfield Gardens are listed, and so are others in the streets around it. <Link href="https://www.camden.gov.uk/listed-buildings" {...EXT}>Camden Council's listed buildings page</Link> shows whether your home is one of them.
       </p>
       <p style={P2}>
-        Where a room keeps its original cornice, we can finish a wardrobe just below it, so the moulding stays in view.
+        If it is, ask the council before work starts whether your joinery needs listed building consent. Ask especially if original skirting or wall panelling would have to come off.
       </p>
     </div>
   </Wrap>
 
   <Wrap style={SECTION}>
-    <SectionHead meta="Access" level={4}>Lifts, managing agents and parking on fitting days in Swiss Cottage</SectionHead>
-    <div style={TEXT}>
+    <SectionHead meta="Access" level={4}>Mansion block lifts and parking on fitting days in Swiss Cottage</SectionHead>
+    <AreaSide below drawing="sc-lift-route">
       <p>
-        Before fitting day, we'll agree with you where to unload and park, and how the furniture comes into your home. You can find your street's parking zone on <Link href="https://www.camden.gov.uk/controlled-parking-zones" {...EXT}>Camden Council's controlled parking zones page</Link>. If we need a <Link href="https://www.camden.gov.uk/trade-permits" {...EXT}>trade permit</Link>, we'll agree with you who applies for it.
+        Before fitting day, we'll agree with you where we can unload and park. <Link href="https://www.camden.gov.uk/controlled-parking-zones" {...EXT}>Camden Council's controlled parking zones page</Link> shows the zone for your street. If we need a <Link href="https://www.camden.gov.uk/trade-permits" {...EXT}>trade permit</Link>, we'll agree with you who applies for it.
       </p>
       <p style={P2}>
-        In a mansion block, we may ask you for details of the lift and building access. We can send our insurance and safety documents to the managing agent before fitting day. If the lift or stairs are tight, we can plan the furniture in sections and assemble it in the room.
+        If your block has a lift, we'll ask you for its size and any rules the building sets on deliveries. We normally work 8am to 5pm on weekdays, and we can keep to your building's hours if they're different.
       </p>
       <p style={P2}>
-        We normally work 8am to 5pm on weekdays, and we can keep to different hours if your building sets them. Before any materials come in on fitting day, we protect the floors and stairs along the delivery route.
+        Before anything is brought in, we protect the floors and stairs on the way to your flat.
       </p>
-    </div>
+    </AreaSide>
   </Wrap>
 
   <Wrap style={SECTION}>
@@ -293,13 +324,13 @@ const EXT = { target: "_blank", rel: "noopener" };
     <SectionHead meta="Questions" scribe>Asked before enquiring</SectionHead>
     <div style="margin-top:var(--space-12);max-width:var(--measure);border-bottom:var(--rule-hair)">
       <Faq q="Can you put a chest of drawers inside a wardrobe?">
-        We can fit drawers inside the wardrobe, behind its doors, so you won't need a separate chest. They can also sit in their own section beneath the doors, which lets you open a drawer without opening a door first. With hinged doors, we size the doors and place the hinges so every drawer has room to open.
+        We can fit drawers inside the wardrobe, behind its doors, so you won't need a separate chest. If you'd rather reach them without opening a door, they can go in their own section below the doors. With hinged doors, we plan the hinges so every drawer has room to come out.
       </Faq>
       <Faq q="Which is better for a wardrobe, sliding or hinged doors?">
-        It depends on the space in front of the wardrobe. Hinged doors suit many layouts and come in a wide choice of styles, as long as there's room for them to swing open. Sliding doors need no swing space, but part of the wardrobe stays covered while another part is open.
+        It depends on how much room there is in front of the wardrobe. Hinged doors give you the widest choice of styles, but they need space to swing open. Sliding doors need no space to swing, though they overlap, so you can only open part of the wardrobe at a time.
       </Faq>
       <Faq q="What storage suits the inside of a wardrobe?">
-        We plan the inside around the clothes you own. Double hanging, with two rails one above the other, suits shirts, jackets and folded trousers. Long dresses and coats need a full-length section, sized from your longest one on its hanger so the hem hangs clear.
+        We plan the inside around the clothes you own. Shirts and jackets can go on two rails, one above the other, while coats and long dresses need one tall section. We'll measure your longest coat or dress on its hanger and size that section to it.
       </Faq>
     </div>
   </Wrap>

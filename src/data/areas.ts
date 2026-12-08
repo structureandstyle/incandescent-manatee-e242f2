@@ -466,10 +466,13 @@ export const AREAS: Area[] = [
        articles"). No "carpenter" in the title, heading or description; the kicker stays "Bespoke
        joinery" (Denis, 15 Nov: "leave joinery for now") and "bespoke carpentry" sits in the opening. */
     titleProp: "Bespoke wardrobes in Swiss Cottage",
-    h1: "Bespoke wardrobes for the mansion blocks and Victorian houses around Swiss Cottage",
+    /* 8 Dec 2026, ready for Kaspar (ops SS_WRITING_FOR_KASPAR.md, as Belsize Park and Kentish Town on
+       26 Nov): the H1 on his Islington shape, the product, then the wider offer, then the place; the
+       description without the method phrase ("each planned for its room"). */
+    h1: "Bespoke wardrobes and alcove units in Swiss Cottage",
     kicker: "Bespoke joinery in Swiss Cottage",
     description:
-      "Bespoke wardrobes, fitted drawers and alcove units for the mansion blocks and late Victorian houses around Swiss Cottage, each planned for its room.",
+      "Bespoke wardrobes, walk-in wardrobes and alcove units designed and fitted for mansion flats and terraced houses around Swiss Cottage, with guide prices.",
     /* bespoke wardrobes swiss cottage is the area's largest product search on record: 19 impressions
        at position 22.3 in Search Console, 18 Aug to 25 Sep 2026 (ops research/hampstead-2026-10-03/
        evidence.md, local branch area-pages/no-client-work-2026-11-06), where carpenter swiss cottage
@@ -485,25 +488,36 @@ export const AREAS: Area[] = [
        plates; ssp-035, 036 and 061 are alternates. Plus the register's first AI gap for Swiss Cottage,
        a full-height sliding-door wardrobe with a real top track housing, mid-grey (Figma node 35:2):
        the page has no closed wardrobe. Its second gap, alcove shelving with LED strips, has no plate.
-       None is a recorded job in Swiss Cottage. */
+       None is a recorded job in Swiss Cottage.
+       8 Dec 2026, ready for Kaspar (picture rules K20 to K23, as Belsize Park and Kentish Town on 26 Nov):
+       ssp-032 and ssp-033 are off. They are one job twice, both phone shots into an open oak carcass (the
+       kind of lead he answered "wtf bro :D" on Islington), and the May 2026 house they come from may be
+       the green-walled house of Hampstead's live lead (fitted-wardrobes-08); the register cannot rule it
+       out, so neither stays (one job, one area page). The page now opens with the white Shaker wardrobe
+       wall (fitted-wardrobes-02, 27 Aug 2024; on /work/, /about/ and the new fitted wardrobes page, on no
+       area page), the best wardrobe photograph free of every other area page; a photograph used elsewhere
+       may lead (a founder, 25 Nov). Then the same house's alcove units (alcove-units-01, on /work/ only),
+       which the alcoves section describes. The grey sliding illustration stays: doors closed in one
+       plane, slim recessed pulls, nothing on show; its alt drops the window, curtain and bed (K20).
+       Captions name the service only. */
     plates: [
       {
-        file: "/images/library/ssp-032.webp",
-        type: "Fitted wardrobe drawers",
-        alt: "Four oak-effect drawers with slim bar handles under an oak-effect shelf inside an open wardrobe, above a wooden floor.",
+        file: "/images/fitted-wardrobes/fitted-wardrobes-02.webp",
+        type: "Fitted wardrobes",
+        alt: "Fitted wardrobes with eight white Shaker doors in four pairs and black bar handles, running from wall to wall up to the cornice.",
       },
       {
-        file: "/images/library/ssp-033.webp",
-        type: "Wardrobe drawer interior",
-        alt: "Oak-effect wardrobe drawer pulled open to show its oak-effect interior and slim bar handle, below a closed drawer.",
+        file: "/images/alcove-units/alcove-units-01.webp",
+        type: "Alcove units",
+        alt: "Alcove units either side of a fireplace, with white cupboards and black knobs under lit open shelves that run up to the cornice.",
       },
       {
         file: "/images/journal/swiss-grey-sliding-wardrobe.webp",
-        type: "Grey sliding-door wardrobe",
+        type: "Fitted wardrobes",
         ai: true,
         width: 1536,
         height: 1024,
-        alt: "Three full-height flat sliding wardrobe doors in matt mid-grey, each with a slim recessed pull, under a matching pelmet below the cornice. A tall sash window with a linen curtain is to the right, and the end of a bed to the left.",
+        alt: "Fitted wardrobes with three flat sliding doors in matt mid-grey and slim recessed pulls, under a matching pelmet below the cornice.",
       },
     ],
     summary: "Late Victorian houses and mansion-block flats around the Finchley Road junction.",
@@ -516,10 +530,13 @@ export const AREAS: Area[] = [
        "carpenter" in the title, heading or description; the kicker stays "Bespoke joinery" (Denis,
        15 Nov: "leave joinery for now") and "bespoke carpentry" sits in the opening. */
     titleProp: "Fitted wardrobes and alcove units in Highgate",
-    h1: "Fitted wardrobes and alcove units for Highgate's Georgian and Victorian homes",
+    /* 8 Dec 2026, ready for Kaspar (ops SS_WRITING_FOR_KASPAR.md): the H1 plain, the products, then the
+       place (no "Georgian and Victorian homes" phrase); the description without the method phrase ("each
+       drawn for its own room"). */
+    h1: "Fitted wardrobes and alcove units in Highgate",
     kicker: "Bespoke joinery in Highgate",
     description:
-      "Fitted wardrobes and alcove units for Highgate's Georgian and Victorian homes, on both sides of the High Street, each drawn for its own room.",
+      "Fitted wardrobes, alcove units and shelving designed and installed for Highgate's Georgian and Victorian homes and flats above shops, with guide prices.",
     /* No wardrobe or alcove search is measured for Highgate. Keyword Planner's only figures are the
        carpenter highgate group (10 each, London, 14 Nov 2026), not product searches; Search Console's
        one product search is bespoke kitchens highgate, 2 impressions at 45.5 (11 Oct to 8 Nov), and
@@ -534,25 +551,32 @@ export const AREAS: Area[] = [
        the bathroom with a floating vanity unit, a different view of the live bathroom-01 frame. Plus
        the register's first AI gap for Highgate, alcove units with arched open shelving above
        panelled cupboards, chalky white (Figma node 36:2). Its other gaps (shelving round a bay with a
-       window seat, a media wall) have no plate. None is a recorded job in Highgate. */
+       window seat, a media wall) have no plate. None is a recorded job in Highgate.
+       8 Dec 2026, ready for Kaspar (picture rules K20 to K23): the arched alcove illustration is off, as
+       plants, vases and books stand on its open shelves (K21; the Belsize attic and Kentish olive
+       illustrations came off for the same reason on 26 Nov). Its file stays in public/images/journal. The
+       bathroom vanity (ssp-039) is off too: no section of the page is about bathrooms. The SW7 flat stays
+       the page's job, three different pieces in three rooms: its professional photograph of alcove units
+       either side of a black fireplace leads (alcove-units-07; on /work/, a journal idea card and the new
+       alcove units page, on no area page; a photograph used elsewhere may lead, a founder, 25 Nov), then
+       the register's Shaker wardrobe (ssp-037) and the hall cupboard with its bench seat
+       (doors-panelling-01, on /work/ only), which the narrow rooms section is closest to. No illustration
+       is left, so the page carries no illustrations line. Captions name the service only. */
     plates: [
       {
+        file: "/images/alcove-units/alcove-units-07.webp",
+        type: "Alcove units",
+        alt: "Alcove units either side of a black cast-iron fireplace, with white Shaker cupboards below floating shelves.",
+      },
+      {
         file: "/images/library/ssp-037.webp",
-        type: "Shaker fitted wardrobe",
-        alt: "White Shaker-style fitted wardrobe with brass bar handles beside wall panelling and a doorway to a marble-effect bathroom.",
+        type: "Fitted wardrobes",
+        alt: "Fitted wardrobe with two white Shaker doors and brass bar handles, set flush with the panelled wall beside it.",
       },
       {
-        file: "/images/library/ssp-039.webp",
-        type: "Bathroom vanity unit",
-        alt: "Floating taupe two-drawer vanity unit with a white top and brass taps against marble-effect tiles, beside a toilet and bath.",
-      },
-      {
-        file: "/images/journal/highgate-arched-alcove-units.webp",
-        type: "Arched alcove shelving",
-        ai: true,
-        width: 1536,
-        height: 1024,
-        alt: "Alcove units painted chalky white either side of a chimney breast and fireplace: open shelves inside an arched frame above panelled cupboards with small brass knobs, below the room's cornice. A sash window is to the right.",
+        file: "/images/doors-panelling/doors-panelling-01.webp",
+        type: "Doors and panelling",
+        alt: "Panelled hall with a fitted two-door Shaker cupboard and a bench seat with drawers below it.",
       },
     ],
     summary: "Georgian village houses, Victorian terraces and flats, split between Camden and Haringey.",
@@ -565,10 +589,12 @@ export const AREAS: Area[] = [
        articles"). No "carpenter" in the title, heading or description; the kicker stays "Bespoke
        joinery" (Denis, 15 Nov: "leave joinery for now") and "bespoke carpentry" sits in the opening. */
     titleProp: "Fitted and walk-in wardrobes in West Hampstead",
-    h1: "Fitted and walk-in wardrobes for West Hampstead's mansion flats and houses",
+    /* 8 Dec 2026, ready for Kaspar (ops SS_WRITING_FOR_KASPAR.md): the H1 plain, the products, then the
+       place; the description says what is designed and installed, for which homes. */
+    h1: "Fitted and walk-in wardrobes in West Hampstead",
     kicker: "Bespoke joinery in West Hampstead",
     description:
-      "Fitted wardrobes, walk-in wardrobes and alcove units for the mansion flats, Edwardian houses and Victorian streets either side of West End Lane.",
+      "Fitted wardrobes, walk-in wardrobes and alcove units designed and installed for mansion flats, Edwardian houses and terraces in West Hampstead.",
     /* No product search is measured for West Hampstead. Keyword Planner returned nothing for any
        West Hampstead phrase (London, 14 Nov 2026); Search Console's only area queries are carpenter
        south hampstead (12 impressions at 1.9, 11 Oct to 8 Nov; 24 at 7.96, 18 Aug to 25 Sep) and
@@ -583,25 +609,34 @@ export const AREAS: Area[] = [
        hanging rails at the left, shelves and drawers at the right. ssp-043 is close to ssp-042;
        ssp-041 (an internal door) has no service page to show. Plus the register's AI gap for West
        Hampstead, Shaker wardrobes in the alcoves projecting past the chimney breast (Figma node
-       37:2). None is a recorded job in West Hampstead. */
+       37:2). None is a recorded job in West Hampstead.
+       8 Dec 2026, ready for Kaspar (picture rules K20 to K23): ssp-042 and ssp-044 showed one walk-in twice
+       from nearly the same place (Denis sent the same kind of pair back on Belsize Park, 21 Nov). The
+       stronger frame of that June 2025 walk-in leads instead, walk-in-wardrobes-01 (on / and /work/ and the
+       new walk-in page, on no area page; a photograph used elsewhere may lead, a founder, 25 Nov). Then the
+       white bookcase over Shaker cupboards (alcove-units-03, 5 Sep 2024, a different house; also on the new
+       alcove units page, on no area page), for the alcove shelving section, and the Shaker alcove
+       wardrobes illustration, which shows what the mansion flats section describes: doors closed, each
+       wardrobe forward of the breast with a finished side, nothing on show. Its alt drops the window (K20).
+       Captions name the service only. */
     plates: [
       {
-        file: "/images/library/ssp-042.webp",
-        type: "Walk-in wardrobe",
-        alt: "White fitted walk-in shelving with LED strips, a column of narrow lit cubbies and five black-handled drawers, with hanging rails at each side.",
+        file: "/images/walk-in-wardrobes/walk-in-wardrobes-01.webp",
+        type: "Walk-in wardrobes",
+        alt: "Walk-in wardrobe in white, with lit open shelving, two hanging bays and a stack of drawers with black bar handles.",
       },
       {
-        file: "/images/library/ssp-044.webp",
-        type: "Walk-in wardrobe drawers and rails",
-        alt: "White walk-in wardrobe with hanging rails at the left and LED-lit shelves above black-handled drawers at the right.",
+        file: "/images/alcove-units/alcove-units-03.webp",
+        type: "Alcove units",
+        alt: "White built-in shelving with open shelves above a run of Shaker cupboards with black knobs.",
       },
       {
         file: "/images/journal/westhampstead-shaker-alcove-wardrobes.webp",
-        type: "Shaker alcove wardrobes",
+        type: "Fitted wardrobes",
         ai: true,
         width: 1536,
         height: 1024,
-        alt: "Shaker wardrobes in a soft stone colour either side of a chimney breast and black cast-iron fireplace, each standing slightly forward of the breast with a finished side panel and brass bar handles. A sash window is to the right.",
+        alt: "Fitted wardrobes with Shaker doors in soft stone either side of a chimney breast, each standing forward of the breast with a finished side and brass bar handles.",
       },
     ],
     summary: "Red-brick Victorian and Edwardian houses and mansion flats around West End Lane.",

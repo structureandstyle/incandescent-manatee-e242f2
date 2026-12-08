@@ -1,5 +1,56 @@
 ---
 /**
+ * READY FOR KASPAR'S REVIEW, 8 Dec 2026 (Denis, 8 Dec: the three parked pages go to Kaspar with the
+ * month 4 report, "Yes, ready them"; a founders' link first). Brought from 466cde5 to the Belsize Park and
+ * Kentish Town standard (ba75cad) and to the founders' rules of 6 to 8 Dec:
+ *   - The walk-in Ask on the smallest room is gone, and so is its card: the walk-in page's review link
+ *     already asks him for room sizes by layout, and Denis answered the box room question for him on
+ *     8 Dec ("i said yes, he does": box rooms and spare bedrooms). The section now says that.
+ *   - The loft section is gone (Highgate keeps loft rooms; Camden, Islington and Belsize Park carry
+ *     them), and so are the cornice line (Belsize Park, Camden, Hampstead), the Shaker or handleless
+ *     line (Belsize Park), the 8am to 5pm line (Swiss Cottage) and the sections line (Highgate).
+ *   - The mansion flats, walk-in and alcove sections keep their facts with sentences of their own, and
+ *     each has line drawings of the joinery under the words (AreaSide below, wh- ids). Listed homes is
+ *     rules only, so it has none.
+ *   - The walk-in price card is firm, "From £5,000." (founders, 6 to 8 Dec).
+ *   - FAQ answers rewritten in this page's own sentences: on 26 Nov they followed his guides' wording
+ *     too closely (founders, 6 Dec: his lines from other pages are never copied).
+ *   - Pictures (areas.ts): ssp-042 and ssp-044 are off (one walk-in twice, near the same view; Denis
+ *     sent the same kind of pair back on Belsize Park, 21 Nov). The lead is the stronger frame of that
+ *     walk-in, walk-in-wardrobes-01, then the white bookcase with cupboards (alcove-units-03) and the
+ *     Shaker alcove wardrobes illustration, which the mansion flats section describes.
+ * FACT LIST (claim: source).
+ *   - "Design and install" (K10). West End Lane and Fortune Green; mansion flats and red-brick houses:
+ *     facts file section 1 (S1 2, 4.2: side streets of red brick houses and mansion blocks). A shallow
+ *     alcove and a box room turned into a dressing room: the sections below.
+ *   - Mansion flats above the shops on West End Lane and around Cannon Hill and Mill Lane: facts file
+ *     section 1 (S1 5.1, zone 6). A hinged wardrobe often around 600 to 650 mm deep: his wardrobe guide's
+ *     starting sizes. Some alcoves not deep enough for clothes on hangers; the wardrobe brought forward of
+ *     the chimney breast with its open side finished to match: his wardrobe guide ("Wardrobes either side
+ *     of a chimney breast"), K21.
+ *   - Lymington Road, Fawley Road and Crediton Hill, large Edwardian houses: facts file section 1 (S1
+ *     zone 5). A box room or a spare bedroom becoming a walk-in: his walk-in page ("box rooms", "dressing
+ *     room") and Denis's answer for him on 8 Dec. Finishes that go with the floor and the furniture: his
+ *     walk-in answers on matching ("complement existing furniture, flooring and other finishes", 6 Sep).
+ *   - Inglewood Road and Agamemnon Road, terraced houses west of the Lane: facts file section 1 (S1 zones
+ *     3 and 4; the Greek Streets). Openings of around 250 to 350 mm for books, 350 to 450 mm or more for
+ *     larger display pieces: his alcove guide (14 Oct).
+ *   - Most houses and mansion blocks around West End Lane not listed: facts file section 3 (the listed
+ *     buildings are churches, the synagogue, the fire station and street furniture). Camden's listed
+ *     buildings page: S4. Ask the council before work starts: his facts table (Islington 26 Nov), K18.
+ *   - West End Lane the shopping street: facts file section 1 (S1 4.2, "shopping spine"). Unloading and
+ *     parking agreed before fitting day; who applies for a permit; floors and stairs protected: his facts
+ *     table (Hampstead 8 and 10 Nov, Camden 23 Nov, Islington 26 Nov), K19. Flats above shops: S1 5.1.
+ *     Camden's zones page (street or postcode) and trade permits page: S5, links checked 8 Dec 2026.
+ *   - FAQs (questions unchanged, from Google's People also ask, 17 Nov): strip lights at the front of
+ *     each hanging section, lights under the shelves, nothing blocking the light, light colours agreed
+ *     from samples beside the finish (his wardrobe guide, Lighting); cupboards below with open shelves
+ *     above, the height split, a drawing of both alcoves and the fireplace (his alcove guide); a built-in
+ *     wardrobe costs more than a freestanding one and uses the whole wall (his wardrobe guide, Cost);
+ *     "well beyond 10 years with normal use and care" (his figure, Camden 23 Nov).
+ *   - No Ask bracket and no card: every figure on the page is his or a founder's answer for him.
+ * The 26 Nov notes below describe the parked text, which this replaces.
+ *
  * REWRITTEN TO SS_WRITING_FOR_KASPAR.md, 26 Nov 2026 (a founder: the remaining
  * area pages rewritten to the style Kaspar comments on; ops rulings D3 and D7).
  * Changed: the opening is one paragraph of two sentences, with no "bespoke
@@ -171,7 +222,6 @@ import Faq from "../../components/ds/Faq.astro";
 import Link from "../../components/ds/Link.astro";
 import AreaSide from "../../components/AreaSide.astro";
 import PriceCards from "../../components/PriceCards.astro";
-import Ask from "../../components/Ask.astro";
 
 import { AREAS } from "../../data/areas";
 
@@ -189,7 +239,7 @@ const PRICES = [
     art: "walk-in-wardrobes",
     name: "Walk-in wardrobes",
     href: "/walk-in-wardrobes/",
-    price: "Typically from around £5,000.",
+    price: "From £5,000.",
     moves: "The size of the room, number of fitted runs, internal layout, materials and finishes, and integrated lighting move the figure.",
   },
   {
@@ -201,7 +251,6 @@ const PRICES = [
   },
 ];
 const P2 = "margin-top:var(--space-10)";
-const TEXT = "max-width:var(--measure)";
 const SECTION = "padding-bottom:var(--section-y)";
 const EXT = { target: "_blank", rel: "noopener" };
 ---
@@ -209,71 +258,56 @@ const EXT = { target: "_blank", rel: "noopener" };
 <AreaPage area={area}>
   <Fragment slot="lede">
     <p>
-      We design and install <Link href="/fitted-wardrobes/">fitted wardrobes</Link>, <Link href="/walk-in-wardrobes/">walk-in wardrobes</Link> and <Link href="/alcove-units/">alcove units</Link> for homes in West Hampstead, around West End Lane and Fortune Green. If your mansion flat or red-brick house has alcoves beside a chimney breast or a loft room, we'll plan the storage around them.
+      We design and install <Link href="/fitted-wardrobes/">fitted wardrobes</Link>, <Link href="/walk-in-wardrobes/">walk-in wardrobes</Link> and <Link href="/alcove-units/">alcove units</Link> for homes in West Hampstead, around West End Lane and Fortune Green. In mansion flats and red-brick houses, we can fit a wardrobe to a shallow alcove or turn a box room into a dressing room.
     </p>
   </Fragment>
 
   <Wrap style={SECTION}>
     <SectionHead meta="Mansion flats" level={4}>Fitted wardrobes for mansion flats in West Hampstead</SectionHead>
-    <AreaSide drawing="gabled-mansion-block">
+    <AreaSide below drawing={["wh-alcove-wardrobe-plan", "wh-alcove-wardrobe-front"]}>
       <p>
-        Mansion flats stand above the shops on West End Lane and around Cannon Hill and Mill Lane. A hinged <Link href="/fitted-wardrobes/">wardrobe</Link> is often around 600 to 650 mm deep, so in a shallow alcove we'll bring it forward of the chimney breast. We finish its exposed sides to match the doors, which you can have in Shaker or handleless style.
+        Mansion flats stand above the shops on West End Lane and around Cannon Hill and Mill Lane. Clothes on hangers need <Link href="/journal/built-in-wardrobe-ideas/">more depth than some alcoves have</Link>, as a hinged wardrobe is often around 600 to 650 mm deep. In that case, we'll bring the wardrobe forward of the chimney breast and finish its open side to match the doors.
       </p>
     </AreaSide>
   </Wrap>
 
   <Wrap style={SECTION}>
     <SectionHead meta="Edwardian houses" level={4}>Walk-in wardrobes for Edwardian houses in West Hampstead</SectionHead>
-    <AreaSide drawing="edwardian-balcony-house">
+    <AreaSide below drawing={["wh-walk-in-plan", "wh-walk-in-run"]}>
       <p>
-        East of West End Lane, Lymington Road, Fawley Road and Crediton Hill have large semi-detached and detached Edwardian houses. If you have a box room or spare room of at least <Ask q="west-hampstead-walk-in-size">smallest room size, to confirm</Ask>, we'll design a <Link href="/walk-in-wardrobes/">walk-in wardrobe</Link> around it. We plan the hanging space, drawers, shoe storage and shelves together, in finishes that go with your flooring and furniture.
+        East of West End Lane, Lymington Road, Fawley Road and Crediton Hill have large Edwardian houses. A box room or a spare bedroom in one of them can become a <Link href="/walk-in-wardrobes/">walk-in wardrobe</Link>. We'll help you choose finishes for the inside that go with your floor and the furniture around it.
       </p>
     </AreaSide>
   </Wrap>
 
   <Wrap style={SECTION}>
-    <SectionHead meta="Terraced houses" level={4}>Alcove units for living rooms in West Hampstead's terraced houses</SectionHead>
-    <AreaSide drawing="greek-street-bays">
+    <SectionHead meta="Terraced houses" level={4}>Alcove shelving for terraced houses in West Hampstead</SectionHead>
+    <AreaSide below drawing="wh-shelf-gaps">
       <p>
-        West of West End Lane, streets such as Inglewood Road and Agamemnon Road are lined with terraced houses. For books in your living room <Link href="/alcove-units/">alcoves</Link>, we'll start with gaps of around 250 to 350 mm between shelves. Taller display pieces need around 350 to 450 mm or more.
+        West of West End Lane, streets such as Inglewood Road and Agamemnon Road are lined with terraced houses. If you'd like books in your living-room <Link href="/journal/alcove-units-guide/">alcoves</Link>, we'll start with gaps of around 250 to 350 mm between the shelves. Taller things you want on display need around 350 to 450 mm or more.
       </p>
     </AreaSide>
   </Wrap>
 
   <Wrap style={SECTION}>
-    <SectionHead meta="Loft rooms" level={4}>Fitted wardrobes under sloping ceilings in West Hampstead</SectionHead>
-    <div style={TEXT}>
+    <SectionHead meta="Listed homes" level={4}>Wardrobes and alcove units in listed West Hampstead homes</SectionHead>
+    <div style="max-width:var(--measure)">
       <p>
-        Houses on the north side of Lyncroft Gardens have rooms in the roof. In a loft room, we'll put the hanging space at the tallest point and drawers or cupboards under the low side. We'll size each door so it opens fully under the slope.
+        Most houses and mansion blocks around West End Lane aren't listed, but you can check yours on <Link href="https://www.camden.gov.uk/listed-buildings" {...EXT}>Camden Council's listed buildings page</Link>. If it is listed, ask the council before any work starts whether the joinery you're planning needs listed building consent.
       </p>
     </div>
   </Wrap>
 
   <Wrap style={SECTION}>
-    <SectionHead meta="Listed homes" level={4}>Fitted furniture for listed West Hampstead homes</SectionHead>
-    <div style={TEXT}>
+    <SectionHead meta="Access" level={4}>Unloading and access on fitting days in West Hampstead</SectionHead>
+    <AreaSide below drawing="wh-stair-over-shop">
       <p>
-        Before you plan fitted wardrobes or shelving, you can check whether your home is listed on <Link href="https://www.camden.gov.uk/listed-buildings" {...EXT}>Camden Council's listed buildings page</Link>. If it is, ask the council before work starts whether the joinery needs listed building consent. It matters most if fitting the joinery means removing or changing original skirting or wall panelling.
+        West End Lane is the main shopping street, so we'll agree with you before fitting day where to unload and park. You can find your parking zone by street or postcode on <Link href="https://www.camden.gov.uk/controlled-parking-zones" {...EXT}>Camden Council's controlled parking zones page</Link>. If we need a <Link href="https://www.camden.gov.uk/trade-permits" {...EXT}>trade permit</Link>, we'll decide with you who applies for it.
       </p>
       <p style={P2}>
-        If the room has an original cornice, we can stop a wardrobe below it so the moulding stays in view.
+        If your flat is above a shop, we'll plan with you how each piece goes up the stairs. Before anything comes in, we protect the floors and stairs along the way.
       </p>
-    </div>
-  </Wrap>
-
-  <Wrap style={SECTION}>
-    <SectionHead meta="Access" level={4}>Parking, lifts and access on fitting days in West Hampstead</SectionHead>
-    <div style={TEXT}>
-      <p>
-        Before fitting day, we'll agree with you where we can unload and park. You can find your parking zone by street or postcode on <Link href="https://www.camden.gov.uk/controlled-parking-zones" {...EXT}>Camden Council's controlled parking zones page</Link>. If a permit is needed, we'll decide together who applies for a <Link href="https://www.camden.gov.uk/trade-permits" {...EXT}>Camden trade permit</Link>.
-      </p>
-      <p style={P2}>
-        In a mansion block, we'll ask you about the lift, the stairs and any rules on deliveries. Where the building needs it, we can work with the managing agent and send our insurance and safety documents. If the lift or stairs are narrow, the furniture can come in sections and be assembled in the room.
-      </p>
-      <p style={P2}>
-        We normally work between 8am and 5pm on weekdays, and we can adjust the hours to suit you and the building. On fitting day, we protect the floors and stairs on the way in before any materials arrive.
-      </p>
-    </div>
+    </AreaSide>
   </Wrap>
 
   <Wrap style={SECTION}>
@@ -291,13 +325,13 @@ const EXT = { target: "_blank", rel: "noopener" };
     <SectionHead meta="Questions" scribe>Asked before enquiring</SectionHead>
     <div style="margin-top:var(--space-12);max-width:var(--measure);border-bottom:var(--rule-hair)">
       <Faq q="How do you light a walk-in wardrobe?">
-        We can fit vertical light strips near the front of each hanging section and lights under the shelves for folded clothes. We position them so the clothes and shelves don't block the light. Before fitting, we'll agree the light colour with you, using samples beside the interior finish.
+        We light the clothes from the front of each hanging section, with a strip running down its edge, and the folded things from under each shelf. We place the lights so nothing on the rails or shelves throws a shadow over the rest. Before fitting, we'll show you light colours beside the finish you've chosen.
       </Faq>
       <Faq q="What looks good in an alcove?">
-        Low cupboards with open shelves above give you hidden storage and space for books and framed pictures. A taller cupboard hides more, while a lower one leaves more room for shelves. For a detailed design, we can draw both alcoves and the fireplace together so you see the whole wall.
+        Cupboards below with open shelves above are a common choice: the doors hide clutter, and the shelves take books and pictures. The taller the cupboards, the less height is left for shelves. We can draw both alcoves and the fireplace together, so you see the whole wall before you choose.
       </Faq>
       <Faq q="Does a built-in wardrobe cost more than a freestanding one?">
-        A built-in wardrobe usually costs more to buy than a freestanding or flat-pack one. It's designed for your room, so it can use the full height and width of the wall, alcoves and sloping ceilings included. With normal use and care, we expect ours to last well beyond 10 years.
+        It usually does, because it's designed for your room and fitted to it. That lets it fill the whole wall, from the floor to the ceiling and into any alcove or slope. With normal use and care, we expect ours to last well beyond 10 years.
       </Faq>
     </div>
   </Wrap>
