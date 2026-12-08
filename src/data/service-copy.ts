@@ -148,11 +148,23 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
        wardrobe" appeared in any visible text on the site. Protocol section 5
        allows "bespoke" as the category word ("Bespoke wardrobes" is its own
        example). Both leads are ours; his lines on this page are untouched. */
+    /* THREE OF OUR LEADS PLAINER, 8 December 2026 (the alcove pattern: "our
+       stiff lines plain"; ops research ss-money-pages-2026-12-05,
+       alcove-pattern-2026-12-06.md). They were ours from 31 Aug and 27 Sep:
+       "For a bespoke wardrobe, the honest answer is a range until the room is
+       measured, and one visit turns it into a firm number."; "The lead time
+       runs in weeks, and the fitting itself takes days rather than weeks.";
+       "Ceilings, floors and walls are rarely straight, and a wardrobe wall
+       meets all three at once." The facts stay: the itemised quotation after
+       the survey (q20, site.ts), and the wall, floor and ceiling a wardrobe
+       meets (his Scribing row, q31). The how-long lead is the pattern's own,
+       as on the alcove page, and does not repeat "4 to 8 weeks". The
+       made-from lead was already plain and stays. */
     leads: {
-      "cost": "For a bespoke wardrobe, the honest answer is a range until the room is measured, and one visit turns it into a firm number.",
-      "how-long": "The lead time runs in weeks, and the fitting itself takes days rather than weeks.",
+      "cost": "After we've measured the room, we'll give you a firm, itemised price for your bespoke wardrobe.",
+      "how-long": "Here's how the weeks split between booking, drawings and fitting.",
       "made-from": "Which board suits a built-in wardrobe depends on the room, the finish you want and the budget.",
-      "fitting": "Ceilings, floors and walls are rarely straight, and a wardrobe wall meets all three at once.",
+      "fitting": "A wardrobe often meets the floor, both walls and the ceiling, so we'll fit it to each of them.",
       /* His, 6 September 2026. The guarantee and adjustment rows under it
          are Q35 and Q36, reworded the same day: see answers.ts. */
       /* His sentence, 7 September 2026 at 21:22, placed here by Denis on
@@ -203,6 +215,7 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
          not said he fits them. */
       {
         meta: "Rooms",
+        key: "rooms",
         heading: "Fitted wardrobes for alcoves, loft rooms and walk-ins in north London",
         after: "cost",
         body: [
@@ -307,6 +320,92 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
         a: "The best one for you is a company whose finished wardrobes and customer reviews you've seen for yourself. Before you choose, ask what its quote and guarantee include and whether it holds public liability insurance. We offer a 10-year structural guarantee on our fitted joinery.",
       },
     ],
+    /* THE ALCOVE PATTERN, 8 December 2026 (the planning session, after Denis
+       locked the alcove page on 6 Dec and the walk-in page on 8 Dec; ops
+       research ss-money-pages-2026-12-05, alcove-pattern-2026-12-06.md): his
+       photos beside the sections, a facts strip on the first screen, his
+       lists as lists, our three-step diagram, the three material samples.
+       Every piece is opt-in and other pages build byte-identical.
+
+       Photos, each checked by eye on 8 Dec, one room per section, never the
+       same room twice. Where else each is live on the released site:
+       - first screen, fitted-wardrobes-08: tall white handleless doors floor
+         to ceiling along two walls, his strongest fitted wardrobe photo and
+         landscape, so it takes the 16:9 first screen; also on the home page,
+         Hampstead and Recent work
+       - cost, 04: a two-door wardrobe open on a light wood-grain interior
+         with a rail, shelves and four drawers, close to the "straightforward
+         internal layout, standard shelving and hanging space" his What's
+         included row describes (K22); Recent work only
+       - rooms, 03: navy panelled doors under a sloping loft ceiling with a
+         roof window (the planning session's suggestion); Recent work, and the
+         held Primrose Hill page
+       - fitting, 02: a white Shaker run fitted wall to wall up to the cornice;
+         Recent work only (its blurred patch is site PR #13's)
+       - after, 12: the Islington wardrobe with its four doors open, the
+         hinges in view, in the aftercare section about adjustments; Recent
+         work only
+       Left out: 10, the loft unit of 03 before its doors went on (same room,
+       floor sheeting and a paint tin in view); 11, the same Islington
+       wardrobe as 12, closed, and portrait, which the 16:9 first screen would
+       crop hard; 09, which leads the live Islington page; 01, 05, 06 and 07,
+       on area pages only; the small photo from his old website, which suits
+       no section and whose job is unconfirmed. Every section has a photo, so
+       there is no grey box on this page. No caption under any photo (Denis,
+       6 Dec). */
+    photoSubject: "Fitted wardrobes",
+    photos: {
+      cost: { file: "/images/fitted-wardrobes/fitted-wardrobes-04.webp", ratio: "3 / 4" },
+      rooms: { file: "/images/fitted-wardrobes/fitted-wardrobes-03.webp" },
+      fitting: { file: "/images/fitted-wardrobes/fitted-wardrobes-02.webp" },
+      after: { file: "/images/fitted-wardrobes/fitted-wardrobes-12.webp", ratio: "3 / 4" },
+    },
+    /* How long's three rows as three steps, as on the alcove and walk-in
+       pages, with this page's own row words (service-drawings.ts). */
+    drawings: { "how-long": "fitted-three-steps" },
+    /* The same three samples as the alcove and walk-in pages (see the alcove
+       page's note). */
+    swatches: {
+      "made-from": [
+        { label: "painted MR MDF", file: "/images/journal/painted-shaker-door-sample-sage.webp", alt: "Painted MR MDF sample: a sage green painted door panel with a Shaker edge", illustration: true },
+        { label: "melamine and decorative boards", file: "/images/materials/decorative-board.webp", alt: "A wood-effect decorative board, edge banded" },
+        { label: "natural wood veneer", file: "/images/materials/veneered-board.webp", alt: "Natural wood veneer with a strong, dark grain" },
+      ],
+    },
+    madeFromAsList: true,
+    moversAsList: true,
+    stackRowsOnPhones: true,
+    /* The guide price as a list (ours). The 2-door starting prices are his,
+       from the cost guide's 2-door column (his pricing document): melamine
+       £2,300, hand-painted £2,500, professionally sprayed £3,200, oak veneer
+       £3,700. Only melamine was on this page before, so one card asks his
+       yes for the other three. The 4-door figure was already here. */
+    priceList: {
+      items: [
+        "Melamine, from £2,300",
+        "Hand-painted, from £2,500",
+        "Professionally sprayed, from £3,200",
+        "Oak veneer, from £3,700",
+      ],
+      notes: [
+        "Based on a 2-door wardrobe up to 1.2m wide.",
+        "A 4-door wardrobe starts from £4,000 in melamine.",
+      ],
+    },
+    /* The facts are his live words: the from-price (site.ts bandPrice, his
+       pricing document), q07 ("Lead time typically 4 to 8 weeks"), q35 ("10
+       years on the structural integrity of the joinery") and the area. The
+       labels are ours. */
+    hero: {
+      photo: { file: "/images/fitted-wardrobes/fitted-wardrobes-08.webp" },
+      layout: "a",
+      facts: [
+        { label: "Guide price", text: "From £2,300" },
+        { label: "Lead time", text: "Typically 4 to 8 weeks" },
+        { label: "Guarantee", text: "10 years on the structural integrity of the joinery" },
+        { label: "Area", text: "North London" },
+      ],
+    },
   },
 
   "walk-in-wardrobes": {

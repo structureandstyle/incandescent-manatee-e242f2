@@ -49,6 +49,17 @@ const WALKIN_STEPS: { x: number; icon: string; name: string; lines: string[] }[]
   { x: 266, icon: "square", name: "On site", lines: ["typically", "around 3 to 5", "days"] },
 ];
 
+/* The fitted wardrobes page's three steps (8 Dec 2026): the same diagram, with
+   the words of its own rows, his of 6 Sep 2026 (site.ts): Booked ahead is q07
+   ("Typically 4 to 8 weeks"), Survey to drawings "the quotation and any
+   required drawings are prepared for review", On site "Typically 2 to 3 days
+   for a straightforward fitted wardrobe". */
+const FITTED_STEPS: { x: number; icon: string; name: string; lines: string[] }[] = [
+  { x: 54, icon: "calendar", name: "Book", lines: ["typically", "4 to 8 weeks"] },
+  { x: 160, icon: "tape", name: "Survey", lines: ["quotation and", "drawings for", "your review"] },
+  { x: 266, icon: "square", name: "On site", lines: ["typically", "2 to 3 days"] },
+];
+
 /* The walk-in page's layouts (7 Dec 2026), the four the words name, as plan
    views: the room from above with its door in the bottom wall, the storage
    runs shaded green along the walls. No sizes, as his room sizes are still
@@ -112,6 +123,19 @@ export const SERVICE_DRAWINGS: Record<string, { markup: string; label: string; v
       '<path class="g" d="M85 24H129M123 19L129 24L123 29"/>',
       '<path class="g" d="M191 24H235M229 19L235 24L229 29"/>',
       ...WALKIN_STEPS.map((s) => words(s.x, 70, s.name, 16, true) + s.lines.map((l, i) => words(s.x, 92 + i * 17, l, 13)).join("")),
+    ].join(""),
+  },
+  /* "How long does it take?" on /fitted-wardrobes/, as on the alcove and
+     walk-in pages (the planning session, 8 Dec 2026), with this page's rows. */
+  "fitted-three-steps": {
+    label:
+      "A diagram of the three steps, left to right, each with a drawn icon. Book, a calendar: typically 4 to 8 weeks. Survey, a measuring tape: the quotation and drawings for your review. On site, a try square: typically 2 to 3 days.",
+    viewBox: "0 0 320 140",
+    markup: [
+      ...FITTED_STEPS.map((s) => glyph(s.icon, s.x, 24, 0.82)),
+      '<path class="g" d="M85 24H129M123 19L129 24L123 29"/>',
+      '<path class="g" d="M191 24H235M229 19L235 24L229 29"/>',
+      ...FITTED_STEPS.map((s) => words(s.x, 70, s.name, 16, true) + s.lines.map((l, i) => words(s.x, 92 + i * 17, l, 13)).join("")),
     ].join(""),
   },
   /* The layouts section on /walk-in-wardrobes/ (Denis's "draw a plan

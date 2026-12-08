@@ -257,8 +257,16 @@ export const SERVICES: Service[] = [
     metaTitle: "Bespoke fitted wardrobes, north London, made to measure",
     noMinimum: true,
     bandPrice: "Fitted wardrobes from £2,300",
+    /* OURS. 8 Dec 2026: names his 2-door starting price in each finish (the
+       cost guide's 2-door column, his pricing document), because the page now
+       shows the guide price as a list and the build checks every figure in
+       the list against this line. It was "From £2,300 for a 2-door run up to
+       1.2m in melamine. Width and finish move it: from £4,000 at 4 doors, and
+       painted, sprayed and oak veneer finishes step up from there. Internal
+       drawers and integrated lighting add to any of them." Only this page
+       shows it. */
     price:
-      "From £2,300 for a 2-door run up to 1.2m in melamine. Width and finish move it: from £4,000 at 4 doors, and painted, sprayed and oak veneer finishes step up from there. Internal drawers and integrated lighting add to any of them.",
+      "From £2,300 for a 2-door run up to 1.2m in melamine, £2,500 hand-painted, £3,200 professionally sprayed and £3,700 in oak veneer. Width moves it: from £4,000 at 4 doors in melamine. Internal drawers and integrated lighting add to any of them.",
     /* The five lines below are Kaspar's, 6 September 2026, from his review of
        the preview: the hero sentence, what the guide price includes, what
        moves it, and both timing rows. They replaced the shared answers that
@@ -282,9 +290,15 @@ export const SERVICES: Service[] = [
        and north London (see the intro note in service-copy.ts). "Made to
        measure" left it to stay within 155 characters; the title and heading
        both still carry it. The heading says north London since the same day
-       (note above metaTitle). */
+       (note above metaTitle).
+       PROPOSED 8 Dec 2026, a card on the review link asks for his yes, as on
+       the alcove and walk-in pages (the figures are his: the from-price,
+       q35's 10 years on the structure, q07's lead time). "Bespoke" and
+       Islington stay, from the two decisions above. 152 characters. It was
+       "Bespoke fitted and built-in wardrobes, with storage planned around what
+       you need, across Hampstead, Belsize Park, Islington and north London." */
     description:
-      "Bespoke fitted and built-in wardrobes, with storage planned around what you need, across Hampstead, Belsize Park, Islington and north London.",
+      "Bespoke fitted wardrobes designed and fitted in Islington and north London. From £2,300. 10-year structural guarantee. Lead time typically 4 to 8 weeks.",
     summary:
       "Made-to-measure wardrobes designed around your room and how you use it, with hanging space, shelving, drawers and internal storage planned around what you need.",
     wave: 1,
