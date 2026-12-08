@@ -15,7 +15,10 @@
  * Prices appear ONLY in the priceTables and priceNotes of the cost guide,
  * transcribed from the client's pricing document of 31 Aug 2026, and in the
  * per-service price lines in site.ts from the same source. No other string
- * carries a figure beyond the confirmed £2,000 general minimum.
+ * carries a figure beyond the confirmed £2,000 general minimum, with one
+ * exception since 5 Dec 2026: the walk-in page's cost answer (£2,300 and
+ * £5,000), a People also ask answer repeating figures from those same
+ * sources.
  *
  * The manufacturing FAQ line appears exactly once on the site, on the fitted
  * wardrobes page, in the protocol's fixed wording. Do not repeat it anywhere
@@ -71,7 +74,9 @@ export type ServiceCopy = {
      summary line (6 Dec 2026). `layout`: "a" the photo first, large, the
      strip under the H1 (Denis's pick for the alcove page, 6 Dec 2026); "b"
      the H1 and strip beside the photo on a desktop, stacked on a phone. */
-  hero?: { photo: { file: string; ratio?: string; alt?: string }; layout: "a" | "b"; facts: { label: string; text: string }[] };
+  /* A fact's text may carry an open question (CopyText, 8 Dec 2026: the
+     walk-in page's starting price); a plain string renders as before. */
+  hero?: { photo: { file: string; ratio?: string; alt?: string }; layout: "a" | "b"; facts: { label: string; text: CopyText }[] };
   /* The guide price row as a list (ours, so bulleted freely) and the lines
      kept under it. Every figure must also be in the service's own price line
      (site.ts), or the build stops. */
@@ -103,8 +108,10 @@ export type ServiceCopy = {
    * off the page pending a ruling (see the ops notes).
    */
   priceTables?: { title: string; note: string; columns: string[]; rows: string[][] }[];
-  /** Paragraphs rendered under the price tables. */
-  priceNotes?: string[];
+  /** Paragraphs rendered under the price tables. A CopyText since 5 Dec 2026
+   *  (the cost guide's link to the walk-in page); plain strings render as
+   *  before. */
+  priceNotes?: CopyText[];
   /** Question-and-answer block. First sentence of every answer answers. */
   faqs: { q: string; a: CopyText }[];
 };
@@ -189,7 +196,20 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
       "Loft rooms, box rooms and spaces under eaves can also work particularly well for fitted storage, with sloping ceilings and awkward angles incorporated into the design rather than simply boxed off.",
     ],
     leads: {
-      "cost": "A whole room's fit-out sits behind a single itemised quotation for the agreed scope.",
+      /* OURS, reworded 7 Dec 2026 (the alcove pattern: our stiff lines plain).
+         The cost, made-from, fitting and after leads are ours, from 31 Aug
+         2026 (site b010483), before his 6 Sep review; only the how-long lead
+         below is his. They were: "A whole room's fit-out sits behind a single
+         itemised quotation for the agreed scope."; "In a walk-in the inside is
+         on show, so interior finishes matter as much as fronts."; "A flat,
+         square wall is the exception in these rooms rather than the rule.";
+         "Rails, runners and hinges carry the daily traffic, and each carries
+         its manufacturer's warranty." The facts stay: the itemised quotation
+         (site.ts), the hardware warranty (q35), scribing (q31). Tightened the
+         same day after an independent check: the quotation follows the survey
+         for the agreed design (q20, site.ts), and "rails" left the warranty
+         line because q35 names hinges, runners and other hardware only. */
+      "cost": "After the survey, we'll prepare an itemised quotation for the agreed design.",
       /* Kaspar's own line, 6 September 2026, in place of ours about the design
          week. His says what a reader of this page is actually asking: a
          walk-in is a bigger job than a wardrobe run and the time follows the
@@ -201,24 +221,101 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
          rows are the shared Q22, Q24, Q28, Q43, Q31 and Q33, identical on
          every service page. Nothing was changed on the strength of it. */
       "how-long": "Walk-in wardrobes are larger projects, so installation time depends on the size of the room and the specification.",
-      "made-from": "In a walk-in the inside is on show, so interior finishes matter as much as fronts.",
-      "fitting": "A flat, square wall is the exception in these rooms rather than the rule.",
-      "after": "Rails, runners and hinges carry the daily traffic, and each carries its manufacturer's warranty.",
+      "made-from": "In a walk-in you see the inside every day, so its finish matters as much as the outside.",
+      "fitting": "If your walls or ceiling aren't straight, we'll fit the walk-in to follow them, with no gaps.",
+      "after": "You'll use the runners and hinges every day, and each comes with its manufacturer's warranty.",
     },
     sections: [
+      /* NEW, 5 December 2026 (ops research ss-money-pages-2026-12-05, PLAN.md
+         section 2, items 1 and 2), waiting for his yes on the preview. Both
+         sit straight after the price (after: "cost"), whose "What moves it"
+         row already names the size of the room and the number of fitted runs.
+
+         The rooms: his own opening above names loft rooms, box rooms and
+         eaves, and it stays as he wrote it; this says only what we do in
+         them, one plain line each in his "If you have" shape (rule K25). The
+         loft line carries one of his facts (hanging space where the ceiling
+         is highest: Camden, 23 Nov; Islington, 26 Nov) and none of his area
+         page sentences (rule K11); the drawer detail is left for the walk-in
+         ideas guide. On the preview a closed card shows this section beside
+         his opening and asks whether it may be added (planning session's
+         call, 5 Dec). "Box room" and "dressing room" are his words; "spare
+         bedroom" is not. ANSWERED 8 Dec 2026: Denis answered for him on the
+         review link ("i already anwsered this question for him. i said yes,
+         he does"), so "or a spare bedroom" stays and the card is gone. */
+      {
+        meta: "Rooms",
+        key: "rooms",
+        heading: "Walk-in wardrobes for loft rooms and box rooms in north London",
+        after: "cost",
+        body: [
+          "If you have a loft room, we'll plan the walk-in around the sloping ceiling and can put hanging space where it's highest.",
+          "If you have a box room or a spare bedroom, we can turn it into a dressing room.",
+        ],
+      },
+      /* The layouts: people choosing a walk-in want to know how big a room
+         each layout needs, and this page gave no size. Every size is his to
+         give, so each is an open question (answers.ts, walkIn* keys) with a
+         closed card on the preview that also asks whether he fits that
+         layout at all. Sizes vary by room, so each paragraph says
+         "normally" once (rule K9), and the layout names are not explained
+         (rule K8). Nothing he has written says he fits a U-shape or an
+         island; his wardrobe guide covers an L-shaped run, and its corner
+         line ("the corner needs a planned access arrangement. Clothes,
+         shelves and drawers must remain reachable") is the third sentence,
+         with his "remain reachable" kept. */
+      {
+        meta: "Layouts",
+        key: "layouts",
+        heading: "Walk-in wardrobe layouts and room sizes in north London",
+        after: "cost",
+        body: [
+          [
+            "We'd normally plan a single-wall walk-in for a room from ",
+            { ask: "walkInSingleWallRoom" },
+            ", and an L-shape for a room from ",
+            { ask: "walkInLShapeRoom" },
+            ". We plan the corner so clothes, shelves and drawers remain reachable.",
+          ],
+          [
+            "We'd normally plan a U-shape for a room from ",
+            { ask: "walkInUShapeRoom" },
+            ". For a walk-in with an island in the middle, we'd plan for a room from ",
+            { ask: "walkInIslandRoom" },
+            ".",
+          ],
+        ],
+      },
+      /* OURS, 30 Aug 2026 (site 8225494), from his questionnaire answers q15,
+         q42 and q24; reworded 7 Dec 2026 in plain words (the alcove pattern),
+         the facts unchanged. Headings were "Designed around what you keep" and
+         "Matching what you already own" (now the product, then what it is
+         planned around, rule K17). "So you do not need to arrive with a plan"
+         went: his own answer to "Do you design it, or do I?" says it (K12).
+         Bodies were: "Rail heights come from what hangs. Drawer and shelf
+         splits come from what folds. We ask about all of it at the
+         consultation, so you do not need to arrive with a plan." / "Mirrors,
+         glass, metal details and specialist handles can be worked into the
+         design, and integrated lighting is specified where the design calls
+         for it." / "Finishes include spray-painted and hand-painted work,
+         natural and stained veneers, and decorative boards. There is no single
+         house finish: the right one depends on the design, how the room is
+         used and what it needs to match." */
       {
         meta: "Planning",
-        heading: "Designed around what you keep",
+        key: "planning",
+        heading: "Walk-in wardrobes planned around what you keep",
         body: [
-          "Rail heights come from what hangs. Drawer and shelf splits come from what folds. We ask about all of it at the consultation, so you do not need to arrive with a plan.",
-          "Mirrors, glass, metal details and specialist handles can be worked into the design, and integrated lighting is specified where the design calls for it.",
+          "At the consultation we'll ask what you hang and what you fold, then plan the rails, drawers and shelves around it.",
+          "We can add mirrors, glass, metal details, specialist handles and lighting where the design calls for them.",
         ],
       },
       {
         meta: "Finish",
-        heading: "Matching what you already own",
+        key: "finish",
+        heading: "Walk-in wardrobe finishes to match your home",
         body: [
-          "Finishes include spray-painted and hand-painted work, natural and stained veneers, and decorative boards. There is no single house finish: the right one depends on the design, how the room is used and what it needs to match.",
+          "Painted finishes can be sprayed or hand-painted, and veneers can be natural or stained. We'll help you pick a finish that suits the design, how you use the room and what it needs to match.",
         ],
       },
     ],
@@ -245,7 +342,150 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
         q: "What do you need from us before fitting?",
         a: "Clear personal belongings from the area being fitted and make sure we can reach it. Anything project-specific is agreed before installation, and floors and the surrounding area are protected before work starts.",
       },
+      /* THE LAST THREE ARE OURS, 5 December 2026, waiting for his yes on the
+         preview. Each is a People also ask question Google showed for "walk in
+         wardrobes london" on 5 Dec (mobile, from Belsize Park; ops research
+         ss-money-pages-2026-12-05/serps-mobile-and-walkin.json), word for word.
+         The fourth on that list, "Does Wickes do fitted wardrobes?", is about
+         another firm and is left out.
+
+         Depth: his figures and hedges from the built-in wardrobe guide's
+         dimensions table (24 Oct): hinged, often around 600 to 650 mm overall;
+         around 550 to 600 mm clear inside for hanging; around 350 to 400 mm for
+         folded clothes; his "conventional hanging"; and his sentence "Final
+         sizes depend on your clothing, reach, room and selected fittings",
+         word for word and on its own, last (rule K4).
+
+         Planning: his listed-home step from Islington (26 Nov: check whether
+         the home is listed; if it is, ask the council before work starts
+         whether the joinery needs listed building consent, "especially if
+         fitting it involves removing or altering original skirting or wall
+         panelling"), in his order and nothing wider: no general planning
+         advice, and nothing speaks for the council (rule K18). 8 Dec 2026:
+         HIS SENTENCE WORD FOR WORD, as he wrote it on the Islington page (32
+         words: the 25-word limit is for our lines, not his). It had been split
+         and reworded (7 Dec), which broke the standing rule that his words
+         never change; the planning session put it back when Denis moved on
+         without choosing. His first sentence there names conservation areas
+         and Islington's own map, which do not fit a page covering several
+         boroughs, so the line before his is ours: "Check whether your home is
+         listed", linked to the national list. The card says which is his. He cut our "usually needs
+         no planning permission" there, so nothing here says or implies it.
+         This page covers several boroughs, so the one official link is the
+         national list of listed buildings (Historic England, checked 5 Dec),
+         not one council's page. Drafted from his words, so it is a card on
+         the preview.
+
+         Cost: the question asks about built-in wardrobes, so the first
+         sentence answers with his fitted wardrobe start (pricing document,
+         31 Aug: two doors up to 1.2m in melamine from £2,300, the cost
+         guide's first row) and this page's walk-in start in his words (6 Sep:
+         "typically start from around £5,000"). Then one thing that moves the
+         price, his (Islington FAQ, 26 Nov: "Melamine is usually our most
+         affordable option"), then the cost guide (rule K16).
+         8 Dec 2026 (Denis on the review link: "the answer here has to say that
+         the prices are for London not UK in general"): the first sentence is
+         ours, built round his figures, so "In London," opens it; "wide" went
+         to keep it under 25 words (his pricing document says "up to 1.2m").
+         His "walk-in wardrobes typically start from around £5,000" and his
+         melamine sentence are untouched, and the question stays Google's. */
+      {
+        q: "What is the depth of a built-in wardrobe?",
+        a: [
+          "A hinged built-in wardrobe is often around 600 to 650 mm deep overall, with around 550 to 600 mm clear inside for conventional hanging. Shelves for folded clothes can be around 350 to 400 mm deep, and our ",
+          { href: "/journal/built-in-wardrobe-ideas/", text: "guide to built-in wardrobe ideas" },
+          " lists the other starting sizes. Final sizes depend on your clothing, reach, room and selected fittings.",
+        ],
+      },
+      {
+        q: "Do you need planning permission for a walk-in wardrobe?",
+        a: [
+          { href: "https://historicengland.org.uk/listing/the-list/", text: "Check whether your home is listed" },
+          ". If your home is listed, ask the council before work starts whether the proposed joinery needs listed building consent, especially if fitting it involves removing or altering original skirting or wall panelling.",
+        ],
+      },
+      {
+        q: "How much does a built-in wardrobe cost in the UK?",
+        a: [
+          "In London, our built-in wardrobes start from £2,300 for two doors up to 1.2m in melamine, and walk-in wardrobes typically start from around £5,000. Melamine is usually our most affordable option. Prices by size and finish are in our ",
+          { href: "/fitted-wardrobe-cost/", text: "fitted wardrobe cost guide" },
+          ".",
+        ],
+      },
     ],
+    /* THE ALCOVE PATTERN, 7 December 2026 (Denis on the planning session:
+       "Yes, do the walk in"; ops research ss-money-pages-2026-12-05,
+       alcove-pattern-2026-12-06.md): his photos beside the sections, a facts
+       strip on the first screen, his lists as lists, our drawings, the three
+       material samples, grey boxes for the photos still needed from him.
+       Every piece is opt-in and other pages build byte-identical.
+
+       Photos, each checked by eye on 7 Dec. Where else each is live on the
+       released site: the home page and Recent work for 01; Recent work for
+       02. Both are also on held (noindexed) area pages: 01 Primrose Hill, 02
+       Highgate.
+       - first screen, walk-in-wardrobes-01: the white walk-in with lit
+         shelving, rails and a stack of black-handled drawers, his best
+       - cost, walk-in-wardrobes-02: an L-shaped walk-in in a wood-grain
+         board, a modest specification beside "from around £5,000" (K22)
+       - rooms: fitted-wardrobes-03 (a fitted wardrobe under a sloping loft
+         ceiling) stood here on 7 Dec and came off on 8 Dec (Denis: "That's
+         not an walk in wardrobe"). We hold no photo of a walk-in in a loft
+         room or box room, so a grey box asks him for one; with none, an
+         illustration goes there (Denis: "ask for one from Kas otherwise we
+         might need to use generated"). Nothing generated yet.
+       Left out: walk-in-wardrobes-03, the same white room as 01, which the
+       photo register marks not publishable (a label on a shoe cubby, an item
+       hanging from the door knob); fitted-wardrobes-10, the same loft unit as
+       fitted-wardrobes-03 before its doors went on, with a paint tin and the
+       floor sheeting in view. Five sections have no photo that suits them, so
+       each has a preview-only grey box with its own card. No caption under
+       any photo (Denis, 6 Dec). */
+    photoSubject: "Walk-in wardrobes",
+    photos: {
+      cost: { file: "/images/walk-in-wardrobes/walk-in-wardrobes-02.webp", ratio: "3 / 4" },
+    },
+    photosNeeded: {
+      rooms: "A walk-in you've fitted in a loft room or box room",
+      /* Widened 8 Dec 2026 (Denis: "or a walk - in in the process, not
+         finished product. This could work as well here"). */
+      fitting: "A walk-in you've fitted where the walls or ceiling weren't straight, or one part way through fitting",
+      after: "One of your walk-ins in daily use",
+      planning: "The inside of one of your walk-ins: rails, drawers and shelves",
+      finish: "A walk-in you've matched to furniture already in the room",
+    },
+    /* Our drawings (service-drawings.ts): the four layouts the words name, as
+       plan views with no sizes, and How long's three rows as three steps, as
+       on the alcove page, with this page's own row words. */
+    drawings: { "how-long": "walk-in-three-steps", layouts: "walk-in-layouts" },
+    /* The same three samples as the alcove page (see its note). */
+    swatches: {
+      "made-from": [
+        { label: "painted MR MDF", file: "/images/journal/painted-shaker-door-sample-sage.webp", alt: "Painted MR MDF sample: a sage green painted door panel with a Shaker edge", illustration: true },
+        { label: "melamine and decorative boards", file: "/images/materials/decorative-board.webp", alt: "A wood-effect decorative board, edge banded" },
+        { label: "natural wood veneer", file: "/images/materials/veneered-board.webp", alt: "Natural wood veneer with a strong, dark grain" },
+      ],
+    },
+    madeFromAsList: true,
+    moversAsList: true,
+    stackRowsOnPhones: true,
+    /* The facts are his live words: q07 ("Lead time typically 4 to 8
+       weeks"), q35 ("10 years on the structural integrity of the joinery")
+       and the area. The labels are ours. The guide price is his starting
+       figure, an open question since 8 Dec 2026 (answers.ts,
+       walkInFromPrice; Denis: "i dont like from 'around 5000'. we need to ask
+       Kas what is his baseline and use that number. e.g. From 5000."). His
+       own "typically start from around £5,000" sentences stay as written. */
+    hero: {
+      photo: { file: "/images/walk-in-wardrobes/walk-in-wardrobes-01.webp" },
+      layout: "a",
+      facts: [
+        { label: "Guide price", text: ["From £", { ask: "walkInFromPrice" }] },
+        { label: "Lead time", text: "Typically 4 to 8 weeks" },
+        { label: "Guarantee", text: "10 years on the structural integrity of the joinery" },
+        { label: "Area", text: "North London" },
+      ],
+    },
   },
 
   "alcove-units": {
@@ -600,7 +840,16 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
          generally start at £2,000 of value", which put a £2,000 start beside a
          service whose own page says £5,000 (Kaspar, 6 Sep). Now the walk-in
          page's own figure. */
-      "These tables cover fitted wardrobes and alcove units. Walk-in wardrobe cost is worked out per room instead, because a dressing room is priced by what goes into it rather than by door count; walk-in wardrobes typically start from around £5,000.",
+      /* 5 Dec 2026 (ops research ss-money-pages-2026-12-05, PLAN.md section 2
+         item 4): a link on the words "walk-in wardrobes" to /walk-in-wardrobes/,
+         which few of the site's pages link to in their text. Every word is
+         unchanged. Kaspar sees it, with the before and after, as its own card
+         on the walk-in page's review link; it waits for his yes there. */
+      [
+        "These tables cover fitted wardrobes and alcove units. Walk-in wardrobe cost is worked out per room instead, because a dressing room is priced by what goes into it rather than by door count; ",
+        { href: "/walk-in-wardrobes/", text: "walk-in wardrobes" },
+        " typically start from around £5,000.",
+      ],
     ],
     leads: {
       "cost": "This page is the whole answer: the range, what moves it, and what the number includes.",

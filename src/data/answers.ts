@@ -316,6 +316,39 @@ export const ANSWERS = {
   alcoveUnitsCheck: { value: null, about: "Kaspar has read the alcove units page (/alcove-units/) on the review link and his changes are in" },
   alcoveCupboardHeight: { value: null, about: "your usual base cupboard height" },
   alcoveWardrobesPrice: { value: null, about: "your starting price for a pair" },
+  /**
+   * The walk-in wardrobes service page, 5 December 2026 (ops research
+   * ss-money-pages-2026-12-05, PLAN.md section 2): his smallest room for each
+   * walk-in layout, three questions answered from Google's People also ask, a
+   * section on the rooms he fits, for him to read on its own review link (F2F
+   * ops clients/structure-and-style/walk-in-preview/).
+   *
+   * All five keys (six from 8 Dec, with walkInFromPrice below) are in the
+   * page's gate (page-gates.ts), so while any is open
+   * /walk-in-wardrobes/ is noindexed and out of the sitemap and, like any gated
+   * service page, out of the header, phone menu, footer and home page tiles.
+   * The live page was 8th in one desktop check for "walk in wardrobes london"
+   * on 5 Dec (absent on mobile), so ANSWER ALL FIVE IN THE COMMIT THAT
+   * APPLIES HIS COMMENTS, before any merge. If he does not fit one of the four
+   * layouts, take its sentence out of service-copy.ts and its key out of here
+   * and the gate in the same commit.
+   *
+   * No provisional values on purpose: no other firm's room sizes stand in for
+   * his. Each `about` is phrased to read in place inside its <Ask> bracket.
+   */
+  walkInWardrobesCheck: { value: null, about: "Kaspar has read the walk-in wardrobes page (/walk-in-wardrobes/) on the review link and his changes are in" },
+  walkInSingleWallRoom: { value: null, about: "single-wall room size" },
+  walkInLShapeRoom: { value: null, about: "L-shape room size" },
+  walkInUShapeRoom: { value: null, about: "U-shape room size" },
+  walkInIslandRoom: { value: null, about: "island room size" },
+  /**
+   * 8 December 2026 (Denis on the review link: "i dont like from 'around
+   * 5000'. we need to ask Kas what is his baseline and use that number. e.g.
+   * From 5000."). His lowest starting price for a walk-in, the number only
+   * (no £): the facts strip reads "From £" then this, and so does the page's
+   * Google description (site.ts). In the page's gate like the other five.
+   */
+  walkInFromPrice: { value: null, about: "your starting price" },
 } as const satisfies Record<string, Answer>;
 
 export type QuestionKey = keyof typeof ANSWERS;
