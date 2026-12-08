@@ -41,11 +41,17 @@
  * No AggregateRating markup: Google gives no review stars to a business for
  * reviews of itself, and Base.astro keeps the profile in sameAs only.
  */
-import { REVIEWS, type ReviewId } from "../data/site-content";
+import { REVIEWS, type ReviewCredit, type ReviewId } from "../data/site-content";
 
 interface Props {
   /** Quotes by id, in the order shown. */
   quotes?: readonly ReviewId[];
+  /**
+   * The line under each quote: "full" (the default) is the name, initial and
+   * service; "first-name" is the first name alone, the founders' rule of
+   * 3 Dec 2026, used on the fitted wardrobes page since 5 Dec 2026.
+   */
+  credit?: ReviewCredit;
   /** The rating line. Off where a page shows it elsewhere and wants the quotes alone. */
   rating?: boolean;
   /**
@@ -70,6 +76,7 @@ interface Props {
 
 const {
   quotes = [],
+  credit = "full",
   rating = true,
   tone = "paper",
   keep = quotes.length,
@@ -115,7 +122,7 @@ const filled = Math.round(Number(REVIEWS.average) || 0);
       {/* A blockquote, as on the home page: customers' own words, quoted
           unedited, which no copy pass or tone gate may touch. */}
       <blockquote>{q.text}</blockquote>
-      <figcaption>{q.meta}</figcaption>
+      <figcaption>{credit === "first-name" ? q.first : q.meta}</figcaption>
     </figure>
   ))}
 </div>

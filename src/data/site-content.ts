@@ -178,26 +178,46 @@ export const REVIEWS = {
   /* `id` lets a page pick a quote without counting positions in this list:
      the enquiry form shows the two wardrobe reviews, lorenzo and ozge
      (FormProof.astro). */
+  /* `first` is the reviewer's first name alone, the credit a page shows when
+     it follows the founders' rule of 3 Dec 2026 (under a customer's quote,
+     the first name and nothing else). Since 5 Dec 2026 only the fitted
+     wardrobes page uses it (BAND_QUOTES below); every other page still shows
+     `meta`, until Kaspar says yes to the same change there. */
   quotes: [
     {
       id: "ozge",
       text: "We had bespoke built-in wardrobes made for our home in Hampstead Heath and are very happy with the result. The workmanship is excellent, with great attention to detail and a really high-quality finish. Everything was made to fit the space perfectly and looks clean, elegant and well considered. Professional, reliable and clearly very skilled at bespoke carpentry. Would definitely recommend Structure & Style for fitted wardrobes and custom joinery.",
       meta: "Ozge B · Built-in wardrobes",
+      first: "Ozge",
     },
     {
       id: "rafael",
       text: "Really pleased with the work. They did our wall panelling, new doors, skirting and architraves and everything looks sharp and properly finished. Turned up when they said they would and left the place tidy. Would happily recommend.",
       meta: "Rafael C · Panelling, doors and skirting",
+      first: "Rafael",
     },
     {
       id: "lorenzo",
       text: "Really happy with the work from Structure & Style. We had some fitted wardrobes built in our home in Camden and they came out great. Everything was done properly, communication was easy and the place was kept tidy while the work was being done. Would definitely use them again and recommend to anyone looking for a carpenter in the area.",
       meta: "Lorenzo I · Fitted wardrobes",
+      first: "Lorenzo",
     },
   ],
 } as const;
 
 export type ReviewId = (typeof REVIEWS.quotes)[number]["id"];
+
+/**
+ * How a review is credited under the quote: "full" is `meta` (name, initial
+ * and service, as since 28 Sep 2026), "first-name" is `first` alone.
+ */
+export type ReviewCredit = "full" | "first-name";
+
+/**
+ * A band that quotes more than one review, or credits them differently, names
+ * them here instead of by a single id (5 Dec 2026, the fitted wardrobes page).
+ */
+export type BandQuotes = { quotes: readonly ReviewId[]; credit: ReviewCredit };
 
 /**
  * The review the enquiry band quotes, by page. Wardrobe pages only (Denis,
@@ -207,9 +227,16 @@ export type ReviewId = (typeof REVIEWS.quotes)[number]["id"];
  * the page, and the same quote on every page would read as the only one there
  * is. Keyed by path, so EnquireBand.astro finds its own quote and no page has
  * to pass one; a page added here needs no other change.
+ *
+ * THE FITTED WARDROBES PAGE, 5 December 2026 (ops research
+ * ss-money-pages-2026-12-05, PLAN.md section 3 item 3), waiting for Kaspar's
+ * yes on its review link: Ozge B's built-in wardrobes review beside Lorenzo
+ * I's, both whole and word for word, each credited with the first name only
+ * (the founders' rule of 3 Dec 2026). The other pages here keep one review and
+ * the full credit: whether they change too is one card on the same link.
  */
-export const BAND_QUOTES: Readonly<Partial<Record<string, ReviewId>>> = {
-  "/fitted-wardrobes/": "lorenzo",
+export const BAND_QUOTES: Readonly<Partial<Record<string, ReviewId | BandQuotes>>> = {
+  "/fitted-wardrobes/": { quotes: ["lorenzo", "ozge"], credit: "first-name" },
   "/walk-in-wardrobes/": "lorenzo",
   "/fitted-wardrobe-cost/": "lorenzo",
   "/journal/built-in-wardrobe-ideas/": "lorenzo",

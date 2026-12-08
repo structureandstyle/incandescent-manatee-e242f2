@@ -148,11 +148,23 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
        wardrobe" appeared in any visible text on the site. Protocol section 5
        allows "bespoke" as the category word ("Bespoke wardrobes" is its own
        example). Both leads are ours; his lines on this page are untouched. */
+    /* THREE OF OUR LEADS PLAINER, 8 December 2026 (the alcove pattern: "our
+       stiff lines plain"; ops research ss-money-pages-2026-12-05,
+       alcove-pattern-2026-12-06.md). They were ours from 31 Aug and 27 Sep:
+       "For a bespoke wardrobe, the honest answer is a range until the room is
+       measured, and one visit turns it into a firm number."; "The lead time
+       runs in weeks, and the fitting itself takes days rather than weeks.";
+       "Ceilings, floors and walls are rarely straight, and a wardrobe wall
+       meets all three at once." The facts stay: the itemised quotation after
+       the survey (q20, site.ts), and the wall, floor and ceiling a wardrobe
+       meets (his Scribing row, q31). The how-long lead is the pattern's own,
+       as on the alcove page, and does not repeat "4 to 8 weeks". The
+       made-from lead was already plain and stays. */
     leads: {
-      "cost": "For a bespoke wardrobe, the honest answer is a range until the room is measured, and one visit turns it into a firm number.",
-      "how-long": "The lead time runs in weeks, and the fitting itself takes days rather than weeks.",
+      "cost": "After we've measured the room, we'll give you a firm, itemised price for your bespoke wardrobe.",
+      "how-long": "Here's how the weeks split between booking, drawings and fitting.",
       "made-from": "Which board suits a built-in wardrobe depends on the room, the finish you want and the budget.",
-      "fitting": "Ceilings, floors and walls are rarely straight, and a wardrobe wall meets all three at once.",
+      "fitting": "A wardrobe often meets the floor, the walls and the ceiling, so we'll fit it to each of them.",
       /* His, 6 September 2026. The guarantee and adjustment rows under it
          are Q35 and Q36, reworded the same day: see answers.ts. */
       /* His sentence, 7 September 2026 at 21:22, placed here by Denis on
@@ -168,11 +180,120 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
        the days on site are the "On site" row, and scribing is the fitting
        section. The page is shorter by two headings and says the same things
        once. */
-    sections: [],
+    sections: [
+      /* NEW, 5 December 2026 (ops research ss-money-pages-2026-12-05, PLAN.md
+         section 3 item 2), waiting for his yes on the preview. One section,
+         three short paragraphs, each pointing to the page that covers that room
+         in full (K12: one sentence and a link where another page explains it).
+         It sits straight after the price, as the walk-in page's rooms section
+         does.
+
+         His facts only, in this page's own sentences (K11), each kept to the
+         fact that says we fit it and a link, because the same detail already
+         sits on four or five other pages (the independent check of 5 Dec):
+           - Alcoves: wardrobes "fit into alcoves" (Camden, 23 Nov); the two
+             alcoves may differ in width and matching details connect them
+             (his built-in wardrobe guide, 24 Oct); "base cupboards with
+             shelving above" is his live alcove page's own phrase, so the link
+             sentence is true of the live page. Put in his "If you have X,
+             we'll Y" shape with "we" and "you" (K25), at the planning
+             session's request after the copy check of 5 Dec. It keeps "a
+             matching pair" and "even when one alcove is wider", so it is not
+             the alcove page's proposed bedroom sentence (#88), "If your
+             bedroom has a chimney breast, we'll design and fit a wardrobe
+             into each alcove beside it."
+           - Loft rooms: wardrobes fit "under sloping ceilings" (Camden,
+             23 Nov). Where the hanging and the drawers go under a slope is
+             already on Camden, Islington, the walk-in page (#89), the walk-in
+             guide (#90) and his wardrobe guide, so it is left to the guide.
+           - Walk-ins: he designs and fits them (his walk-in page). "Spare
+             bedroom" is not used: it is an open card on the walk-in page.
+             "Dressing rooms" is not in the heading: he has not used the word
+             himself and the paragraph does not need it.
+         No link to /loft-wardrobes/ (not cleared by him) or the unpublished
+         walk-in guide. Nothing on over-bed wardrobes or sliding doors: he has
+         not said he fits them. */
+      {
+        meta: "Rooms",
+        key: "rooms",
+        heading: "Fitted wardrobes for alcoves, loft rooms and walk-ins in north London",
+        after: "cost",
+        body: [
+          [
+            "If you have a chimney breast, we'll fit a matching pair of wardrobes into the alcoves either side, even when one alcove is wider. If you'd rather have cupboards with shelving above, our ",
+            { href: "/alcove-units/", text: "alcove units" },
+            " page covers those.",
+          ],
+          [
+            "We can also fit wardrobes under the sloping ceiling of a loft room. Our ",
+            { href: "/journal/built-in-wardrobe-ideas/", text: "built-in wardrobe ideas" },
+            " guide shows how the hanging space and drawers are arranged under a slope.",
+          ],
+          [
+            "If you can give a whole room to your clothes, we also design and fit ",
+            { href: "/walk-in-wardrobes/", text: "walk-in wardrobes" },
+            ".",
+          ],
+        ],
+      },
+    ],
     /* Three questions, his answers, 6 September 2026. The fourth, on the
        guarantee, came off: it repeated the "What happens afterwards" section
        word for word, and he wrote the new set as three. "Will you come back
-       if a door moves?" is now asked the way he phrased it. */
+       if a door moves?" is now asked the way he phrased it.
+
+       THE LAST THREE ARE OURS, 5 December 2026, waiting for his yes on the
+       preview. Each is a People also ask question Google showed on 5 Dec
+       (DataForSEO, desktop and mobile, from Belsize Park NW3; ops research
+       ss-money-pages-2026-12-05/serps-raw/), word for word:
+         - "How long do fitted wardrobes last?": "bespoke fitted wardrobes
+           london", desktop, 15:47 UTC.
+         - "What is a bespoke wardrobe?": "bespoke wardrobes london", desktop,
+           15:50 UTC, and "bespoke fitted wardrobes london", mobile, 16:06 UTC.
+         - "Who is the best for fitted wardrobes?": "fitted wardrobes", desktop,
+           15:52 UTC.
+       Left out: the IKEA, John Lewis, Wickes, B&Q and Howdens questions (about
+       other firms), and the depth and cost questions, which the walk-in page
+       (#89) already answers.
+
+       Lifespan: his own Camden sentence word for word (23 Nov; K4), "We
+       expect our fitted wardrobes to last well beyond 10 years with normal
+       use and care", then the 10-year structural guarantee, which he put in
+       the same answer himself (K12 allows a trust fact the question invites;
+       K16 wants two or three sentences). The copy check of 5 Dec found our
+       "should last" softer than his "We expect" and the guarantee passive, so
+       the planning session asked for his sentence and the guarantee in "we".
+       The guarantee is in his own later words for this page, "the structural
+       integrity of the joinery" (Q35, reworded by him on 6 Sep to replace
+       "the structure and joinery", which the home page FAQ and the cost guide
+       still carry). Camden asks the same question with
+       the same first sentence; it stays here as this page's main search
+       question (planning session, 5 Dec).
+       Bespoke: he has not given a one-line definition of a bespoke wardrobe
+       (his Camden answer to "What are bespoke fitted wardrobes?" is live there
+       and is not reused whole), so this is our two-sentence draft from two of
+       his Camden phrases, "made to measure for your room" and the door style
+       and finish being the customer's choice (23 Nov): the definition, then
+       the choice (K16), asked on a card. The second sentence matches no
+       other page: the alcove page (#88, e06d485) now ends its bedroom line
+       "The door style and finish are your choice.", and Camden says "You can
+       choose the door style and finish". The page's opening already says how the
+       inside is planned, so the answer stops there. Our Camden line "designed for one room rather
+       than bought in standard sizes" is not used: he replaced it.
+       Best: answered as how to choose, from his Islington answer of 26 Nov
+       (photos of completed projects, customer reviews, what the quote and
+       guarantee include, public liability insurance), in new sentences so the
+       live Islington answer and Hampstead's "What should I check before
+       hiring a carpenter?" are not repeated, and asked on a card. "Guarantee",
+       the word this page uses; he wrote "warranty" there, and that card is
+       open on the Islington link. No figures he left out (five million
+       pounds, the 2-year term). No comparison with other firms (Q29, Q59).
+       Its last sentence says what ours includes: his own closing line from
+       that Islington answer, "We offer a 10-year structural warranty on our
+       fitted joinery", with "guarantee", this page's word, for "warranty".
+       Added at the planning session's request on 5 Dec so the answer does
+       not only send the reader to check others. It is a different sentence
+       from the lifespan answer's guarantee line. */
     faqs: [
       {
         q: "Where is the furniture made?",
@@ -186,7 +307,118 @@ export const SERVICE_COPY: Partial<Record<string, ServiceCopy>> = {
         q: "How do I look after the finish?",
         a: "Care depends on the material and finish. We provide advice on how to clean and maintain your furniture, including which products to use and what to avoid.",
       },
+      {
+        q: "How long do fitted wardrobes last?",
+        a: "We expect our fitted wardrobes to last well beyond 10 years with normal use and care. We guarantee the structural integrity of the joinery for 10 years.",
+      },
+      {
+        q: "What is a bespoke wardrobe?",
+        a: "A bespoke wardrobe is made to measure for your room. You choose its door style and finish.",
+      },
+      {
+        q: "Who is the best for fitted wardrobes?",
+        a: "The best one for you is a company whose finished wardrobes and customer reviews you've seen for yourself. Before you choose, ask what its quote and guarantee include and whether it holds public liability insurance. We offer a 10-year structural guarantee on our fitted joinery.",
+      },
     ],
+    /* THE ALCOVE PATTERN, 8 December 2026 (the planning session, after Denis
+       locked the alcove page on 6 Dec and the walk-in page on 8 Dec; ops
+       research ss-money-pages-2026-12-05, alcove-pattern-2026-12-06.md): his
+       photos beside the sections, a facts strip on the first screen, his
+       lists as lists, our three-step diagram, the three material samples.
+       Every piece is opt-in and other pages build byte-identical.
+
+       Photos, each checked by eye on 8 Dec, one room per section, never the
+       same room twice. Where else each is live on the released site:
+       - first screen, fitted-wardrobes-08: tall white handleless doors floor
+         to ceiling along two walls, his strongest fitted wardrobe photo and
+         landscape, so it takes the 16:9 first screen; also on the home page,
+         Hampstead and Recent work
+       - cost, 12: the Islington wardrobe with its four doors open on a
+         hanging rail and shelves, the "straightforward internal layout,
+         standard shelving and hanging space" his What's included row
+         describes; a 4-door run, which the price list's 4-door figure covers
+         (K22); Recent work only
+       - rooms, 03: navy panelled doors under a sloping loft ceiling (the
+         planning session's suggestion); Recent work, and the held Primrose
+         Hill page
+       - fitting, 02: a white Shaker run fitted wall to wall up to the cornice;
+         Recent work only (its blurred patch is site PR #13's)
+       - after, 04: a wardrobe open on its doors and drawers, the moving parts
+         his Adjustments row names; Recent work only
+       Reordered the same day after an independent check: 04 first stood
+       beside the cost section, straight after 08, and both are from the
+       green-walled house (04 is likely the inside of the 08 run), so the same
+       room came twice in a row. 12 and 04 swapped. Two alt texts are this
+       page's own (K20: one short sentence about the joinery; /work/'s for 12
+       runs to 40 words and 03's names the roof window).
+       Left out: 10, the loft unit of 03 before its doors went on (same room,
+       floor sheeting and a paint tin in view); 11, the same Islington
+       wardrobe as 12, closed, and portrait, which the 16:9 first screen would
+       crop hard; 09, which leads the live Islington page; 01, 05, 06 and 07,
+       on area pages only; the small photo from his old website, which suits
+       no section and whose job is unconfirmed. Every section has a photo, so
+       there is no grey box on this page. No caption under any photo (Denis,
+       6 Dec). */
+    photoSubject: "Fitted wardrobes",
+    photos: {
+      cost: {
+        file: "/images/fitted-wardrobes/fitted-wardrobes-12.webp",
+        ratio: "3 / 4",
+        alt: "Fitted wardrobe with its four white doors open: a hanging rail and shelves, lined in grey and softly lit",
+      },
+      rooms: {
+        file: "/images/fitted-wardrobes/fitted-wardrobes-03.webp",
+        alt: "Fitted wardrobes under a sloping ceiling: navy panelled doors, with lit open shelves at the end",
+      },
+      fitting: { file: "/images/fitted-wardrobes/fitted-wardrobes-02.webp" },
+      after: { file: "/images/fitted-wardrobes/fitted-wardrobes-04.webp", ratio: "3 / 4" },
+    },
+    /* How long's three rows as three steps, as on the alcove and walk-in
+       pages, with this page's own row words (service-drawings.ts). */
+    drawings: { "how-long": "fitted-three-steps" },
+    /* The same three samples as the alcove and walk-in pages (see the alcove
+       page's note). */
+    swatches: {
+      "made-from": [
+        { label: "painted MR MDF", file: "/images/journal/painted-shaker-door-sample-sage.webp", alt: "Painted MR MDF sample: a sage green painted door panel with a Shaker edge", illustration: true },
+        { label: "melamine and decorative boards", file: "/images/materials/decorative-board.webp", alt: "A wood-effect decorative board, edge banded" },
+        { label: "natural wood veneer", file: "/images/materials/veneered-board.webp", alt: "Natural wood veneer with a strong, dark grain" },
+      ],
+    },
+    madeFromAsList: true,
+    moversAsList: true,
+    stackRowsOnPhones: true,
+    /* The guide price as a list (ours). The 2-door starting prices are his,
+       from the cost guide's 2-door column (his pricing document): melamine
+       £2,300, hand-painted £2,500, professionally sprayed £3,200, oak veneer
+       £3,700. Only melamine was on this page before, so one card asks his
+       yes for the other three. The 4-door figure was already here. */
+    priceList: {
+      items: [
+        "Melamine, from £2,300",
+        "Hand-painted, from £2,500",
+        "Professionally sprayed, from £3,200",
+        "Oak veneer, from £3,700",
+      ],
+      notes: [
+        "Based on a 2-door wardrobe up to 1.2m wide.",
+        "A 4-door wardrobe starts from £4,000 in melamine.",
+      ],
+    },
+    /* The facts are his live words: the from-price (site.ts bandPrice, his
+       pricing document), q07 ("Lead time typically 4 to 8 weeks"), q35 ("10
+       years on the structural integrity of the joinery") and the area. The
+       labels are ours. */
+    hero: {
+      photo: { file: "/images/fitted-wardrobes/fitted-wardrobes-08.webp" },
+      layout: "a",
+      facts: [
+        { label: "Guide price", text: "From £2,300" },
+        { label: "Lead time", text: "Typically 4 to 8 weeks" },
+        { label: "Guarantee", text: "10 years on the structural integrity of the joinery" },
+        { label: "Area", text: "North London" },
+      ],
+    },
   },
 
   "walk-in-wardrobes": {

@@ -69,7 +69,13 @@ const {
 } = Astro.props;
 
 const hasFacts = Astro.slots.has("facts");
-const quote = BAND_QUOTES[Astro.url.pathname];
+/* One review by id, as on every wardrobe page since 29 Oct 2026, or, since
+   5 Dec 2026, a set with its own credit (the fitted wardrobes page: two
+   reviews, first names only). A single id renders exactly as before. */
+const band = BAND_QUOTES[Astro.url.pathname];
+const quoteIds = band === undefined ? [] : typeof band === "string" ? [band] : band.quotes;
+const credit = band !== undefined && typeof band !== "string" ? band.credit : undefined;
+const quote = quoteIds.length > 0;
 ---
 
 {/* data-on-dark, 5 Sep 2026. It is what switches the focus ring to paper: the
@@ -124,7 +130,7 @@ const quote = BAND_QUOTES[Astro.url.pathname];
         )}
       </div>
 
-      {quote && <FormProof tone="dark" rating={false} quotes={[quote]} />}
+      {quote && <FormProof tone="dark" rating={false} quotes={quoteIds} credit={credit} />}
     </div>
 
     <style>
