@@ -1,5 +1,48 @@
 ---
 /**
+ * WHAT PEOPLE SEARCH, ADDED 9 Dec 2026 (Denis, 9 Dec: "yes, add them but build each page one by one";
+ * the evidence is ops research/ss-area-questions-2026-12-09/, Search Console and DataForSEO read 9 Dec).
+ * Kaspar's short-section style kept; added what the pages did not answer:
+ *   - Walk-ins back: the link in the opening, the price card ("From £5,000.", as West Hampstead) and the
+ *     description. /walk-in-wardrobes/ ranks 5th for "fitted wardrobes swiss cottage" (Search Console,
+ *     8 Sep to 7 Dec). This reverses the 8 Dec session call recorded below.
+ *   - A section on how a job runs and how long it takes. No diagram: the Book / Survey / On site drawing
+ *     exists only on the unmerged service-page branches, and AreaSide's frame is 320 by 240.
+ *   - The price in words, tied to this page's rooms, inside the price section. The cards stay.
+ *   - The three FAQs swapped for searched ones (People also ask for "bespoke wardrobes swiss cottage",
+ *     9 Dec: "Are fitted wardrobes worth the money?", "Is 450mm deep enough for a wardrobe?"; the
+ *     period-home style question from the 9 Dec sceptic pass). West Hampstead and Highgate get other
+ *     wordings of the same three questions, so no question repeats across area pages.
+ * FACT LIST for the 9 Dec lines (claim: source).
+ *   - Walk-in wardrobes from £5,000: his 6 Sep review (ops kaspar-feedback-log.md, "typically start from
+ *     around £5,000"), firm as the founders ruled 6 to 8 Dec.
+ *   - A survey at home of about an hour: answers.ts q17. A fixed, itemised quotation after it: q20,
+ *     and his Contact page line (6 Sep). Drawings, where a piece needs design work, once the quotation
+ *     is accepted and the deposit paid: q13, q21. Up to two rounds of changes: q19.
+ *   - Typically booked 4 to 8 weeks ahead: q07, his (6 Sep), the row his fitted wardrobe page labels
+ *     "Booked ahead". The deposit secures a fitting period and the days are confirmed nearer the time:
+ *     q32. Typically 2 to 3 days to fit a straightforward wardrobe, and a larger one or one
+ *     hand-painted on site may take longer: his 6 Sep row (site.ts, fitted wardrobes), q30.
+ *     Not in the shape of his walk-in FAQ (lead time, then dates at deposit): the 9 Dec check.
+ *   - Prices: his 31 Aug pricing guide (2 doors up to 1.2m from £2,300 in melamine, 4 doors from
+ *     £4,000; an alcove pair from £3,300 in melamine and £6,000 in oak veneer, based on base cupboards
+ *     with shelving over). A full-height pair has no figure of his: an Ask bracket and a card.
+ *   - 450 mm: his wardrobe guide (approved 24 Oct): around 550 to 600 mm of clear internal depth for
+ *     conventional hanging, around 350 to 400 mm for folded shelves, and a shallower cabinet can take
+ *     front-to-back hanging once the clothes are checked. "Too shallow" is the comparison of 450 with
+ *     his 550, nothing more; "we start planning" keeps his "a starting point".
+ *   - Worth it: no statement of his on value. The answer says only what a fitted wardrobe uses that a
+ *     freestanding one leaves (his guide: the full height and width of the wall, alcoves) and his
+ *     lifespan figure, "well beyond 10 years with normal use and care" (23 Nov, Camden), in a shape
+ *     of its own (Camden carries his sentence). No resale or value claim, and no claim that the
+ *     area's bedrooms are tall.
+ *   - Period homes: his guides (Shaker doors work with period details and contemporary furnishings; a
+ *     period property does not require period-style cabinetry; flat fronts give a contemporary look,
+ *     handleless options) and his Camden line that the door style and finish are the customer's
+ *     choice (23 Nov). Checked 9 Dec (copy rules, facts, swap test, search fit, a sceptic on each):
+ *     the over-long survey and value sentences, "tall" bedrooms, his "typically" and "may take
+ *     longer", and two door claims of ours were fixed.
+ *
  * READY FOR KASPAR'S REVIEW, 8 Dec 2026 (Denis, 8 Dec: the three parked pages go to Kaspar with the
  * month 4 report, "Yes, ready them"; a founders' link first). Brought from 466cde5 to the Belsize Park and
  * Kentish Town standard (ba75cad) and to the founders' rules of 6 to 8 Dec:
@@ -229,6 +272,7 @@ import Faq from "../../components/ds/Faq.astro";
 import Link from "../../components/ds/Link.astro";
 import AreaSide from "../../components/AreaSide.astro";
 import PriceCards from "../../components/PriceCards.astro";
+import Ask from "../../components/Ask.astro";
 
 import { AREAS } from "../../data/areas";
 
@@ -241,6 +285,13 @@ const PRICES = [
     href: "/fitted-wardrobes/",
     price: "From £2,300 for a 2-door run up to 1.2m in melamine, and from £4,000 at 4 doors.",
     moves: "Width, finish, internal drawers, integrated lighting and more complex designs move the figure.",
+  },
+  {
+    art: "walk-in-wardrobes",
+    name: "Walk-in wardrobes",
+    href: "/walk-in-wardrobes/",
+    price: "From £5,000.",
+    moves: "The size of the room, number of fitted runs, internal layout, materials and finishes, and integrated lighting move the figure.",
   },
   {
     art: "alcove-units",
@@ -258,7 +309,7 @@ const EXT = { target: "_blank", rel: "noopener" };
 <AreaPage area={area}>
   <Fragment slot="lede">
     <p>
-      Our <Link href="/fitted-wardrobes/">bespoke wardrobes</Link> and <Link href="/alcove-units/">alcove units</Link> are designed and fitted for homes across Swiss Cottage and South Hampstead, including Compayne Gardens. Two features shape the storage here: very large windows, and alcoves beside a chimney breast.
+      Our <Link href="/fitted-wardrobes/">bespoke wardrobes</Link>, <Link href="/walk-in-wardrobes/">walk-in wardrobes</Link> and <Link href="/alcove-units/">alcove units</Link> are designed and fitted for homes across Swiss Cottage and South Hampstead, including Compayne Gardens. Two features shape the storage here: very large windows, and alcoves beside a chimney breast.
     </p>
   </Fragment>
 
@@ -293,6 +344,18 @@ const EXT = { target: "_blank", rel: "noopener" };
   </Wrap>
 
   <Wrap style={SECTION}>
+    <SectionHead meta="How it works" level={4}>How long a wardrobe or alcove unit job takes in Swiss Cottage</SectionHead>
+    <div style="max-width:var(--measure)">
+      <p>
+        We start with a survey at your home, about an hour, measuring the wall beside your window or each alcove. A fixed, itemised quotation follows. If the piece needs design work, we draw it once you've accepted the quotation and paid the deposit, with up to two rounds of changes.
+      </p>
+      <p style={P2}>
+        We're typically booked 4 to 8 weeks ahead. Your deposit secures a fitting period, and we confirm the exact days nearer the time. A straightforward wardrobe typically takes 2 to 3 days to fit, and a larger one, or one hand-painted in the room, may take longer.
+      </p>
+    </div>
+  </Wrap>
+
+  <Wrap style={SECTION}>
     <SectionHead meta="Access" level={4}>Lifts, stairs and parking when we fit in Swiss Cottage</SectionHead>
     <AreaSide below drawing="sc-lift-route">
       <p>
@@ -308,9 +371,12 @@ const EXT = { target: "_blank", rel: "noopener" };
   </Wrap>
 
   <Wrap style={SECTION}>
-    <SectionHead meta="Guide prices" level={4}>Where wardrobe and alcove unit prices start</SectionHead>
+    <SectionHead meta="Guide prices" level={4}>Where prices start for wardrobes, walk-ins and alcove units in Swiss Cottage</SectionHead>
     <AreaSide>
       <p>Every figure here is a starting price, and a larger or more detailed piece costs more.</p>
+      <p style={P2}>
+        Beside a large window, a 2-door wardrobe up to 1.2m wide starts from £2,300 in melamine, and a 4-door run from £4,000. A pair of alcove units with low cupboards and shelves above starts from £3,300 in melamine, or £6,000 in oak veneer. Full-height alcove cupboards start from <Ask q="swiss-cottage-full-height-alcove-price">your starting figure for a pair in melamine</Ask>, and a walk-in wardrobe from £5,000.
+      </p>
       <p style={P2}>
         The guarantee covers installation and workmanship for 2 years and the structure of the joinery for 10 years. Hardware is on the manufacturer's warranty, and doors and drawers are adjusted in the first 2 years. Our <Link href="/fitted-wardrobe-cost/">cost guide</Link> shows what moves the price of a fitted wardrobe.
       </p>
@@ -321,14 +387,14 @@ const EXT = { target: "_blank", rel: "noopener" };
   <Wrap style={SECTION}>
     <SectionHead meta="Questions" scribe>Asked before enquiring</SectionHead>
     <div style="margin-top:var(--space-12);max-width:var(--measure);border-bottom:var(--rule-hair)">
-      <Faq q="Can you put a chest of drawers inside a wardrobe?">
-        A chest of drawers can fit inside a fitted wardrobe, which frees the floor space a separate chest would take. We'll agree how many drawers you need and where they sit when we draw up the design.
+      <Faq q="Are fitted wardrobes worth the money?">
+        A fitted wardrobe is worth it where a freestanding one would waste space, such as the gap in an alcove or the height above it. Looked after in the normal way, it should last well beyond 10 years.
       </Faq>
-      <Faq q="Which is better for a wardrobe, sliding or hinged doors?">
-        Choose hinged doors if one can open fully before it reaches the bed, and sliding doors if it can't. Hinged ones also let you see everything inside at once.
+      <Faq q="Is 450 mm deep enough for a wardrobe?">
+        450 mm is too shallow for a conventional rail: we start planning hanging space at around 550 to 600 mm of clear depth inside. It suits shelves of folded clothes, which take around 350 to 400 mm. A rail can also run front to back, once we've checked your clothes fit.
       </Faq>
-      <Faq q="What storage suits the inside of a wardrobe?">
-        Folded jumpers and T-shirts sit well on shelves or in drawers, while shirts, jackets and coats hang. If most of your hanging clothes are short, two rails can share one section, with a taller section kept for long coats and dresses.
+      <Faq q="Which wardrobe doors suit a period home?">
+        Shaker and flat doors can both suit a period home, and the choice is yours. Shaker doors sit well with period details, while flat handleless fronts give a simpler, more contemporary look.
       </Faq>
     </div>
   </Wrap>

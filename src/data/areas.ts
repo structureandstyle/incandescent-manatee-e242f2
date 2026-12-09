@@ -472,7 +472,7 @@ export const AREAS: Area[] = [
     h1: "Bespoke wardrobes and alcove units in Swiss Cottage",
     kicker: "Bespoke joinery in Swiss Cottage",
     description:
-      "Bespoke wardrobes and alcove cupboards for Swiss Cottage homes with very large windows or chimney breast alcoves, designed and fitted, with guide prices.",
+      "Bespoke wardrobes, walk-in wardrobes and alcove cupboards for Swiss Cottage homes with large windows or chimney breast alcoves, designed and fitted.",
     /* bespoke wardrobes swiss cottage is the area's largest product search on record: 19 impressions
        at position 22.3 in Search Console, 18 Aug to 25 Sep 2026 (ops research/hampstead-2026-10-03/
        evidence.md, local branch area-pages/no-client-work-2026-11-06), where carpenter swiss cottage
