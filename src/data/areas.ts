@@ -583,7 +583,7 @@ export const AREAS: Area[] = [
       {
         file: "/images/doors-panelling/doors-panelling-01.webp",
         type: "Doors and panelling",
-        alt: "Two-door Shaker cupboard and a bench seat with drawers below it, in a panelled hall.",
+        alt: "Doors and panelling in a hall: a two-door Shaker cupboard and a bench seat with drawers below it.",
       },
     ],
     summary: "Georgian village houses, Victorian terraces and flats, split between Camden and Haringey.",
@@ -647,7 +647,7 @@ export const AREAS: Area[] = [
         ai: true,
         width: 1536,
         height: 1024,
-        alt: "Fitted Shaker wardrobes in soft stone stand forward of the chimney breast either side, with finished sides and brass handles.",
+        alt: "Fitted wardrobes with Shaker doors in soft stone stand forward of the chimney breast either side, with finished sides and brass handles.",
       },
     ],
     summary: "Red-brick Victorian and Edwardian houses and mansion flats around West End Lane.",
