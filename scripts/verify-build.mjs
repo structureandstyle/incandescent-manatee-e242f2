@@ -461,6 +461,21 @@ const held = [];
 const openQuestions = new Set();
 /** Visible text by page, for the checks that compare one page with another. */
 const texts = new Map();
+/**
+ * The same text with marked council fees taken out, for the area price rule only (9 Dec 2026,
+ * Denis: an area page's price section says what moves the price there, a council's trade permit
+ * included). A council's charge is not one of the business's prices, so no service page can own it.
+ * It counts as a council fee only when it is marked
+ *   <span data-council-fee="https://www.camden.gov.uk/trade-permits">£51.86</span>
+ * with a council's gov.uk address that the same page links from an <a> (not from a comment, a script
+ * or the mark itself), holds nothing but the £ figure, and touches no other digits ("£2</span>,400"
+ * fails). The councils are those the area pages name (Highgate check, 9 Dec 2026: any gov.uk page
+ * would let a business price hide behind, say, www.gov.uk); add a council here when a page cites it.
+ * Every other £ figure on an area page is checked as before.
+ */
+const priceTexts = new Map();
+const COUNCIL_FEE = /<span\b[^>]*\bdata-council-fee="([^"]*)"[^>]*>([\s\S]*?)<\/span>/g;
+const COUNCIL_SITES = /^https:\/\/(www\.)?(camden|haringey|islington)\.gov\.uk\//;
 
 for (const file of files) {
   const html = await readFile(file, "utf8");
@@ -547,6 +562,29 @@ for (const file of files) {
   }
 
   texts.set(page, text);
+  const anchors = new Set(
+    [...html
+      .replace(/<!--[\s\S]*?-->/g, " ")
+      .replace(/<script\b[\s\S]*?<\/script>/gi, " ")
+      .replace(/<style\b[\s\S]*?<\/style>/gi, " ")
+      .matchAll(/<a\b[^>]*\bhref="([^"]*)"/gi)].map((m) => m[1])
+  );
+  for (const m of html.matchAll(COUNCIL_FEE)) {
+    const [whole, source, inner] = m;
+    const fee = visibleText(inner).trim();
+    if (!COUNCIL_SITES.test(source)) {
+      errors.push(`${page}  council fee ${JSON.stringify(fee)} must cite a gov.uk page of a council the area pages name (Camden, Haringey, Islington), not ${JSON.stringify(source)}`);
+    } else if (!anchors.has(source)) {
+      errors.push(`${page}  council fee ${JSON.stringify(fee)} cites ${source}, which the page does not link`);
+    }
+    if (!/^£\d+(\.\d{2})?$/.test(fee)) {
+      errors.push(`${page}  a council fee mark holds more than one £ figure: ${JSON.stringify(fee)}`);
+    }
+    if (/[\d£.,]$/.test(html.slice(0, m.index)) || /^(\d|[.,]\d)/.test(html.slice(m.index + whole.length))) {
+      errors.push(`${page}  a council fee mark touches other digits, so it could split a price: ${JSON.stringify(fee)}`);
+    }
+  }
+  priceTexts.set(page, visibleText(html.replace(COUNCIL_FEE, " ")));
 }
 
 // An area page's guide prices must each appear on a page that owns them.
@@ -559,7 +597,7 @@ for (const page of AREA_PATHS) {
     continue;
   }
   const owned = new Set([...PRICE_SOURCE_PATHS].flatMap((p) => prices(texts.get(p) ?? "")));
-  const stray = prices(text).filter((p) => !owned.has(p));
+  const stray = prices(priceTexts.get(page)).filter((p) => !owned.has(p));
   if (stray.length) {
     errors.push(`${page}  price(s) not on any service page or the cost guide in this build: ${stray.join(", ")}`);
   }
