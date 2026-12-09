@@ -467,12 +467,15 @@ const texts = new Map();
  * included). A council's charge is not one of the business's prices, so no service page can own it.
  * It counts as a council fee only when it is marked
  *   <span data-council-fee="https://www.camden.gov.uk/trade-permits">£51.86</span>
- * with a gov.uk address that the same page links from an <a> (not from a comment, a script or the
- * mark itself), holds nothing but the £ figure, and touches no other digits ("£2</span>,400" fails).
+ * with a council's gov.uk address that the same page links from an <a> (not from a comment, a script
+ * or the mark itself), holds nothing but the £ figure, and touches no other digits ("£2</span>,400"
+ * fails). The councils are those the area pages name (Highgate check, 9 Dec 2026: any gov.uk page
+ * would let a business price hide behind, say, www.gov.uk); add a council here when a page cites it.
  * Every other £ figure on an area page is checked as before.
  */
 const priceTexts = new Map();
 const COUNCIL_FEE = /<span\b[^>]*\bdata-council-fee="([^"]*)"[^>]*>([\s\S]*?)<\/span>/g;
+const COUNCIL_SITES = /^https:\/\/(www\.)?(camden|haringey|islington)\.gov\.uk\//;
 
 for (const file of files) {
   const html = await readFile(file, "utf8");
@@ -569,8 +572,8 @@ for (const file of files) {
   for (const m of html.matchAll(COUNCIL_FEE)) {
     const [whole, source, inner] = m;
     const fee = visibleText(inner).trim();
-    if (!/^https:\/\/([a-z0-9-]+\.)*gov\.uk\//.test(source)) {
-      errors.push(`${page}  council fee ${JSON.stringify(fee)} must cite a gov.uk page, not ${JSON.stringify(source)}`);
+    if (!COUNCIL_SITES.test(source)) {
+      errors.push(`${page}  council fee ${JSON.stringify(fee)} must cite a gov.uk page of a council the area pages name (Camden, Haringey, Islington), not ${JSON.stringify(source)}`);
     } else if (!anchors.has(source)) {
       errors.push(`${page}  council fee ${JSON.stringify(fee)} cites ${source}, which the page does not link`);
     }

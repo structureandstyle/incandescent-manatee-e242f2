@@ -214,6 +214,27 @@ test("a marked council fee with its council page linked passes", () => {
   assert.equal(r.code, 0, r.out);
 });
 
+/* Highgate (9 Dec 2026) gives two councils' permits on one page, each marked with its own council's page. */
+const HARINGEY = "https://haringey.gov.uk/parking/parking-permits/daily-temp/permission-park";
+
+test("two council fees from two councils' pages, each linked, pass", () => {
+  const r = run({
+    [AREA]: areaPage({ body: `<p>Fitted wardrobes start from £2,300. Haringey's <a href="${HARINGEY}">permit</a> is ${fee("£30", HARINGEY)}, and Camden's <a href="${PERMIT}">trade permit</a> is ${fee("£51.86")} a day.</p>` }),
+    "/fitted-wardrobe-cost/": costGuide,
+  });
+  assert.equal(r.code, 0, r.out);
+});
+
+test("with two council fees, the one whose council page is not linked fails", () => {
+  const r = run({
+    [AREA]: areaPage({ body: `<p>Fitted wardrobes start from £2,300. Haringey's permit is ${fee("£30", HARINGEY)}, and Camden's <a href="${PERMIT}">trade permit</a> is ${fee("£51.86")} a day.</p>` }),
+    "/fitted-wardrobe-cost/": costGuide,
+  });
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /council fee "£30" cites https:\/\/haringey\.gov\.uk\/parking\/parking-permits\/daily-temp\/permission-park, which the page does not link/);
+  assert.doesNotMatch(r.out, /council fee "£51\.86"/);
+});
+
 test("the same figure unmarked still fails the price rule", () => {
   const r = run({
     [AREA]: areaPage({ body: `<p>Fitted wardrobes start from £2,300. A <a href="${PERMIT}">trade permit</a> costs £51.86 a day.</p>` }),
@@ -241,6 +262,16 @@ test("a council fee mark needs a gov.uk source and one figure only", () => {
   assert.equal(r.code, 1, r.out);
   assert.match(r.out, /must cite a gov\.uk page/);
   assert.match(r.out, /holds more than one £ figure/);
+});
+
+test("a council fee citing a gov.uk page that is not a council's fails", () => {
+  const notCouncil = "https://www.gov.uk/";
+  const r = run({
+    [AREA]: areaPage({ body: `<p>From £2,300. <a href="${notCouncil}">fees</a> ${fee("£2400", notCouncil)}</p>` }),
+    "/fitted-wardrobe-cost/": costGuide,
+  });
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /must cite a gov\.uk page of a council/);
 });
 
 test("a council fee mark that splits a price fails", () => {

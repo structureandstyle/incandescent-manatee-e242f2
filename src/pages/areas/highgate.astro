@@ -1,5 +1,63 @@
 ---
 /**
+ * WHAT PEOPLE SEARCH AND WHAT MOVES THE PRICE, ADDED 9 Dec 2026 (Denis, 9 Dec: "Yes, Highgate"; the same
+ * treatment as West Hampstead in one round). Evidence: ops research/ss-area-questions-2026-12-09/ (main
+ * part and the addendum). Search Console: "bespoke wardrobes highgate" 8 impressions, "bespoke kitchens
+ * highgate" 4. Google showed no People also ask on wardrobes, only carpenter-career questions.
+ * /alcove-units/ ranks 2nd for "alcove units highgate". The gaps the comparison found: no lead time, no
+ * price in words, no chimney breast, nothing on care, nothing on whether a wardrobe makes a narrow room
+ * feel smaller (the last two are a competitor's FAQs on its Highgate page).
+ * Kaspar's short-section style kept; the existing sections are unchanged. Added:
+ *   - A section on measuring, drawing and fitting, before Access, in this page's rooms (a loft room under
+ *     a slope, a room above a shop), not in Swiss Cottage's or West Hampstead's shapes.
+ *   - In the price section: the price in words for a loft room's wardrobe and a Georgian living room's
+ *     alcove pair, his q11 for the slope, access and the cornice, and both councils' permit costs. The
+ *     From figures and the cards are unchanged; the shared opener "Every figure here is a starting
+ *     price..." is gone (five area pages carry it).
+ *   - FAQs: the three People also ask questions of 17 Nov (Shaker doors, a narrow alcove, alcove colour)
+ *     give way to a narrow room, care and a chimney breast.
+ *   - Two Ask brackets and two cards: who pays the permit, on Swiss Cottage's key, so one answer from
+ *     Kaspar covers all three pages; and the narrow-room answer, which no fact of his covers. The 8 Dec
+ *     line below, "No Ask bracket and no card", is superseded.
+ *   - Checked 9 Dec twice (read-only, Sonnet, a sceptic per lens: copy rules, facts with the council
+ *     pages read live, a swap test against Swiss Cottage, West Hampstead and every area page, the card
+ *     and the gate). The first pass's upheld findings were fixed and the fixed lines checked again; the
+ *     second pass's upheld findings (the survey's bed clause, the price's loft pairing, the care FAQ's
+ *     adjustment, the timing and chimney-breast shapes) were fixed and not checked a third time.
+ * FACT LIST for the 9 Dec lines (claim: source).
+ *   - Survey of about an hour: q17. The slope covered in a loft room: the survey measures the space.
+ *     Fixed, itemised
+ *     quotation: q20. Drawings once the quotation is accepted and the deposit paid, only where the
+ *     piece needs them ("any required drawings", site.ts), up to two rounds of revisions: q13, q21, q19.
+ *   - Lead time typically 4 to 8 weeks: q07, read as the wait for a fitting date, as on Swiss Cottage
+ *     and West Hampstead. 2 to 3 days typical for a straightforward wardrobe, larger or more complex
+ *     projects may take longer: his 6 Sep fitted wardrobe row (site.ts). The slope is not said to add
+ *     days (q11 ties it to price, not time).
+ *   - 2 doors up to 1.2m from £2,300 in melamine; an alcove pair from £3,300 in melamine and £6,000 in
+ *     oak veneer, priced as a pair: his 31 Aug guide and the cost guide's table. Sloping ceilings and
+ *     difficult room shapes move a job towards the top of its range: q11. No amount added, and no
+ *     claim of how the slope adds cost; the £2,300 is not tied to a place under the slope.
+ *   - The final figure reflects access and site conditions; cornices priced separately: his cost
+ *     guide's price notes. Holly Terrace's steps and the cornice are referred to, not retold: the
+ *     Access and Listed homes sections carry them.
+ *   - Haringey's permission to park permit, for tradespeople, £30 a day: haringey.gov.uk
+ *     parking/parking-permits/daily-temp/permission-park, read 9 Dec 2026. Haringey's Highgate,
+ *     Highgate Station and Highgate Station Outer zones controlled Monday to Friday, 10am to noon,
+ *     Priory Gardens apart (Monday to Saturday, 8am to 6.30pm): haringey.gov.uk/parking/cpzs/
+ *     all-cpz-hours, read 9 Dec 2026. Camden's trade permit £51.86 a day: camden.gov.uk/trade-permits,
+ *     read 9 Dec 2026. Camden's Highgate zone hours are not given (the only source is a 2019
+ *     document). The price lines do not tie the councils to the High Street: the 9 Dec check could not
+ *     confirm it, and Camden's appraisal (the facts file's source for "through the middle of the High
+ *     Street") could not be re-read on 9 Dec. No Congestion Charge line.
+ *   - FAQ, narrow room: no fact of his says how a wardrobe changes the feel of a room, so the answer
+ *     is an Ask bracket with a card (his guide: continuous doors give a calm background); a slimmer
+ *     frame gives a lighter look (his guide), with Shaker explained as a frame around a flat panel now
+ *     that the Shaker FAQ is gone. FAQ, care: how to clean each material and finish, which products
+ *     to use and what to avoid, comes with the piece (q37, service-copy.ts care answer); adjustment is
+ *     left to the guarantee paragraph (K12). FAQ, chimney breast: a wardrobe in each alcove; a
+ *     recess may be too shallow for hangers, so the wardrobe projects, and the projection is shown in
+ *     the design (his wardrobe guide, "Wardrobes either side of a chimney breast").
+ *
  * READY FOR KASPAR'S REVIEW, 8 Dec 2026 (Denis, 8 Dec: the three parked pages go to Kaspar with the
  * month 4 report, "Yes, ready them"; a founders' link first). Brought from 466cde5 to the Belsize Park and
  * Kentish Town standard (ba75cad) and to the founders' rules of 6 to 8 Dec:
@@ -231,6 +289,7 @@ import Faq from "../../components/ds/Faq.astro";
 import Link from "../../components/ds/Link.astro";
 import AreaSide from "../../components/AreaSide.astro";
 import PriceCards from "../../components/PriceCards.astro";
+import Ask from "../../components/Ask.astro";
 
 import { AREAS } from "../../data/areas";
 
@@ -304,6 +363,18 @@ const EXT = { target: "_blank", rel: "noopener" };
   </Wrap>
 
   <Wrap style={SECTION}>
+    <SectionHead meta="How it works" level={4}>Survey, quotation and fitting for a wardrobe in a Highgate loft or narrow room</SectionHead>
+    <div style="max-width:var(--measure)">
+      <p>
+        Our survey takes about an hour, and in a loft room it covers the slope as well as the walls. The quotation that follows is fixed and itemised.
+      </p>
+      <p style={P2}>
+        Accepting the quotation and paying the deposit starts the design stage: drawings where the piece needs them, with up to two rounds of revisions. The wait for a fitting date is typically 4 to 8 weeks. A more complex project may take longer than the 2 to 3 days typical for a straightforward wardrobe on site.
+      </p>
+    </div>
+  </Wrap>
+
+  <Wrap style={SECTION}>
     <SectionHead meta="Access" level={4}>Parking and steps in Highgate on the day we fit</SectionHead>
     <AreaSide below drawing="hg-wardrobe-sections">
       <p>
@@ -318,7 +389,15 @@ const EXT = { target: "_blank", rel: "noopener" };
   <Wrap style={SECTION}>
     <SectionHead meta="Guide prices" level={4}>Starting prices for fitted wardrobes and alcove units</SectionHead>
     <AreaSide>
-      <p>Every figure here is a starting price, and a larger or more detailed piece costs more.</p>
+      <p>
+        Fitted wardrobes start from £2,300 for two doors up to 1.2m wide in melamine. Sloping ceilings and difficult room shapes move a job towards the top of its range. Alcove units in a Georgian living room are priced as a pair: from £3,300 in melamine, or from £6,000 in oak veneer.
+      </p>
+      <p style={P2}>
+        The final figure also reflects access, such as the steps up to Holly Terrace. Carrying a bedroom's cornice across the wardrobe is priced separately.
+      </p>
+      <p style={P2}>
+        Haringey's <Link href="https://haringey.gov.uk/parking/parking-permits/daily-temp/permission-park" {...EXT}>day permit for tradespeople</Link> is <span data-council-fee="https://haringey.gov.uk/parking/parking-permits/daily-temp/permission-park">£30</span>, and its Highgate zones are controlled only between 10am and noon on weekdays, apart from Priory Gardens. Camden's <Link href="https://www.camden.gov.uk/trade-permits" {...EXT}>trade permit</Link> is <span data-council-fee="https://www.camden.gov.uk/trade-permits">£51.86</span> a day, and whichever your road needs is <Ask q="swiss-cottage-permit-who-pays">included on our quotation, or arranged and paid for by you</Ask>.
+      </p>
       <p style={P2}>
         The guarantee covers installation and workmanship for 2 years and the structure of the joinery for 10 years. Hardware is on the manufacturer's warranty, and doors and drawers are adjusted in the first 2 years. Our <Link href="/fitted-wardrobe-cost/">cost guide</Link> shows what moves the price of a fitted wardrobe.
       </p>
@@ -329,14 +408,14 @@ const EXT = { target: "_blank", rel: "noopener" };
   <Wrap style={SECTION}>
     <SectionHead meta="Questions" scribe>Asked before enquiring</SectionHead>
     <div style="margin-top:var(--space-12);max-width:var(--measure);border-bottom:var(--rule-hair)">
-      <Faq q="What are Shaker style wardrobe doors?">
-        A Shaker door is a plain frame around a flat panel, with no mouldings or decoration. You choose the colour and the handles, and our <Link href="/journal/built-in-wardrobe-ideas/">built-in wardrobe ideas</Link> show Shaker doors with knobs and with bar handles.
+      <Faq q="Will a fitted wardrobe make a narrow room feel smaller?">
+        <Ask q="highgate-narrow-room-feel">It needn't, if the doors are plain and run unbroken, so the wall reads as one calm surface</Ask>. A slim frame around a flat panel also looks lighter than a broad one.
       </Faq>
-      <Faq q="What can go in a narrow alcove?">
-        A narrow alcove can take open shelves, a cupboard for things you want hidden, or a cupboard with shelves above. A single door and slim shelves usually look calmer there than several small compartments.
+      <Faq q="Do fitted wardrobes need looking after?">
+        They need cleaning, with products that suit their finish. Our advice on those, and on what to keep off it, comes with the wardrobe when it's fitted.
       </Faq>
-      <Faq q="Should alcoves be lighter or darker?">
-        Either can work: what decides it is how the colour looks in your own room's light. A painted board propped in the alcove for a few days is the surest test.
+      <Faq q="Can a wardrobe go either side of a chimney breast?">
+        A wardrobe can fill each alcove, one either side of the chimney breast. Before anything is fitted, the design shows how far each one comes forward, which matters where a recess is too shallow for hangers.
       </Faq>
     </div>
   </Wrap>
