@@ -201,6 +201,66 @@ test("a price on the area page that no service page shows fails", () => {
   assert.match(r.out, /price\(s\) not on any service page or the cost guide in this build: £2,400/);
 });
 
+/* Council fees (9 Dec 2026): a marked charge of a council's, citing a gov.uk page the area page links,
+   is not one of the business's prices, so no service page has to own it. */
+const PERMIT = "https://www.camden.gov.uk/trade-permits";
+const fee = (figure, source = PERMIT) => `<span data-council-fee="${source}">${figure}</span>`;
+
+test("a marked council fee with its council page linked passes", () => {
+  const r = run({
+    [AREA]: areaPage({ body: `<p>Fitted wardrobes start from £2,300. A <a href="${PERMIT}">trade permit</a> costs ${fee("£51.86")} a day.</p>` }),
+    "/fitted-wardrobe-cost/": costGuide,
+  });
+  assert.equal(r.code, 0, r.out);
+});
+
+test("the same figure unmarked still fails the price rule", () => {
+  const r = run({
+    [AREA]: areaPage({ body: `<p>Fitted wardrobes start from £2,300. A <a href="${PERMIT}">trade permit</a> costs £51.86 a day.</p>` }),
+    "/fitted-wardrobe-cost/": costGuide,
+  });
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /not on any service page or the cost guide in this build: £51/);
+});
+
+test("a council fee whose page is not linked fails", () => {
+  const r = run({
+    [AREA]: areaPage({ body: `<p>Fitted wardrobes start from £2,300. A trade permit costs ${fee("£51.86")} a day.</p>` }),
+    "/fitted-wardrobe-cost/": costGuide,
+  });
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /which the page does not link/);
+});
+
+test("a council fee mark needs a gov.uk source and one figure only", () => {
+  const notGov = "https://example.com/fees";
+  const r = run({
+    [AREA]: areaPage({ body: `<p><a href="${notGov}">fees</a> ${fee("£2,400", notGov)} and ${fee("from £2,400 to £3,000")}</p><p>From £2,300.</p>` }),
+    "/fitted-wardrobe-cost/": costGuide,
+  });
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /must cite a gov\.uk page/);
+  assert.match(r.out, /holds more than one £ figure/);
+});
+
+test("a council fee mark that splits a price fails", () => {
+  const r = run({
+    [AREA]: areaPage({ body: `<p>From £2,300. <a href="${PERMIT}">permit</a> Extra ${fee("£2")}`.trimEnd() + `,400 here.</p>` }),
+    "/fitted-wardrobe-cost/": costGuide,
+  });
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /touches other digits/);
+});
+
+test("a council fee whose only link is on the mark itself fails", () => {
+  const r = run({
+    [AREA]: areaPage({ body: `<p>From £2,300. A permit costs <span data-council-fee="${PERMIT}" href="${PERMIT}">£51.86</span> a day.</p><!-- <a href="${PERMIT}"> --></p>` }),
+    "/fitted-wardrobe-cost/": costGuide,
+  });
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /which the page does not link/);
+});
+
 test("prices fail when no service page is in the build to own them", () => {
   const r = run({ [AREA]: areaPage() });
   assert.equal(r.code, 1, r.out);

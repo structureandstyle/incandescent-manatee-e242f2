@@ -43,6 +43,31 @@
  *     the over-long survey and value sentences, "tall" bedrooms, his "typically" and "may take
  *     longer", and two door claims of ours were fixed.
  *
+ * WHAT MOVES THE PRICE HERE, 9 Dec 2026, later (Denis's go, 9 Dec: "Yes, do Swiss Cottage"; he wants the
+ * price section to say what moves the price in Swiss Cottage itself). Only the price section changed;
+ * the "From £" figures and the cards are as they were. Evidence: the "Addendum, 9 Dec" in ops
+ * research/ss-area-questions-2026-12-09/README.md. FACT LIST (claim: source).
+ *   - Access and site conditions move the price: his cost guide's price notes (service-copy.ts,
+ *     "The final figure depends on ... access and site conditions"). Mansion blocks east of Fairhazel
+ *     Gardens: facts file S1 5.5. "Any lift": no lift is claimed for any block. The managing agent and
+ *     the building's hours: his facts table (Hampstead 8 Nov).
+ *   - Cornices priced separately: his price notes ("... decorative door details, cornices ... are
+ *     priced separately to the specification"). Hand-painted costs more than melamine: his 31 Aug
+ *     guide (each size starts higher hand-painted than in melamine).
+ *   - Camden's trade permit, £51.86 a day: camden.gov.uk/trade-permits, read 9 Dec 2026 (the page is
+ *     undated; a 12 March 2026 variation notice exists). Who pays it: unknown (he says only "we may ask
+ *     the client to arrange parking permits"), so an Ask bracket and a card. "Where the van needs" a
+ *     permit, not "each fitting day": yellow-line unloading needs none (the 9 Dec check).
+ *   - Unloading on yellow lines without kerb markings, unlimited before 11am, then 20 minutes for cars
+ *     and light goods vehicles until the end of controlled hours or 6.30pm:
+ *     camden.gov.uk/loading-unloading, read 9 Dec 2026.
+ *   - The cornice and hand-painted line is tied to this page's wardrobe beside the window, so it is not a
+ *     line any area page could carry (the 9 Dec swap test). The opening line now names the wardrobe,
+ *     walk-in and alcove figures, as the council fee is not a starting price.
+ *   - Left out: the Congestion Charge (TfL's page confirms the zone only through its postcode or map
+ *     search, not run), ULEZ (the same everywhere), conservation areas (no permission or fee for
+ *     indoor joinery) and listed building consent (no fee; it stays in the listed section's terms).
+ *
  * READY FOR KASPAR'S REVIEW, 8 Dec 2026 (Denis, 8 Dec: the three parked pages go to Kaspar with the
  * month 4 report, "Yes, ready them"; a founders' link first). Brought from 466cde5 to the Belsize Park and
  * Kentish Town standard (ba75cad) and to the founders' rules of 6 to 8 Dec:
@@ -373,9 +398,15 @@ const EXT = { target: "_blank", rel: "noopener" };
   <Wrap style={SECTION}>
     <SectionHead meta="Guide prices" level={4}>Where prices start for wardrobes, walk-ins and alcove units in Swiss Cottage</SectionHead>
     <AreaSide>
-      <p>Every figure here is a starting price, and a larger or more detailed piece costs more.</p>
+      <p>Every wardrobe, walk-in and alcove figure here is a starting price, and a larger or more detailed piece costs more.</p>
       <p style={P2}>
         Beside a large window, a 2-door wardrobe up to 1.2m wide starts from £2,300 in melamine, and a 4-door run from £4,000. A pair of alcove units with low cupboards and shelves above starts from £3,300 in melamine, or £6,000 in oak veneer. Full-height alcove cupboards start from <Ask q="swiss-cottage-full-height-alcove-price">your starting figure for a pair in melamine</Ask>, and a walk-in wardrobe from £5,000.
+      </p>
+      <p style={P2}>
+        Access and site conditions are part of the price: in a Swiss Cottage mansion block, that means any lift and the managing agent's hours. For the full-height wardrobe beside your window, a cornice along its top is priced separately, and a hand-painted finish costs more than melamine.
+      </p>
+      <p style={P2}>
+        Where the van needs a Camden <Link href="https://www.camden.gov.uk/trade-permits" {...EXT}>trade permit</Link>, it costs <span data-council-fee="https://www.camden.gov.uk/trade-permits">£51.86</span> a day: <Ask q="swiss-cottage-permit-who-pays">included on our quotation, or arranged and paid for by you</Ask>. Unloading on a yellow line without kerb markings has no time limit before 11am, and after that a van has 20 minutes.
       </p>
       <p style={P2}>
         The guarantee covers installation and workmanship for 2 years and the structure of the joinery for 10 years. Hardware is on the manufacturer's warranty, and doors and drawers are adjusted in the first 2 years. Our <Link href="/fitted-wardrobe-cost/">cost guide</Link> shows what moves the price of a fitted wardrobe.
