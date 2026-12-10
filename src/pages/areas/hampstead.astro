@@ -50,7 +50,8 @@
  * Willoughby Road, Northcote Mansions) are Kaspar's words and Camden's
  * conservation area statement's, not places we claim to have worked. The three
  * renders are the journal guides' files with their approved alt text, each
- * captioned with what it shows. Since 19 Nov 2026 (a founder) neither the
+ * captioned with what it shows (the cornice pair changed on 10 Dec 2026: see
+ * the design section). Since 19 Nov 2026 (a founder) neither the
  * pictures nor the page say they are AI-generated examples.
  */
 import AreaPage from "../../components/AreaPage.astro";
@@ -141,9 +142,17 @@ const SECTION = "padding-bottom:var(--section-y)";
         For listed buildings, any proposed alterations affecting their special architectural or historic interest may require listed building consent. We recommend confirming any necessary permissions with Camden Council before work begins.
       </p>
     </div>
+    {/* 10 Dec 2026, a founder: the cornice pair was one generated room twice (same wall, fireplace,
+        painting and props, lit shelves), only the top of the units changed. Swapped for the two renders
+        Denis chose for this pair on 21 Nov on the review link ("we cannot render the same exact point
+        of view and project wall to compare units. Also remove the leds"): two different rooms, no
+        lighting, made to the render protocol for the alcove guide on 19 Nov (site PR #73). The old pair
+        stays on the alcove units guide, where it is Kaspar's same-wall comparison. Alt text: one sentence about the
+        joinery (rules K20, K21). Released 10 Dec 2026 on a founder's word ("push them live") before
+        Kaspar saw it on a preview: he is to be told. */}
     <Renders>
-      <Render src="/images/journal/alcove-below-cornice.webp" width={1536} height={1024} caption="AI-generated example" short="Stopping below the cornice" pair alt="Built-in alcove units combining warm lit display shelving with traditional framed cupboard doors and small brass knobs. The framed shelving stops beneath the room's cornice, leaving the original moulding and a band of wall visible above the units." />
-      <Render src="/images/journal/alcove-cornice-across.webp" width={1536} height={1024} caption="AI-generated example" short="Cornice across the top" pair alt="Traditional bespoke alcove units with framed shelving and panelled cupboards beneath, finished with a cornice that runs across the top of the units and around the chimney breast. Warm lighting highlights the display shelves, while the joinery complements the period fireplace." />
+      <Render src="/images/journal/alcove-guide-below-cornice.webp" width={1536} height={1024} caption="AI-generated example" short="Stopping below the cornice" pair alt="Alcove units either side of a fireplace, painted warm grey: open shelves above two-door cupboards with small black knobs, each unit stopping below the original cornice." />
+      <Render src="/images/journal/alcove-guide-cornice-across.webp" width={1536} height={1024} caption="AI-generated example" short="Cornice across the top" pair alt="Alcove unit painted blue-grey: open shelves above a two-door cupboard with brass cup handles, running up to the ceiling with the room's cornice carried across its top." />
     </Renders>
     <div style={TEXT}>
       <p style={P2}>
