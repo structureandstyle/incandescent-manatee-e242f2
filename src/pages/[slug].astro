@@ -34,7 +34,7 @@ import { BAND } from "../data/site-content";
 import { SERVICE_COPY } from "../data/service-copy";
 import { gateFor, indexable } from "../data/page-gates";
 import { unanswered } from "../data/answers";
-import selection from "../../public/images/_selection.json";
+import selection from "../data/images/_selection.json";
 
 export function getStaticPaths() {
   return SERVICES.map((service) => ({ params: { slug: service.slug }, props: { service } }));
