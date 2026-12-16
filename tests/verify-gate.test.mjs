@@ -20,7 +20,8 @@ import { fileURLToPath } from "node:url";
 const SCRIPT = fileURLToPath(new URL("../scripts/verify-build.mjs", import.meta.url));
 const BANK = JSON.parse(readFileSync(new URL("../src/data/quote-bank.json", import.meta.url), "utf8"));
 const SITE = "https://structureandstyle.co.uk";
-const AREA = "/carpenter-hampstead/";
+/* Hampstead moved to /areas/hampstead/ on the Primrose Hill model (15 Nov 2026). */
+const AREA = "/areas/hampstead/";
 const PAGE_ORDER = ["areaHampstead1", "areaHampstead3", "areaHampstead2", "areaHampstead4"];
 
 const business = {
@@ -72,7 +73,7 @@ function html({ noindex = false, nodes = [], body = "" }) {
 function areaPage(over = {}) {
   return {
     noindex: true,
-    nodes: [webPage(AREA), breadcrumb(AREA, "Hampstead")],
+    nodes: [webPage(AREA), areaCrumb()],
     body:
       `<p>Every figure below is a starting price. Fitted wardrobes start from £2,300.</p>` +
       `<p>Bespoke kitchens typically start from £10,000, and more.</p>` +
@@ -100,8 +101,42 @@ const homeStub = {
   body: `<p>${(Math.round(REVIEWS_DATA.average * 10) / 10).toFixed(1)} out of 5 from ${REVIEWS_DATA.count} Google reviews</p>`,
 };
 
-function run(pages) {
-  pages = { "/": homeStub, ...pages };
+/* The design-led copy of the Hampstead page (7 Nov 2026) was registered in
+   AREA_PATHS until it was deleted on 12 Nov 2026, so the sandboxes no longer
+   carry a stub for it.
+
+   Since 14 Nov 2026 verify-build reads its area paths from src/data/areas.ts,
+   which lists ten. Every area page a case does not supply gets a noindexed
+   stub with its WebPage and breadcrumb, so the cases test Hampstead alone, as
+   before. The stubs carry no prices, so the price rule never needs an owner
+   for them. */
+const OTHER_AREAS = [...readFileSync(new URL("../src/data/areas.ts", import.meta.url), "utf8")
+  .matchAll(/^\s*slug:\s*"([a-z0-9/-]+)"/gm)]
+  .map((m) => `/${m[1]}/`)
+  .filter((p) => p !== AREA);
+/* Under /areas/ the trail is Home > Areas > page (14 Nov 2026). */
+const hubCrumb = (path, name) => ({
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: "Home", item: `${SITE}/` },
+    { "@type": "ListItem", position: 2, name: "Areas", item: `${SITE}/areas/` },
+    { "@type": "ListItem", position: 3, name, item: `${SITE}${path}` },
+  ],
+});
+/** The subject page's own trail: under /areas/ since 15 Nov 2026. */
+function areaCrumb() {
+  return hubCrumb(AREA, "Hampstead");
+}
+const areaStub = (path) => ({
+  noindex: true,
+  nodes: [webPage(path), path.startsWith("/areas/") ? hubCrumb(path, "Area") : breadcrumb(path, "Area")],
+  body: "<p>Area.</p>",
+});
+
+function run(pages, { stubAreas = true } = {}) {
+  const stubs = stubAreas ? Object.fromEntries(OTHER_AREAS.map((p) => [p, areaStub(p)])) : {};
+  pages = { "/": homeStub, ...stubs, ...pages };
   const root = mkdtempSync(join(tmpdir(), "ss-verify-"));
   try {
     /* verify-build reads src/data/reviews.json from its working directory
@@ -123,13 +158,13 @@ function run(pages) {
 test("an area page with the four keys open passes as a noindexed draft", () => {
   const r = run({ [AREA]: areaPage(), "/fitted-wardrobe-cost/": costGuide });
   assert.equal(r.code, 0, r.out);
-  assert.match(r.out, /\/carpenter-hampstead\/ {2}waiting on AreaHampstead1, AreaHampstead2, AreaHampstead3, AreaHampstead4/);
+  assert.match(r.out, /\/areas\/hampstead\/ {2}waiting on AreaHampstead1, AreaHampstead2, AreaHampstead3, AreaHampstead4/);
 });
 
 test("the same page forced indexable with the keys open fails", () => {
   const r = run({ [AREA]: areaPage({ noindex: false }), "/fitted-wardrobe-cost/": costGuide });
   assert.equal(r.code, 1, r.out);
-  assert.match(r.out, /\/carpenter-hampstead\/ {2}INDEXABLE but unfinished: 4 open question\(s\)/);
+  assert.match(r.out, /\/areas\/hampstead\/ {2}INDEXABLE but unfinished: 4 open question\(s\)/);
 });
 
 test("the whole Ozge review passes, entity-encoded", () => {
@@ -173,14 +208,14 @@ test("prices fail when no service page is in the build to own them", () => {
 });
 
 test("an area page without its WebPage node fails", () => {
-  const r = run({ [AREA]: areaPage({ nodes: [breadcrumb(AREA, "Hampstead")] }), "/fitted-wardrobe-cost/": costGuide });
+  const r = run({ [AREA]: areaPage({ nodes: [areaCrumb()] }), "/fitted-wardrobe-cost/": costGuide });
   assert.equal(r.code, 1, r.out);
   assert.match(r.out, /area page needs one WebPage node/);
 });
 
 test("a WebPage node pointing at another URL fails", () => {
   const r = run({
-    [AREA]: areaPage({ nodes: [webPage("/hampstead/"), breadcrumb(AREA, "Hampstead")] }),
+    [AREA]: areaPage({ nodes: [webPage("/hampstead/"), areaCrumb()] }),
     "/fitted-wardrobe-cost/": costGuide,
   });
   assert.equal(r.code, 1, r.out);
@@ -190,7 +225,7 @@ test("a WebPage node pointing at another URL fails", () => {
 test("a registered area path missing from the build fails", () => {
   const r = run({ "/fitted-wardrobe-cost/": costGuide });
   assert.equal(r.code, 1, r.out);
-  assert.match(r.out, /\/carpenter-hampstead\/ {2}registered in AREA_PATHS but not in this build/);
+  assert.match(r.out, /\/areas\/hampstead\/ {2}registered in AREA_PATHS but not in this build/);
 });
 
 test("a breadcrumb on an unregistered path still fails", () => {
@@ -207,9 +242,18 @@ test("a Service node on an area page fails", () => {
     provider: { "@id": `${SITE}/#business` },
   };
   const r = run({
-    [AREA]: areaPage({ nodes: [webPage(AREA), breadcrumb(AREA, "Hampstead"), service] }),
+    [AREA]: areaPage({ nodes: [webPage(AREA), areaCrumb(), service] }),
     "/fitted-wardrobe-cost/": costGuide,
   });
   assert.equal(r.code, 1, r.out);
   assert.match(r.out, /Service schema is present on a non-service page/);
+});
+
+test("an area page under /areas/ needs the Home > Areas > page breadcrumb", () => {
+  const path = "/areas/camden/";
+  const ok = run({ [AREA]: areaPage(), [path]: { noindex: true, nodes: [webPage(path), hubCrumb(path, "Camden")], body: "<p>Camden.</p>" }, "/fitted-wardrobe-cost/": costGuide });
+  assert.equal(ok.code, 0, ok.out);
+  const flat = run({ [AREA]: areaPage(), [path]: { noindex: true, nodes: [webPage(path), breadcrumb(path, "Camden")], body: "<p>Camden.</p>" }, "/fitted-wardrobe-cost/": costGuide });
+  assert.equal(flat.code, 1, flat.out);
+  assert.match(flat.out, /\/areas\/camden\/ {2}area breadcrumb schema is missing or does not match Home > Areas > page/);
 });
