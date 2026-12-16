@@ -1,0 +1,22 @@
+---
+/**
+ * A service-copy paragraph or FAQ answer made of parts (service-copy.ts,
+ * CopyPart, 5 Dec 2026): plain words, an inline link, or an open question.
+ *
+ * An open question renders through <Value>, so it shows in the <Ask> brackets
+ * until the client's answer lands in answers.ts and then as plain words, with
+ * no second edit. Plain-string copy never comes here: [slug].astro renders a
+ * string exactly as it always did.
+ */
+import Value from "./Value.astro";
+import Link from "./ds/Link.astro";
+import type { CopyPart } from "../data/service-copy";
+
+interface Props {
+  parts: CopyPart[];
+}
+const { parts } = Astro.props;
+---
+{parts.map((p) =>
+  typeof p === "string" ? p : "href" in p ? <Link href={p.href}>{p.text}</Link> : <Value q={p.ask} />
+)}

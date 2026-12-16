@@ -295,6 +295,27 @@ export const ANSWERS = {
   staircasesCheck: { value: null, about: "Kaspar has read the bespoke staircases page (/bespoke-staircases/) on the review link and his changes are in" },
   loftWardrobesCheck: { value: null, about: "Kaspar has read the loft and eaves wardrobes page (/loft-wardrobes/) on the review link and his changes are in" },
   bookcasesCheck: { value: null, about: "Kaspar has read the built-in bookcases and shelving page (/built-in-bookcases/) on the review link and his changes are in" },
+  /**
+   * The alcove units service page, 5 December 2026 (ops research
+   * ss-money-pages-2026-12-05, PLAN.md section 1): new questions answered from
+   * Google's People also ask, a proposed alcove wardrobes section, the sprayed
+   * MDF price and a link to his guide, for him to read on its own review link
+   * (F2F ops clients/structure-and-style/alcove-units-preview/).
+   *
+   * These three keys are in the page's gate (page-gates.ts), so while any is
+   * open /alcove-units/ is noindexed and out of the sitemap, and, like any gated
+   * service page, out of the header and footer menus. ANSWER ALL THREE IN THE
+   * COMMIT THAT APPLIES HIS COMMENTS, before any merge, or the live page drops
+   * out of Google's index and the menus. If he gives no cupboard height or does
+   * not fit alcove wardrobes, take out the sentence or section that names the
+   * key and the key with it.
+   *
+   * The two figure keys render inside <Ask> brackets through <Value>, so their
+   * `about` text is phrased to read in place in the sentence.
+   */
+  alcoveUnitsCheck: { value: null, about: "Kaspar has read the alcove units page (/alcove-units/) on the review link and his changes are in" },
+  alcoveCupboardHeight: { value: null, about: "your usual base cupboard height" },
+  alcoveWardrobesPrice: { value: null, about: "your starting price for a pair" },
 } as const satisfies Record<string, Answer>;
 
 export type QuestionKey = keyof typeof ANSWERS;

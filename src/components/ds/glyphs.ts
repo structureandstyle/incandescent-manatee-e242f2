@@ -82,6 +82,19 @@ export const GLYPHS: Record<string, Glyph[]> = {
     L(22, 26, 36, 26, "md"),
     ["path", { d: "M24.5,33 L29,37 L38.5,29" }, "gr"],
   ],
+  /* A calendar for booking (6 Dec 2026, the alcove page's three steps, Denis:
+     "use icons same branding as the rest of the site"): the same hand as the
+     enquiry sheet, its two rings, a header line, the days as short strokes,
+     and the booked day ticked in green, the one thing already done. */
+  calendar: [
+    ["path", { d: "M14,8 L46,8 Q49,8 49,11 L49,38 Q49,41 46,41 L14,41 Q11,41 11,38 L11,11 Q11,8 14,8 Z" }, "bd"],
+    L(20, 4, 20, 11.5, "bd"),
+    L(40, 4, 40, 11.5, "bd"),
+    L(11, 17, 49, 17, "md"),
+    ...[23.5, 29.5].flatMap((y): Glyph[] => [16.5, 24.5, 32.5, 40.5].map((x): Glyph => L(x, y, x + 3, y, "md"))),
+    ...[16.5, 24.5, 32.5].map((x): Glyph => L(x, 35.5, x + 3, 35.5, "md")),
+    ["path", { d: "M38.5,35 L41,37.5 L45.5,32.5" }, "gr"],
+  ],
   reply: [
     ["path", { d: "M10,5 L50,5 Q53,5 53,8 L53,27 Q53,30 50,30 L27,30 L16,39 L18.5,30 L10,30 Q7,30 7,27 L7,8 Q7,5 10,5 Z" }, "bd"],
     L(15, 13, 45, 13, "md"),
@@ -97,6 +110,7 @@ export const ICON_NAMES: Record<string, string> = {
   square: "try square",
   sheet: "enquiry form",
   reply: "message",
+  calendar: "calendar",
 };
 
 export const TONE: Record<Tone, string> = {

@@ -1,0 +1,56 @@
+---
+/**
+ * One of his photographs beside a service page section (6 Dec 2026, the alcove
+ * page first). The same markup as a Plate with a photograph, lightbox
+ * included, but no caption and no <style> of its own: Plate's stylesheet is
+ * for linked plates, and importing Plate into the service template put its CSS
+ * on all seven service pages, photos or not. This keeps every page that shows
+ * no photo byte-identical.
+ *
+ * NO CAPTION UNDER THE PICTURE (Denis on demo A, 6 Dec 2026: "Leave it empty
+ * and let him choose wording for it"). The alt text is the area pages' shape;
+ * `subject` is only what the lightbox names an enlarged photo, which otherwise
+ * falls back to the alt text (Base.astro).
+ */
+import variants from "../../public/images/_variants.json";
+
+interface Props {
+  photo: string;
+  alt: string;
+  width: number;
+  height: number;
+  subject: string;
+  ratio?: string;
+  sizes?: string;
+  eager?: boolean;
+  style?: string;
+}
+const { photo, alt, width, height, subject, ratio = "3 / 2", sizes = "(max-width: 820px) 92vw, 34vw", eager = false, style = "" } = Astro.props;
+
+const widths: number[] = (variants as Record<string, number[]>)[photo] ?? [];
+const srcset = widths.length
+  ? [...widths.map((w) => `${photo.replace(/\.webp$/, `-${w}w.webp`)} ${w}w`), `${photo} ${width}w`].join(", ")
+  : undefined;
+---
+
+<figure style={`margin:0;${style}`}>
+  <div style={`border:var(--rule-structure);background:var(--wash-char);aspect-ratio:${ratio};overflow:hidden;display:grid`}>
+    <img
+      src={photo}
+      srcset={srcset}
+      sizes={srcset ? sizes : undefined}
+      alt={alt}
+      width={width}
+      height={height}
+      loading={eager ? "eager" : "lazy"}
+      fetchpriority={eager ? "high" : undefined}
+      decoding={eager ? "sync" : "async"}
+      data-plate-photo
+      data-caption={subject}
+      tabindex="0"
+      role="button"
+      aria-label={`Enlarge: ${alt}`}
+      style="width:100%;height:100%;object-fit:cover;cursor:zoom-in"
+    />
+  </div>
+</figure>

@@ -319,13 +319,24 @@ export const SERVICES: Service[] = [
     metaTitle: "Alcove units and shelving in north London",
     noMinimum: true,
     bandPrice: "Alcove units from £3,300 a pair",
+    /* 5 Dec 2026: "from £4,000 professionally sprayed" added, his sprayed MDF
+       pair price from the same pricing document (31 Aug 2026), already on the
+       cost guide's alcove table and in his alcove guide. Nothing else in the
+       line changed. Shown to him on the alcove page's review link before any
+       release (ops PLAN.md, ss-money-pages-2026-12-05, item 3). */
     price:
-      "From £3,300 for a pair of alcove units in melamine, from £3,600 hand-painted, and from £6,000 in oak veneer. Based on base cupboards with shelving over, up to about 1m per alcove. Shelving detail, drawers and lighting move it further.",
+      "From £3,300 for a pair of alcove units in melamine, from £3,600 hand-painted, from £4,000 professionally sprayed, and from £6,000 in oak veneer. Based on base cupboards with shelving over, up to about 1m per alcove. Shelving detail, drawers and lighting move it further.",
     title: "Alcove units and shelving",
     heading: "Alcove units, cupboards and shelving in north London",
     primary: "alcove units north london",
+    /* PROPOSED 6 Dec 2026, a card on the review link asks for his yes (the
+       figures are his: the pair price, q35's 10 years on the structure, q07's
+       lead time). It was "Built-in alcove units, cupboards and shelving for
+       north London homes, measured and fitted to each recess with a choice of
+       layouts and finishes." The title stays (ops research
+       ss-money-pages-2026-12-05/top4-2026-12-06/RECOMMENDATION.md). */
     description:
-      "Built-in alcove units, cupboards and shelving for north London homes, measured and fitted to each recess with a choice of layouts and finishes.",
+      "Alcove units and shelving designed and fitted in north London. From £3,300 a pair. 10-year structural guarantee. Lead time typically 4 to 8 weeks.",
     summary:
       "No two alcoves in a period house are the same width. Each unit is built to its own measurements and cut to follow the wall.",
     wave: 1,
