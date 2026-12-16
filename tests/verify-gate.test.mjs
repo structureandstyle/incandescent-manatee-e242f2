@@ -134,7 +134,7 @@ const areaStub = (path) => ({
   body: "<p>Area.</p>",
 });
 
-function run(pages, { stubAreas = true } = {}) {
+function run(pages, { stubAreas = true, files = {} } = {}) {
   const stubs = stubAreas ? Object.fromEntries(OTHER_AREAS.map((p) => [p, areaStub(p)])) : {};
   pages = { "/": homeStub, ...stubs, ...pages };
   const root = mkdtempSync(join(tmpdir(), "ss-verify-"));
@@ -147,6 +147,12 @@ function run(pages, { stubAreas = true } = {}) {
       const dir = join(root, "dist", ...path.split("/").filter(Boolean));
       mkdirSync(dir, { recursive: true });
       writeFileSync(join(dir, "index.html"), html(page));
+    }
+    /* Any other file the case wants in the build, by its path under dist/. */
+    for (const [path, text] of Object.entries(files)) {
+      const parts = path.split("/").filter(Boolean);
+      mkdirSync(join(root, "dist", ...parts.slice(0, -1)), { recursive: true });
+      writeFileSync(join(root, "dist", ...parts), text);
     }
     const r = spawnSync(process.execPath, [SCRIPT], { cwd: root, encoding: "utf8" });
     return { code: r.status, out: `${r.stdout}\n${r.stderr}` };
@@ -256,4 +262,33 @@ test("an area page under /areas/ needs the Home > Areas > page breadcrumb", () =
   const flat = run({ [AREA]: areaPage(), [path]: { noindex: true, nodes: [webPage(path), breadcrumb(path, "Camden")], body: "<p>Camden.</p>" }, "/fitted-wardrobe-cost/": costGuide });
   assert.equal(flat.code, 1, flat.out);
   assert.match(flat.out, /\/areas\/camden\/ {2}area breadcrumb schema is missing or does not match Home > Areas > page/);
+});
+
+/* Internal notes stay out of the build (6 Dec 2026). The materials README, the
+   font notes and the two image manifests sat in public/, so the live site served
+   them. They moved to docs/ and src/data/; this keeps a copy from coming back. */
+test("a notes or manifest file in the build fails", () => {
+  const r = run(
+    { [AREA]: areaPage(), "/fitted-wardrobe-cost/": costGuide },
+    { files: { "images/materials/README.md": "# Notes", "images/_variants.json": "{}" } }
+  );
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /\/images\/materials\/README\.md {2}internal file in the build/);
+  assert.match(r.out, /\/images\/_variants\.json {2}internal file in the build/);
+});
+
+test("the files the site does serve pass the notes guard", () => {
+  const r = run(
+    { [AREA]: areaPage(), "/fitted-wardrobe-cost/": costGuide },
+    {
+      files: {
+        "robots.txt": "User-agent: *\nAllow: /\n",
+        "site.webmanifest": "{}",
+        "88747911cb557d3132da8b5d561bb0df.txt": "88747911cb557d3132da8b5d561bb0df",
+        "sitemap-index.xml": "<sitemapindex></sitemapindex>",
+        "_astro/page.abc123.js": "",
+      },
+    }
+  );
+  assert.equal(r.code, 0, r.out);
 });

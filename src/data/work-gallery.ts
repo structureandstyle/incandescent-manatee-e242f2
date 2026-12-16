@@ -277,7 +277,7 @@
  * his live page, so it waits for his yes in the preview.
  */
 export type WorkShot = {
-  /** Must match a `file` in public/images/_selection.json. */
+  /** Must match a `file` in src/data/images/_selection.json. */
   file: string;
   /** The plain description under the frame. */
   type: string;

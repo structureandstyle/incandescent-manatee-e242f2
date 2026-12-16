@@ -241,7 +241,7 @@ export const BAND_QUOTES: Readonly<Partial<Record<string, ReviewId>>> = {
  * PHOTOGRAPHS on 2 Sep 2026 (Denis: a materials section should show the
  * material). Each photographed swatch is a crop of the client's own finished
  * work, taken from a photograph already published on this site, so nothing new
- * is asserted and no stock imagery enters: see public/images/materials/README.md
+ * is asserted and no stock imagery enters: see docs/images/materials/README.md
  * for the crop table. Web-found photography stays rejected, because unlicensed
  * imagery is a rights problem and a photograph of someone else's material
  * reads as a claim about ours.
@@ -258,7 +258,7 @@ export const BAND_QUOTES: Readonly<Partial<Record<string, ReviewId>>> = {
  *
  * They are third-party product photographs. The rights question was put to
  * Denis on 2 Sep 2026 and he ruled they stay; the position is recorded in
- * public/images/materials/README.md and is closed, not open.
+ * docs/images/materials/README.md and is closed, not open.
  */
 /**
  * EVERY CARD REWRITTEN BY KASPAR, 6 September 2026, on his review of the

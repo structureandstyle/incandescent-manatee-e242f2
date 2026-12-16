@@ -61,7 +61,7 @@ import { indexable, AREAS_HUB } from "../data/page-gates";
 import { areaPath, type Area } from "../data/areas";
 import { topicPath, type TopicPage } from "../data/topic-pages";
 import { photoAlt } from "../data/work-gallery";
-import selection from "../../public/images/_selection.json";
+import selection from "../data/images/_selection.json";
 import IllustrationNote from "./IllustrationNote.astro";
 import { plateText } from "../data/plate-services";
 
@@ -92,7 +92,7 @@ const plates = page.plates.map((p) => {
      photograph of the work, so it is never in the photo selection. */
   if ("ai" in p && p.ai) return { ...p, w: p.width, h: p.height, alt: p.alt, ai: true };
   const found = sizeOf.get(p.file);
-  if (!found) throw new Error(`${page.slug} names ${p.file}, which is not in public/images/_selection.json.`);
+  if (!found) throw new Error(`${page.slug} names ${p.file}, which is not in src/data/images/_selection.json.`);
   return { ...p, w: found.w, h: found.h, alt: ("alt" in p && p.alt) || photoAlt(p.file, p.type), ai: false };
 }).map((p) => {
   /* Every photo's alt text: the service, then what it shows (a founder, 19 Nov

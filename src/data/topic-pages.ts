@@ -18,7 +18,7 @@
  * written on its own line as `slug: "..."`.
  */
 
-/** A real photograph from public/images/_selection.json, labelled by type only. */
+/** A real photograph from src/data/images/_selection.json, labelled by type only. */
 /** `service`: names the photo's service where its caption alone would give the wrong one (src/data/plate-services.ts). */
 type PhotoPlate = { file: string; type: string; service?: string };
 

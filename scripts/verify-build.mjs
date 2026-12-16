@@ -446,6 +446,28 @@ async function verifyCaseStudies(errors, files) {
   }
 }
 
+/**
+ * Internal files stay out of the build, 6 December 2026. Everything in public/
+ * is served as it stands, and until today that included our materials README
+ * (where each swatch photograph came from and the rights position), the font
+ * notes, and the two image manifests with their source file names and triage
+ * notes. They now live in docs/ and src/data/images/. This fails a build that
+ * carries any Markdown file, README, or underscore-named JSON manifest, so a
+ * copy written back into public/ cannot go live unnoticed.
+ */
+const INTERNAL_FILE = /(\.md|\.markdown)$|^readme|^_.*\.json$/i;
+
+async function verifyNoInternalFiles(errors, dir = DIST) {
+  for (const e of await readdir(dir, { withFileTypes: true }).catch(() => [])) {
+    const full = join(dir, e.name);
+    if (e.isDirectory()) await verifyNoInternalFiles(errors, full);
+    else if (INTERNAL_FILE.test(e.name)) {
+      const path = full.split(sep).join("/").replace(/^dist/, "");
+      errors.push(`${path}  internal file in the build; keep notes and manifests outside public/ (docs/ or src/data/)`);
+    }
+  }
+}
+
 async function htmlFiles(dir) {
   const out = [];
   for (const entry of await readdir(dir, { withFileTypes: true })) {
@@ -589,6 +611,7 @@ for (const page of AREA_PATHS) {
 
 await verifyReviews(errors);
 await verifyCaseStudies(errors, files);
+await verifyNoInternalFiles(errors);
 
 console.log(`Scanned ${files.length} page(s) in ${DIST}/.`);
 
