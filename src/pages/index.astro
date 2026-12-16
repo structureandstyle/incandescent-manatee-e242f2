@@ -41,6 +41,7 @@ import Plate from "../components/ds/Plate.astro";
 import ProcessStep from "../components/ds/ProcessStep.astro";
 import Reviews from "../components/ds/Reviews.astro";
 import EnquireBand from "../components/ds/EnquireBand.astro";
+import EnquiryActions from "../components/ds/EnquiryActions.astro";
 import Link from "../components/ds/Link.astro";
 import Value from "../components/Value.astro";
 import Ask from "../components/Ask.astro";
@@ -200,6 +201,14 @@ const siteSchema = {
       wardrobes, alcove units and built-in TV units. Each piece is measured, designed and fitted
       around the space it belongs in.
     </p>
+
+    {/* The two enquiry actions, 10 Dec 2026: Get a quote and WhatsApp, the same
+        pair as the service and area pages (EnquiryActions.astro). Until then the
+        home hero had no way to start an enquiry in the first screen: on a phone
+        only the header's WhatsApp icon, on a desktop only the small Enquire
+        link. Under the lede, as on the service pages, so the order stays
+        headline, what we do, how to start. No new words. */}
+    <EnquiryActions style="margin-top:var(--space-15)" />
 
     {/* The services, by name. This was slice(0, 5), which silently picked up
         the cost guide when it was inserted fourth in SERVICES (Denis caught

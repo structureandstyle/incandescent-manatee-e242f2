@@ -47,15 +47,23 @@ import Link from "./Link.astro";
     style="max-width:var(--page-max);margin:0 auto;padding:var(--space-10) var(--gutter);display:flex;gap:var(--space-10) var(--space-14);align-items:flex-start;justify-content:space-between;flex-wrap:wrap"
   >
     <div style="max-width:var(--measure-tight)">
-      <MonoLabel as="p" tone="soft">Cookies</MonoLabel>
-      <p style="margin-top:var(--space-5);font-size:var(--type-body-sm)">
+      <MonoLabel as="p" tone="soft" class="cookie-head">Cookies</MonoLabel>
+      <p class="cookie-long" style="margin-top:var(--space-5);font-size:var(--type-body-sm)">
         We use Google Analytics to see how people find this site and which pages they read. It
         stores cookies in your browser, so it stays off until you say yes. Nothing here is used for
         advertising, and the <Link href="/cookies/">cookies page</Link> lists what is stored.
       </p>
+      {/* The phone version, 10 Dec 2026. The full notice took 253 of 844px, about
+          30% of a phone's first screen, and covered the hero buttons on a first
+          visit. Same facts, shorter: what it is, that it waits for a yes, that it
+          is not advertising, and where the detail is. */}
+      <p class="cookie-short">
+        Google Analytics cookies, only if you say yes, never for advertising.{" "}
+        <Link href="/cookies/">Details</Link>
+      </p>
     </div>
 
-    <div style="display:flex;gap:var(--space-6);flex-wrap:wrap">
+    <div class="cookie-actions" style="display:flex;gap:var(--space-6);flex-wrap:wrap">
       <button type="button" data-cookie-accept class="cookie-btn cookie-btn-yes">Accept</button>
       <button type="button" data-cookie-decline class="cookie-btn">Decline</button>
     </div>
@@ -92,9 +100,37 @@ import Link from "./Link.astro";
     background: var(--char);
     border-color: var(--char);
   }
+  .cookie-short {
+    display: none;
+  }
   @media (max-width: 520px) {
     .cookie-btn {
-      flex: 1 1 auto;
+      flex: 1 1 0;
+    }
+  }
+  /* On a phone the notice is one short line and the two buttons, side by side
+     and equal, under it (10 Dec 2026). The label goes (the region keeps its
+     "Cookies" name for screen readers) and the full text stays on wider
+     screens and on the cookies page. */
+  @media (max-width: 640px) {
+    /* MonoLabel renders the label, so it needs :global to be reached from here. */
+    :global(.cookie-head),
+    .cookie-long {
+      display: none;
+    }
+    .cookie-short {
+      display: block;
+      font-size: var(--type-body-sm);
+      line-height: 1.45;
+    }
+    #cookie-notice > div {
+      padding-top: var(--space-8) !important;
+      padding-bottom: var(--space-8) !important;
+      gap: var(--space-8) !important;
+    }
+    .cookie-actions {
+      width: 100%;
+      flex-wrap: nowrap !important;
     }
   }
 </style>

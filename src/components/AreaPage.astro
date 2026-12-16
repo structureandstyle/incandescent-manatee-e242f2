@@ -4,8 +4,9 @@
  * its copy; this supplies the order around it:
  *
  *   breadcrumb, kicker, h1
+ *   the hero actions and the Google rating (under the h1 since 10 Dec 2026)
  *   three plates, labelled by type only, then "See selected work"
- *   the lede (slot "lede"), then the hero actions
+ *   the lede (slot "lede")
  *   the page's own sections (default slot), in the order its copy sets
  *   the closing band, whose Get a quote button opens the enquiry form
  *
@@ -172,6 +173,24 @@ const breadcrumb = {
         {page.h1}
       </Display>
 
+      {/* Two actions, as on the service pages (EnquiryActions.astro): Get a
+          quote opens the global modal, WhatsApp opens in a new tab. No Call
+          button (founders, 6 Nov 2026).
+
+          Moved up from under the lede to here, under the h1, on 10 Dec 2026.
+          Below the plates and the lede they sat about two screens down on a
+          phone, so the first screen had no way to start an enquiry but the
+          header's WhatsApp icon. Buttons are not copy, so the protocol's order
+          (photographs before the first block of body copy) still holds: the
+          plates are the next thing on the page and still in the first screen.
+
+          The Google rating stays directly under the two actions, where it was
+          put on 13 November 2026 (a founder, after a page review found it sat
+          about 70% of the way down). The rating line alone from FormProof: the
+          same live count, stars and profile link as the enquiry band. */}
+      <EnquiryActions style="margin-bottom:var(--space-6)" />
+      <FormProof style="margin-bottom:var(--space-15)" />
+
       {/* No AI notice above the plates since 19 Nov 2026 (a founder: "remove
           all ai examples descriptions pls, from everywhere"). Until then a
           note here said which plates were AI-generated examples. */}
@@ -213,18 +232,6 @@ const breadcrumb = {
       <div style="max-width:var(--measure);margin-top:var(--space-15);font-size:var(--type-lede);color:var(--text-quiet)">
         <slot name="lede" />
       </div>
-
-      {/* Two actions, as on the service pages (EnquiryActions.astro): Get a
-          quote opens the global modal, WhatsApp opens in a new tab. No Call
-          button (founders, 6 Nov 2026). */}
-      <EnquiryActions style="margin-top:var(--space-15)" />
-
-      {/* The Google rating under the two actions, 13 November 2026 (a founder,
-          after a page review found it sat about 70% of the way down). The rating
-          line alone from FormProof: the same live count, stars and profile link
-          as the enquiry band, no quotes, no new CSS. No Call button is added
-          here: the 6 Nov decision above stands. */}
-      <FormProof style="margin-top:var(--space-6)" />
     </Wrap>
 
     <slot />

@@ -503,7 +503,12 @@ const isCurrent = (m: (typeof menus)[number]) => m.items.some((it) => it.href ==
       const y = window.pageYOffset || document.documentElement.scrollTop || 0;
       header.classList.toggle("is-tight", y > at);
     };
-    update();
+    // The first reading waits for the next frame (10 Dec 2026). Called straight
+    // away, at the top of the page pageYOffset is 0, so the fallback read of
+    // scrollTop ran while the page was still loading and forced a layout:
+    // Lighthouse saw long tasks of 105 to 328 ms on a phone. In the next frame
+    // the layout is already done, so the read costs nothing.
+    requestAnimationFrame(update);
     window.addEventListener("scroll", update, { passive: true });
   }
 
