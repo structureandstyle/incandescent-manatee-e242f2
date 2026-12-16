@@ -22,7 +22,7 @@ import { BUSINESS } from "../data/site";
    which is a UK GDPR Article 13(1)(e) disclosure. A revision date is itself a
    factual claim and this one was checkable against the file's own history.
    Bump it with any edit to this page, as cookies.astro already does. */
-const updated = "9 November 2026";
+const updated = "16 December 2026";
 ---
 
 <Base
@@ -115,16 +115,28 @@ const updated = "9 November 2026";
             what it covers: "looking after your website, Business Profile and
             enquiry records", for "people who send you enquiries". The agency
             receives a copy of every enquiry, so the old wording, "can see
-            enquiry data in the course of that work", understated it. */}
+            enquiry data in the course of that work", understated it.
+
+            Rewritten 16 Dec 2026 for the move to Cloudflare (16 Nov 2026,
+            docs/cloudflare-move.md, whose tidy-up step asks for it). The
+            paragraph still said Netlify hosted the site and processed the
+            form. Now: Cloudflare hosts the site, takes the form and keeps
+            each enquiry and its files in S&S's own storage; Make copies each
+            enquiry into the enquiry records, a Google Sheet, and emails it
+            through Gmail. Make was not named before. Netlify stays, in the
+            past tense, for the enquiries it took before the move. */}
         <p style="margin-top:var(--space-8)">
-          Our website is hosted by Netlify, and enquiries submitted through the form are processed by
-          them on our behalf. Cloudflare stores files attached to enquiries and checks file uploads
-          for automated misuse. Analytics data is processed by Google. If you choose to message us on
+          This website runs on Cloudflare, which receives everything sent through the enquiry form.
+          Each enquiry, and any files you attach, is kept in storage in our own Cloudflare account,
+          and file uploads are checked for automated misuse. Make, an automation service, copies each
+          enquiry into our enquiry records, which are kept in Google Sheets, and emails it to us
+          through Gmail. Analytics data is processed by Google. If you choose to message us on
           WhatsApp, that conversation runs through WhatsApp, which is operated by Meta under its own
           terms and privacy policy. The agency that looks after this website and our enquiry records
-          receives a copy of each enquiry and handles it for us under a written agreement. We do not
-          sell your information to anyone and we do not add people who send us an enquiry to marketing
-          lists.
+          receives a copy of each enquiry and handles it for us under a written agreement. Enquiries
+          sent before 16 November 2026 were received by Netlify, which hosted the site until then. We
+          do not sell your information to anyone and we do not add people who send us an enquiry to
+          marketing lists.
         </p>
       </section>
 
