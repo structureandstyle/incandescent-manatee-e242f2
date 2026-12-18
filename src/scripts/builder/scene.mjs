@@ -892,8 +892,6 @@ export function createView(canvas, { onLost, onRestored, onPhoto } = {}) {
     clearTimeout(fineTimer);
     fineTimer = setTimeout(requestRender, 170);
   };
-  controls.addEventListener("change", requestQuick);
-
   /* Zooming out goes back at eye level (Denis, 18 Dec 2026: "When I zoom out the camera goes up
      not further away from the wardrobe eye level view"). A pinch or the wheel zooms towards the
      fingers or the pointer, so on the way out it also lifted the camera and left the view off
@@ -902,12 +900,14 @@ export function createView(canvas, { onLost, onRestored, onPhoto } = {}) {
      straight back at that height. Only while the visitor is zooming (not when the picture is
      framed or reset). */
   let zooming = false;
+  /** True while the picture is framed or reset by the page itself (not the visitor zooming). */
+  let settling = false;
   let lastDist = 0;
   controls.addEventListener("start", () => { zooming = true; });
   controls.addEventListener("end", () => { zooming = false; });
   controls.addEventListener("change", () => {
     const d = camera.position.distanceTo(controls.target);
-    if (zooming && fit && lastDist > 0 && d > lastDist + 1e-4) {
+    if (zooming && !settling && fit && lastDist > 0 && d > lastDist + 1e-4) {
       const k = d >= fit.dist ? 1 : THREE.MathUtils.clamp((d - lastDist) / Math.max(1e-3, fit.dist - lastDist), 0, 1);
       const eye = fit.target.y + fit.dist * Math.cos(HOME_POLAR);
       const y = THREE.MathUtils.lerp(camera.position.y, eye, k);
@@ -926,6 +926,8 @@ export function createView(canvas, { onLost, onRestored, onPhoto } = {}) {
     }
     lastDist = camera.position.distanceTo(controls.target);
   });
+  // After the correction above, so the quick frame shows the camera where it ends up.
+  controls.addEventListener("change", requestQuick);
 
   /* ---- Building a design -------------------------------------------------- */
 
@@ -1858,7 +1860,9 @@ export function createView(canvas, { onLost, onRestored, onPhoto } = {}) {
       target.z + dist * Math.sin(pol) * Math.cos(az),
     );
     camera.lookAt(target);
+    settling = true;
     controls.update();
+    settling = false;
     // One soft light, from the front and to the left, like a window behind the viewer's shoulder.
     sun.position.set(target.x - Math.max(2.6, (x1 - x0) * 0.75), h + 1.3, d + 3.4);
     sun.target.position.set(target.x, h * 0.35, d * 0.5);
@@ -2062,7 +2066,9 @@ export function createView(canvas, { onLost, onRestored, onPhoto } = {}) {
       fit.target.y + fit.dist * Math.cos(pol),
       fit.target.z + fit.dist * Math.sin(pol) * Math.cos(az),
     );
+    settling = true;
     controls.update();
+    settling = false;
     requestRender();
   }
 

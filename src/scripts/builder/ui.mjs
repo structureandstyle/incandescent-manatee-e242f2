@@ -79,6 +79,8 @@ export function initBuilder(root) {
   let mode = "drawing";
   let view = null;
   let loading3d = null;
+  /** The picture the visitor last asked for with the 3D and Drawing buttons, if any. */
+  let chosenMode = "";
   let editing = -1;
   let project = loadProject();
   /** Per finish, the colour picked on the wheel while it is the one in use (hand-painted, sprayed). */
@@ -167,8 +169,8 @@ export function initBuilder(root) {
     const max = d.unit === "wardrobe" ? describe(d).doors : 0;
     for (const el of $$(form, "[data-dyo-mirror-count]")) el.textContent = String(n);
     for (const b of $$(form, "[data-dyo-mirror]")) b.disabled = Number(b.dataset.dyoMirror) < 0 ? n <= 0 : n >= max;
-    const input = field("mirrors");
-    if (input) input.value = String(n);
+    // The field keeps the count the visitor chose (minus and plus): narrowing the run shows fewer,
+    // widening it again brings them back (an independent check, 18 Dec 2026).
   }
 
   /** One layout chooser per section. Rebuilt only when the number of sections changes. */
@@ -252,7 +254,7 @@ export function initBuilder(root) {
   function saveToAddress(d) {
     clearTimeout(hashTimer);
     hashTimer = setTimeout(() => {
-      try { history.replaceState(null, "", `#d=${encode(d)}`); } catch { /* the design still works without it */ }
+      try { history.replaceState(history.state, "", `#d=${encode(d)}`); } catch { /* the design still works without it */ }
     }, 350);
   }
 
@@ -430,6 +432,9 @@ export function initBuilder(root) {
   let finishing = false;
   /** An entry in the browser's history for the builder, so a back gesture closes it, not the page. */
   let pushed = false;
+  let restoreWas = "";
+  /** Where the page goes once the builder's history entry is gone (see popstate). */
+  let landing = null;
   /** The design came from a link, or the builder has been used: its button says Edit design. */
   let built = Boolean(fromHash());
 
@@ -477,7 +482,14 @@ export function initBuilder(root) {
       showGroup(group, { force: true });
       // A browser whose back button already closes a dialog (Chrome on Android) needs no entry.
       if (!("CloseWatcher" in window)) {
-        try { history.pushState(history.state, ""); pushed = true; } catch { /* the back button leaves the page, as before */ }
+        try {
+          history.pushState({ ...(history.state || {}), dyoBuild: true }, "");
+          pushed = true;
+          // The page is put back where it should be by the close below, not by the browser's
+          // own memory of where the page was when the builder opened (an independent check).
+          restoreWas = history.scrollRestoration;
+          history.scrollRestoration = "manual";
+        } catch { /* the back button leaves the page, as before */ }
       }
     }
     (build ? doneButton : closeButton).focus({ preventScroll: true });
@@ -510,13 +522,12 @@ export function initBuilder(root) {
     if (was === "build") {
       built = true;
       drawBuildButton();
-      // Back on the page: the picture and the price under it, or straight to the price.
-      const target = finishing ? fullPrice : stage;
-      const top = parseFloat(getComputedStyle(root).getPropertyValue("--dyo-top")) || 0;
-      window.scrollTo({ top: Math.max(0, target.getBoundingClientRect().top + window.scrollY - top - 8), behavior: "instant" });
-      (finishing ? fullPrice.querySelector("[data-dyo-add]") : buildButton)?.focus({ preventScroll: true });
+      // Back on the page: the picture and the price under it, or straight to the price. With a
+      // history entry of the builder's own, that waits until the entry is gone (popstate).
+      landing = { target: finishing ? fullPrice : stage, focus: finishing ? fullPrice.querySelector("[data-dyo-add]") : buildButton };
       finishing = false;
       if (pushed) history.back();
+      else land();
     } else {
       window.scrollTo({ top: scrollY, behavior: "instant" });
       opener?.focus({ preventScroll: true });
@@ -527,12 +538,26 @@ export function initBuilder(root) {
   focusBox?.addEventListener("click", (e) => { if (e.target === focusBox && lifted === "focus") closeLift(); });
   // The back gesture while the builder is open closes it. The page's own entry still has the
   // address from before the builder opened, so it is brought up to the design as it is now.
-  window.addEventListener("popstate", () => {
+  window.addEventListener("popstate", (e) => {
+    // Forward into the builder's spent entry after it closed: straight back to the page.
+    if (e.state?.dyoBuild && !lifted && !pushed) { history.back(); return; }
     if (!pushed) return;
     pushed = false;
     try { history.replaceState(history.state, "", `#d=${encode(design)}`); } catch { /* the design is still on the page */ }
-    if (lifted === "build") closeLift();
+    if (lifted === "build") closeLift(); // the close handler sets where to land, then land() below
+    if (restoreWas) { history.scrollRestoration = restoreWas; restoreWas = ""; }
+    requestAnimationFrame(land);
   });
+
+  /** The page where the builder left it: the picture, or the price after "See price". */
+  function land() {
+    if (!landing) return;
+    const { target, focus } = landing;
+    landing = null;
+    const top = parseFloat(getComputedStyle(root).getPropertyValue("--dyo-top")) || 0;
+    window.scrollTo({ top: Math.max(0, target.getBoundingClientRect().top + window.scrollY - top - 8), behavior: "instant" });
+    focus?.focus({ preventScroll: true });
+  }
 
   // A tap or click, not the end of a drag that turned the picture.
   let press = null;
@@ -559,9 +584,11 @@ export function initBuilder(root) {
   function drawTray() {
     if (lifted !== "build") return;
     const list = groupsShown();
+    let moved = false;
     if (!list.includes(group)) {
       const at = GROUPS.indexOf(group);
       group = list.find((g) => GROUPS.indexOf(g) > at) || list[list.length - 1];
+      moved = true;
     }
     const key = list.join();
     if (tabsBox.dataset.key !== key) {
@@ -588,16 +615,21 @@ export function initBuilder(root) {
     nextButton.classList.toggle("is-finish", last);
     nextButton.textContent = last ? copy.builder.finish : "\u2192";
     nextButton.setAttribute("aria-label", last ? copy.builder.finish : copy.builder.next);
+    if (moved) syncGroup(true);
   }
 
   function showGroup(g, { force = false } = {}) {
     const changed = g !== group;
     group = g;
     drawTray();
-    if (!changed && !force) return;
+    if (changed || force) syncGroup(force);
+  }
+
+  /** A new group on screen: its steps from the top, its tab in view, the doors as it needs them. */
+  function syncGroup(instant) {
     if (steps) steps.scrollTop = 0;
     const tab = $(tabsBox, `[data-dyo-tab="${group}"]`);
-    if (tab) tabsBox.scrollTo({ left: Math.max(0, tab.offsetLeft - (tabsBox.clientWidth - tab.offsetWidth) / 2), behavior: force ? "instant" : "smooth" });
+    if (tab) tabsBox.scrollTo({ left: Math.max(0, tab.offsetLeft - (tabsBox.clientWidth - tab.offsetWidth) / 2), behavior: instant ? "instant" : "smooth" });
     // The picture follows the step: the doors open for what is inside them, shut for the rest.
     const wantOpen = OPEN_FOR.has(group);
     if (wantOpen !== open) {
@@ -663,7 +695,7 @@ export function initBuilder(root) {
             setStatus(working && copy.refining ? copy.refining.replace("{n}", String(Math.round(progress * 100))) : hint());
           },
         });
-        setMode("3d");
+        setMode(chosenMode === "drawing" ? "drawing" : "3d");
         return view;
       })
       .catch((e) => {
@@ -682,6 +714,7 @@ export function initBuilder(root) {
     const el = e.target.closest?.("button, a");
     if (!el || !root.contains(el)) return;
     if (el.dataset.dyoMode) {
+      chosenMode = el.dataset.dyoMode;
       if (el.dataset.dyoMode === "3d") load3d().then((v) => v && setMode("3d"));
       else setMode("drawing");
     } else if (el.dataset.dyoDoors) {
@@ -980,6 +1013,7 @@ export function initBuilder(root) {
   }
 
   window.addEventListener("hashchange", () => {
+    if (history.state?.dyoBuild && !lifted) return; // passing through the builder's spent entry
     const next = fromHash();
     if (!next || encode(next) === encode(design)) return;
     design = next;
