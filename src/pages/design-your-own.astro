@@ -43,7 +43,10 @@ import { PRICES, SELL_BOOK, UNIT_SERVICE, OTHER_SERVICES } from "../data/builder
 import { DESIGN_YOUR_OWN_LIVE } from "../data/design-your-own-gate";
 import { BUSINESS } from "../data/site";
 import {
+  ANY_COLOUR,
   COLOURS,
+  colourLabel,
+  colourOf,
   DEFAULTS,
   DOORS,
   EXTRAS,
@@ -85,6 +88,8 @@ const config = {
     oneWidth: COPY.fields.oneWidth,
     outOfRange: COPY.fields.outOfRange,
     drag: COPY.view.drag,
+    dragLarge: COPY.view.dragLarge,
+    tapLarge: COPY.view.tapLarge,
     refining: COPY.view.refining,
     loading: COPY.view.loading,
     unavailable: COPY.view.unavailable,
@@ -127,17 +132,28 @@ const wardrobeNumbers = [
     <Wrap style="max-width:1360px">
       <noscript><p class="dyo-noscript">{COPY.fallback.noscript}</p></noscript>
       <div class="dyo-grid">
-        <div class="dyo-stage">
+        {/* 18 Dec 2026, Denis's six comments on the preview: nothing sits on the picture now
+            (the price and the instructions moved under it), a tap or click lifts it above the
+            page (the dialog below), Front, Angle, + and - are gone (turn it by dragging, zoom
+            by pinching or scrolling in the larger view), and closing brings the whole design back. */}
+        <div class="dyo-stage" data-dyo-stage>
+          <button type="button" class="dyo-close" data-dyo-close hidden aria-label={COPY.view.close}><span aria-hidden="true">&times;</span></button>
           <div class="dyo-frame">
             <div class="dyo-picture" data-dyo-picture role="img" aria-label={`${title(first, PRICES.finishes)}. ${firstWords.join(" ")}`}>
               <div class="dyo-drawing" data-dyo-drawing set:html={elevationSvg(first)} />
               <canvas class="dyo-canvas" data-dyo-canvas hidden aria-hidden="true"></canvas>
             </div>
-            <p class="dyo-chip">
+          </div>
+          {/* Under the picture: what to do with it on the left, the guide price on the right. On a
+              computer this line and the picture stay in view; on a phone the price is a tab at the
+              bottom right of the screen while the choices are on screen (ui.mjs shows and hides it).
+              The figure read aloud is the one under the choices (aria-live there, not here). */}
+          <div class="dyo-under">
+            <p class="dyo-status" data-dyo-status role="status" hidden></p>
+            <a class="dyo-chip" href="#dyo-price" data-dyo-chip>
               <span class="dyo-chip-label">{COPY.price.label}</span>
               <span class="dyo-chip-figure" data-dyo-figure>{figure(firstPrice.from)}</span>
-            </p>
-            <p class="dyo-status" data-dyo-status role="status" hidden></p>
+            </a>
           </div>
           <div class="dyo-tools">
             <div class="dyo-seg" role="group" aria-label={`${COPY.view.threeD} / ${COPY.view.drawing}`}>
@@ -148,14 +164,7 @@ const wardrobeNumbers = [
               <button type="button" data-dyo-doors="closed" aria-pressed="true">{COPY.view.doorsClosed}</button>
               <button type="button" data-dyo-doors="open" aria-pressed="false">{COPY.view.doorsOpen}</button>
             </div>
-            <div class="dyo-seg" data-dyo-3d-only hidden>
-              <button type="button" data-dyo-look="front">{COPY.view.front}</button>
-              <button type="button" data-dyo-look="angle">{COPY.view.angle}</button>
-            </div>
-            <div class="dyo-seg" data-dyo-3d-only hidden>
-              <button type="button" data-dyo-zoom="-1" aria-label={COPY.view.zoomOut}><span aria-hidden="true">&minus;</span></button>
-              <button type="button" data-dyo-zoom="1" aria-label={COPY.view.zoomIn}><span aria-hidden="true">+</span></button>
-            </div>
+            <button type="button" class="dyo-tool" data-dyo-enlarge>{COPY.view.enlarge}</button>
             <label class="dyo-tick dyo-tick-inline" data-dyo-3d-only hidden>
               <input type="checkbox" data-dyo-person />
               <span>{COPY.view.person}</span>
@@ -307,19 +316,28 @@ const wardrobeNumbers = [
           </fieldset>
 
           <fieldset class="dyo-step">
-            <legend>{COPY.steps.colour.title}: <span class="dyo-legend-value" data-dyo-colour-name>{COLOURS[first.finish][first.colour].name}</span></legend>
+            <legend>{COPY.steps.colour.title}: <span class="dyo-legend-value" data-dyo-colour-name>{colourLabel(colourOf(first))}</span></legend>
             <p class="dyo-help">{COPY.steps.colour.help}</p>
+            {/* 18 Dec 2026 (Denis): real colours from each finish's own range, and for the two
+                painted finishes a wheel for any colour at all (model.mjs COLOURS, ANY_COLOUR). */}
             {COLOURS.map((set, f) => (
               <div class="dyo-swatches" data-dyo-colours={f} hidden={f !== first.finish}>
                 {set.map((c, i) => (
-                  <label class="dyo-swatch">
+                  <label class="dyo-swatch" title={colourLabel(c)}>
                     <input type="radio" name={`dyo-colour-${f}`} value={i} checked={i === 0} />
                     <span class:list={["dyo-swatch-box", c.grain && "is-grain"]} style={`background-color:${c.hex}`}></span>
-                    <span class="dyo-sr">{c.name}</span>
+                    <span class="dyo-sr">{colourLabel(c)}</span>
                   </label>
                 ))}
+                {ANY_COLOUR.has(f) && (
+                  <label class="dyo-swatch dyo-swatch-any" title={COPY.steps.colour.any}>
+                    <input type="color" data-dyo-custom={f} value="#7A8B6F" aria-label={COPY.steps.colour.any} />
+                    <span class="dyo-swatch-box is-any" data-dyo-custom-box={f}></span>
+                  </label>
+                )}
               </div>
             ))}
+            <p class="dyo-help dyo-help-after">{COPY.steps.colour.note}</p>
           </fieldset>
 
           <fieldset class="dyo-step">
@@ -412,7 +430,7 @@ const wardrobeNumbers = [
             </div>
           </fieldset>
 
-          <div class="dyo-price">
+          <div class="dyo-price" id="dyo-price" data-dyo-price>
             <p class="dyo-price-label">{COPY.price.label}</p>
             <p class="dyo-price-figure" data-dyo-figure aria-live="polite">{figure(firstPrice.from)}</p>
             <div class="dyo-lines" data-dyo-lines hidden={firstPrice.lines.length < 2}>
@@ -445,6 +463,11 @@ const wardrobeNumbers = [
           </div>
         </form>
       </div>
+      {/* The larger view (Denis, 18 Dec 2026: "the render should come elevated above the page
+          everything in the back fades away"). The picture and its row move in here while it is
+          open and back when it closes (ui.mjs): one picture, never two. A native dialog, as the
+          site's own enquiry pop-up: Escape closes it, focus stays inside, the page behind is inert. */}
+      <dialog class="dyo-focus" data-dyo-focus aria-label={COPY.view.enlarged}></dialog>
     </Wrap>
 
     <Wrap style="max-width:1360px">
@@ -557,29 +580,84 @@ const wardrobeNumbers = [
     .dyo-stage { display: block; position: sticky; top: var(--dyo-top, 96px); z-index: 5; }
     .dyo-frame { position: relative; top: auto; }
     .dyo-tools { margin-top: var(--space-6); }
-    .dyo-picture { height: min(68vh, 640px); }
+    /* Room under it, on any laptop screen, for the line of instructions and the row with the
+       price (18 Dec 2026: the price is no longer on the picture, so it must not fall off). */
+    .dyo-picture { height: clamp(300px, calc(100vh - var(--dyo-top, 96px) - 150px), 640px); }
   }
   .dyo-drawing, .dyo-canvas { display: block; width: 100%; height: 100%; }
   .dyo-drawing svg { display: block; width: 100%; height: 100%; }
+  .dyo-picture { cursor: zoom-in; }
   .dyo-canvas { cursor: grab; outline: none; }
   .dyo-canvas:active { cursor: grabbing; }
-  .dyo-chip {
-    position: absolute; left: 0; top: 0; margin: 0;
-    display: flex; flex-direction: column; gap: 2px;
-    padding: var(--space-5) var(--space-8) var(--space-6);
-    background: var(--paper); border-right: var(--rule-structure); border-bottom: var(--rule-structure);
-  }
   .dyo-chip-label, .dyo-price-label, .dyo-step legend, .dyo-number > span:first-child, .dyo-select > span {
     font-family: var(--font-mono); font-size: var(--type-mono); letter-spacing: var(--ls-mono);
     text-transform: uppercase; color: var(--ink-soft);
   }
-  .dyo-chip-figure { font-family: var(--font-serif-display); font-size: 22px; line-height: 1.15; }
-  .dyo-chip-figure.is-quoted { font-size: 17px; }
-  .dyo-status {
-    position: absolute; left: 0; right: 0; bottom: 0; margin: 0;
-    padding: var(--space-4) var(--space-8);
-    font-size: var(--type-body-sm); color: var(--ink-soft); background: rgba(242, 238, 227, 0.9);
+
+  /* Under the picture: what to do with it (and while it loads or refines, how far it has got)
+     on the left, the guide price on the right. */
+  .dyo-under { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-8); margin-top: calc(var(--space-4) - var(--space-12)); }
+  .dyo-under + .dyo-tools { margin-top: calc(var(--space-5) - var(--space-12)); }
+  .dyo-status { flex: 1 1 auto; margin: 0; font-size: var(--type-body-sm); line-height: 1.45; color: var(--ink-soft); }
+  @media (min-width: 940px) {
+    .dyo-under { margin-top: var(--space-5); }
+    .dyo-under + .dyo-tools { margin-top: var(--space-5); }
   }
+
+  /* The guide price, off the picture (Denis, 18 Dec 2026). On a computer: under the picture's
+     bottom-right corner. On a phone: a tab at the bottom right of the screen, shown by ui.mjs
+     only while the choices are on screen and the full price under them is not. */
+  .dyo-chip {
+    display: inline-flex; flex: none; flex-direction: column; gap: 1px; margin-left: auto;
+    padding: var(--space-3) var(--space-7) var(--space-4);
+    color: var(--char); text-decoration: none; background: var(--paper); border: var(--rule-structure);
+  }
+  .dyo-chip:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+  .dyo-chip-figure { font-family: var(--font-serif-display); font-size: 20px; line-height: 1.15; white-space: nowrap; }
+  .dyo-chip-figure.is-quoted { font-size: 16px; }
+  @media (max-width: 939px) {
+    .dyo-chip {
+      position: fixed; z-index: 30;
+      right: max(12px, env(safe-area-inset-right)); bottom: calc(12px + env(safe-area-inset-bottom));
+      box-shadow: 0 6px 18px rgba(24, 21, 17, 0.16);
+      opacity: 0; visibility: hidden; transform: translateY(8px);
+    }
+    .dyo.is-chip-shown .dyo-chip { opacity: 1; visibility: visible; transform: none; }
+  }
+
+  .dyo-close {
+    position: absolute; top: 0; right: 0; z-index: 2;
+    display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px;
+    padding: 0; font-size: 30px; line-height: 1; color: var(--char); background: var(--paper);
+    border: var(--rule-structure); cursor: pointer;
+  }
+  .dyo-close:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+
+  /* The larger view: the picture lifted above a page that fades back behind it. */
+  html:has(.dyo-focus[open]) { overflow: hidden; }
+  .dyo-focus {
+    width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none;
+    margin: 0; padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+    border: 0; background: transparent; overflow: hidden;
+  }
+  .dyo-focus::backdrop { background: rgba(242, 238, 227, 0.86); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  @media (min-width: 940px) { .dyo-focus { padding: 4vh 5vw; } }
+  .dyo-focus .dyo-stage {
+    position: relative; top: auto; z-index: auto;
+    display: flex; flex-direction: column; gap: var(--space-5); height: 100%;
+  }
+  .dyo-focus .dyo-frame {
+    position: relative; top: auto; flex: 1 1 auto; min-height: 0;
+    box-shadow: 0 24px 60px rgba(24, 21, 17, 0.22), 0 4px 14px rgba(24, 21, 17, 0.1);
+  }
+  .dyo-focus .dyo-picture { height: 100%; cursor: default; }
+  .dyo-focus .dyo-under, .dyo-focus .dyo-under + .dyo-tools, .dyo-focus .dyo-tools { margin: 0; }
+  .dyo-focus .dyo-close { top: 8px; right: 8px; z-index: 10; }
+  .dyo-focus .dyo-close[hidden] { display: none; }
+  .dyo-focus [data-dyo-enlarge], .dyo-focus .dyo-chip, .dyo-focus .dyo-note { display: none; }
+  .dyo-focus [hidden] { display: none !important; }
+  .dyo-stage-holder { min-height: 1px; }
+
   .dyo-tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-5) var(--space-6); }
   .dyo-seg { display: inline-flex; }
   .dyo-seg button, .dyo-tool {
@@ -634,6 +712,19 @@ const wardrobeNumbers = [
   .dyo-swatch-box { display: block; width: 44px; height: 44px; border: 1px solid var(--hair-strong); }
   .dyo-swatch-box.is-grain { background-image: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.07) 0 1px, transparent 1px 5px, rgba(255, 255, 255, 0.08) 5px 6px, transparent 6px 11px); }
   .dyo-swatch input:checked + .dyo-swatch-box { outline: 2px solid var(--char); outline-offset: 3px; }
+  /* Any colour (hand-painted and sprayed): a wheel until one is picked, then that colour inside
+     a thin wheel ring. The colour input itself covers the swatch, so a tap opens the picker. */
+  .dyo-swatch-any input[type="color"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; }
+  .dyo-swatch-box.is-any {
+    background: conic-gradient(from 90deg, #e04b4b, #e0b84b, #7fc45a, #4bc4c4, #4b6fe0, #b04be0, #e04b9c, #e04b4b);
+    border-radius: 50%;
+  }
+  .dyo-swatch-box.is-any.is-picked {
+    background: radial-gradient(circle, var(--dyo-picked) 0 58%, transparent 59%), conic-gradient(from 90deg, #e04b4b, #e0b84b, #7fc45a, #4bc4c4, #4b6fe0, #b04be0, #e04b9c, #e04b4b);
+  }
+  .dyo-swatch-box.is-any.is-on { outline: 2px solid var(--char); outline-offset: 3px; }
+  .dyo-swatch-any input:focus-visible + .dyo-swatch-box { outline: 2px solid var(--focus-ring); outline-offset: 3px; }
+  .dyo-swatches { margin-top: var(--space-2); }
 
   .dyo-card input:focus-visible + .dyo-card-box,
   .dyo-chipbox input:focus-visible + span,

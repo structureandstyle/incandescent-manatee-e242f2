@@ -172,7 +172,7 @@ export function createPhoto({ renderer, camera, drawRaster, onState, forced = fa
       // speck all over the inside.
       if (!swapped.has(m)) {
         const out = m.clone();
-        out.emissiveIntensity = 1.4;
+        out.emissiveIntensity = 1.0;
         swapped.set(m, out);
         owned.materials.push(out);
       }
@@ -274,8 +274,9 @@ export function createPhoto({ renderer, camera, drawRaster, onState, forced = fa
         made.light.width = made.length;
         made.light.height = made.thick;
       }
-      // A warm strip behind an opal cover, in this scene's units (tuned by eye, 19 Nov 2026).
-      made.light.intensity = s.intensity ?? 34;
+      // A warm strip behind an opal cover, in this scene's units (tuned by eye, 19 Nov 2026;
+      // lowered from 34 on 18 Dec 2026, Denis: the LEDs were too bright).
+      made.light.intensity = s.intensity ?? 22;
       out.push(made.light);
     }
     return out;

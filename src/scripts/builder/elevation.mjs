@@ -9,7 +9,7 @@
  * Returns SVG markup as a string. No page and no library, so the tests run it.
  * Sizes are millimetres: one unit in the drawing is one millimetre on the wall.
  */
-import { COLOURS, describe } from "./model.mjs";
+import { colourOf, describe } from "./model.mjs";
 
 const INK = "#221D18";
 const PLINTH = 100;
@@ -100,7 +100,7 @@ function measure(x1, y1, x2, y2, label, size) {
  */
 export function elevationSvg(design, { open = false } = {}) {
   const s = describe(design);
-  const fill = COLOURS[s.finish][s.colour].hex;
+  const fill = colourOf(s).hex;
   // The inside, open, in its own finish (chosen apart from the outside).
   const insideFill = { oakeffect: "#C8A77C", oak: "#C19A66", match: fill }[s.insideFinish] ?? "#E9E3D6";
   const wallHatch = `stroke="${INK}" stroke-width="8"`;

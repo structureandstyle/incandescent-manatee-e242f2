@@ -17,9 +17,10 @@
  * shared enquiry log see an ordinary enquiry with a fuller description.
  */
 import {
-  COLOURS,
   DEFAULTS,
   INSIDES,
+  colourLabel,
+  colourOf,
   LIMITS,
   NO_METAL,
   decode,
@@ -80,6 +81,8 @@ export function initBuilder(root) {
   let loading3d = null;
   let editing = -1;
   let project = loadProject();
+  /** Per finish, the colour picked on the wheel while it is the one in use (hand-painted, sprayed). */
+  const ownColour = {};
 
   function loadProject() {
     try {
@@ -110,6 +113,8 @@ export function initBuilder(root) {
       unit,
       finish,
       colour: Number(radio(`dyo-colour-${finish}`) ?? 0),
+      // A colour from the wheel, while it is the one chosen for this finish (18 Dec 2026).
+      custom: ownColour[finish] || "",
       door: radio("dyo-door"),
       handle: radio("dyo-handle"),
       handleFinish: radio("dyo-handle-finish"),
@@ -135,6 +140,11 @@ export function initBuilder(root) {
     check("dyo-unit", d.unit);
     check("dyo-finish", d.finish);
     check(`dyo-colour-${d.finish}`, d.colour);
+    ownColour[d.finish] = d.custom || "";
+    if (d.custom) {
+      const wheel = form.querySelector(`[data-dyo-custom="${d.finish}"]`);
+      if (wheel) wheel.value = d.custom.toLowerCase();
+    }
     check("dyo-door", d.door);
     check("dyo-handle", d.handle);
     check("dyo-handle-finish", d.handleFinish);
@@ -238,8 +248,21 @@ export function initBuilder(root) {
     const one = d.unit === "alcove" && d.count === 1;
     for (const el of $$(form, "[data-dyo-right-alcove]")) el.hidden = one;
     for (const el of $$(form, "[data-dyo-left-label]")) el.textContent = one ? copy.oneWidth : copy.leftWidth;
-    const name = COLOURS[d.finish][d.colour].name;
+    const name = colourLabel(colourOf(d));
     for (const el of $$(form, "[data-dyo-colour-name]")) el.textContent = name;
+    // The wheel shows the colour picked on it, ringed while it is the one in use; the
+    // list's own tick comes off meanwhile, so only one colour ever looks chosen.
+    for (const box of $$(form, "[data-dyo-custom-box]")) {
+      const f = Number(box.dataset.dyoCustomBox);
+      const own = ownColour[f];
+      box.classList.toggle("is-picked", Boolean(own));
+      if (own) box.style.setProperty("--dyo-picked", own);
+      box.classList.toggle("is-on", Boolean(own) && f === d.finish);
+    }
+    for (const el of $$(form, `input[name="dyo-colour-${d.finish}"]`)) {
+      if (d.custom) el.checked = false;
+      else el.checked = Number(el.value) === d.colour;
+    }
   }
 
   function refresh({ fromForm = true } = {}) {
@@ -272,6 +295,9 @@ export function initBuilder(root) {
   form.addEventListener("input", (e) => {
     const el = e.target;
     if (el.matches?.('input[type="number"]')) rangeNote(el);
+    // A colour from the wheel becomes this finish's colour; one from the list puts it aside.
+    if (el.dataset?.dyoCustom !== undefined) ownColour[Number(el.dataset.dyoCustom)] = el.value.toUpperCase();
+    else if (/^dyo-colour-\d$/.test(el.name || "")) ownColour[Number(el.name.slice(-1))] = "";
     askAnother(false); // any change answers the "design another?" question
     // Everything a wardrobe extra adds is inside it: open the doors so the visitor sees it
     // (a founder's review, 19 Nov 2026: "nothing happens when i press it").
@@ -296,6 +322,15 @@ export function initBuilder(root) {
     rangeNote(el);
   });
   form.addEventListener("submit", (e) => e.preventDefault());
+  // A tap on the wheel puts its colour on the doors at once (the one last picked there), then the picker opens.
+  form.addEventListener("click", (e) => {
+    const wheel = e.target.closest?.("[data-dyo-custom]");
+    if (!wheel) return;
+    const f = Number(wheel.dataset.dyoCustom);
+    if (ownColour[f]) return;
+    ownColour[f] = wheel.value.toUpperCase();
+    refresh();
+  });
 
   /* ---- The picture's controls --------------------------------------------- */
 
@@ -303,6 +338,8 @@ export function initBuilder(root) {
     status.textContent = text || "";
     status.hidden = !text;
   }
+  /** What to do with the picture, under it (18 Dec 2026: no longer on it): on the page, or in the larger view. */
+  const hint = () => (focusOn ? (mode === "3d" ? copy.dragLarge : "") : (mode === "3d" ? copy.drag : copy.tapLarge));
 
   function setMode(next) {
     mode = next === "3d" && view ? "3d" : "drawing";
@@ -311,10 +348,79 @@ export function initBuilder(root) {
     root.dataset.dyoMode = mode;
     for (const el of $$(root, "[data-dyo-mode]")) el.setAttribute("aria-pressed", String(el.dataset.dyoMode === mode));
     for (const el of $$(root, "[data-dyo-3d-only]")) el.hidden = mode !== "3d";
-    setStatus(mode === "3d" ? copy.drag : "");
+    setStatus(hint());
     drawPicture(design);
-    if (mode === "3d") view.resize();
+    if (mode === "3d") {
+      view.setFocus(focusOn);
+      view.resize();
+    }
   }
+
+  /* ---- The larger view (Denis, 18 Dec 2026) -----------------------------------
+     A tap or click on the picture (not a drag), or the Enlarge button, lifts the
+     picture and its row into a dialog above the page; Close, Escape or a tap
+     outside puts them back where they were. The same elements move, so the 3D view
+     keeps its drawing context and nothing is drawn twice. */
+
+  const stage = $(root, "[data-dyo-stage]");
+  const focusBox = $(root, "[data-dyo-focus]");
+  const closeButton = $(root, "[data-dyo-close]");
+  const picture = $(root, "[data-dyo-picture]");
+  let focusOn = false;
+  let holder = null;
+  let opener = null;
+  let scrollY = 0;
+
+  function openFocus(from) {
+    if (focusOn || !focusBox || typeof focusBox.showModal !== "function") return;
+    focusOn = true;
+    opener = from || $(root, "[data-dyo-enlarge]");
+    scrollY = window.scrollY;
+    // Something the same height keeps the page behind from moving while the picture is away.
+    const parts = [...stage.children].filter((el) => el.getClientRects().length);
+    const top = Math.min(...parts.map((el) => el.getBoundingClientRect().top));
+    const bottom = Math.max(...parts.map((el) => el.getBoundingClientRect().bottom));
+    holder = document.createElement("div");
+    holder.className = "dyo-stage-holder";
+    holder.style.height = `${Math.max(1, Math.round(bottom - top))}px`;
+    stage.before(holder);
+    focusBox.append(stage);
+    closeButton.hidden = false;
+    focusBox.showModal();
+    closeButton.focus({ preventScroll: true });
+    root.classList.remove("is-chip-shown");
+    if (view) view.setFocus(true);
+    setStatus(hint());
+  }
+
+  function closeFocus() {
+    if (!focusOn) return;
+    if (focusBox.open) focusBox.close(); // the close event below does the rest
+  }
+  focusBox?.addEventListener("close", () => {
+    if (!focusOn) return;
+    focusOn = false;
+    closeButton.hidden = true;
+    if (holder) holder.replaceWith(stage);
+    holder = null;
+    window.scrollTo({ top: scrollY, behavior: "instant" });
+    if (view) view.setFocus(false);
+    setStatus(hint());
+    opener?.focus({ preventScroll: true });
+    queueChip();
+  });
+  // A tap on the faded page around the picture closes it, as on any photo viewer.
+  focusBox?.addEventListener("click", (e) => { if (e.target === focusBox) closeFocus(); });
+
+  // A tap or click, not the end of a drag that turned the picture.
+  let press = null;
+  picture.addEventListener("pointerdown", (e) => { press = { x: e.clientX, y: e.clientY, at: performance.now() }; });
+  picture.addEventListener("click", (e) => {
+    if (focusOn || !press) return;
+    const still = Math.hypot(e.clientX - press.x, e.clientY - press.y) < 8 && performance.now() - press.at < 600;
+    press = null;
+    if (still) openFocus();
+  });
 
   // Whether the browser has 3D drawing at all. A browser that has it but cannot start it here
   // (a blocked graphics chip) fails in createView, caught below. No trial canvas (20 Nov 2026:
@@ -342,7 +448,7 @@ export function initBuilder(root) {
           onPhoto: (state, progress) => {
             if (mode !== "3d") return;
             const working = state === "tracing" || state === "photo";
-            setStatus(working && copy.refining ? copy.refining.replace("{n}", String(Math.round(progress * 100))) : copy.drag);
+            setStatus(working && copy.refining ? copy.refining.replace("{n}", String(Math.round(progress * 100))) : hint());
           },
         });
         setMode("3d");
@@ -380,10 +486,14 @@ export function initBuilder(root) {
       root.scrollIntoView({ behavior: "smooth", block: "start" });
     } else if (el.hasAttribute("data-dyo-another-no")) {
       askAnother(false);
-    } else if (el.dataset.dyoLook) {
-      view?.look(el.dataset.dyoLook);
-    } else if (el.dataset.dyoZoom) {
-      view?.zoom(Number(el.dataset.dyoZoom));
+    } else if (el.hasAttribute("data-dyo-enlarge")) {
+      openFocus(el);
+    } else if (el.hasAttribute("data-dyo-close")) {
+      closeFocus();
+    } else if (el.hasAttribute("data-dyo-chip")) {
+      // To the full price and what makes it up, keeping the design's own address (#d=...).
+      e.preventDefault();
+      $(root, "[data-dyo-price]").scrollIntoView({ behavior: "smooth", block: "start" });
     } else if (el.hasAttribute("data-dyo-add")) {
       addToProject();
     } else if (el.hasAttribute("data-dyo-send")) {
@@ -588,10 +698,32 @@ export function initBuilder(root) {
   window.addEventListener("resize", queuePlace);
   placeStage();
 
+  /* ---- The price tab on a phone (Denis, 18 Dec 2026: "put the price bottom right") ----
+     Shown while the choices are on screen and the full price under them is not, so
+     the figure is always in sight as the design changes, and never twice. A computer
+     shows it under the picture instead (CSS). */
+  const choices = form;
+  const fullPrice = $(root, "[data-dyo-price]");
+  let chipping = 0;
+  function placeChip() {
+    chipping = 0;
+    const vh = window.innerHeight;
+    const a = choices.getBoundingClientRect();
+    const b = fullPrice.getBoundingClientRect();
+    const inChoices = a.top < vh * 0.85 && a.bottom > vh * 0.3;
+    const priceSeen = b.top < vh - 40 && b.bottom > 60;
+    root.classList.toggle("is-chip-shown", !focusOn && inChoices && !priceSeen);
+  }
+  function queueChip() { if (!chipping) chipping = requestAnimationFrame(placeChip); }
+  window.addEventListener("scroll", queueChip, { passive: true });
+  window.addEventListener("resize", queueChip);
+  placeChip();
+
   /* ---- Start ---------------------------------------------------------------- */
 
   writeForm(design);
   for (const el of $$(root, "[data-dyo-3d-only]")) el.hidden = true;
+  setStatus(hint());
   refresh({ fromForm: false });
   drawProject();
   root.classList.add("is-live");

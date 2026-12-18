@@ -44,7 +44,7 @@ import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { GTAOPass } from "three/addons/postprocessing/GTAOPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
-import { COLOURS, DOORS, EXTRAS, HANDLES, HANDLE_FINISHES, INSIDES, INSIDE_FINISHES, describe, normalise } from "./model.mjs";
+import { COLOURS, DOORS, EXTRAS, HANDLES, HANDLE_FINISHES, INSIDES, INSIDE_FINISHES, colourOf, describe, normalise } from "./model.mjs";
 
 const MM = 0.001;
 const T = 0.018; // carcass board
@@ -401,9 +401,13 @@ export function createView(canvas, { onLost, onRestored, onPhoto } = {}) {
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 60);
   const controls = new OrbitControls(camera, canvas);
   controls.enablePan = false;
-  // The wheel scrolls the page and a vertical swipe scrolls it too: a 3D view
-  // that swallows both traps a phone visitor above it. Zoom is on the buttons.
+  // On the page, the wheel scrolls the page and a vertical swipe scrolls it too: a 3D view
+  // that swallows both traps a phone visitor above it. So zoom is only on in the larger
+  // view (setFocus, 18 Dec 2026, Denis: "pinch and zoom in and out as a photo"), and it
+  // zooms towards the fingers or the pointer, as a photo does.
   controls.enableZoom = false;
+  controls.zoomToCursor = true;
+  controls.zoomSpeed = 1.1;
   controls.rotateSpeed = 0.7;
   controls.minAzimuthAngle = -1.05;
   controls.maxAzimuthAngle = 1.05;
@@ -440,7 +444,8 @@ export function createView(canvas, { onLost, onRestored, onPhoto } = {}) {
     aoPass.updateGtaoMaterial({ radius: 0.16, distanceExponent: 2, thickness: 0.4, scale: 1.2, samples: small ? 14 : 24, distanceFallOff: 1, screenSpaceRadius: false });
     aoPass.updatePdMaterial({ lumaPhi: 10, depthPhi: 6, normalPhi: 1, radius: 14, radiusExponent: 1.2, rings: 4, samples: small ? 20 : 32 });
     composer.addPass(aoPass);
-    bloomPass = new UnrealBloomPass(new THREE.Vector2(Math.max(1, size.x), Math.max(1, size.y)), 0.22, 0.55, 1.7);
+    // A faint, wide halo round the strips rather than a hard white line (18 Dec 2026, Denis: smoother).
+    bloomPass = new UnrealBloomPass(new THREE.Vector2(Math.max(1, size.x), Math.max(1, size.y)), 0.1, 0.75, 1.3);
     bloomPass.enabled = false;
     composer.addPass(bloomPass);
     const figures = new RenderPass(overlay, camera);
@@ -526,14 +531,15 @@ export function createView(canvas, { onLost, onRestored, onPhoto } = {}) {
    * `across` runs the grain along rails, tops and shelves; `tint` darkens a
    * set-back panel a touch.
    */
-  const finishMaterial = (finish, colour, across = false, tint = 1) => {
-    const c = COLOURS[finish][colour];
+  /* `c` is the colour itself ({ hex, grain }, from colourOf): one from a maker's list or the
+     visitor's own from the wheel (18 Dec 2026), so materials are kept by its hex. */
+  const finishMaterial = (finish, c, across = false, tint = 1) => {
     // Melamine a soft sheen; hand-painted matt with faint brush marks; sprayed a
     // satin lacquer with a clear coat that shows the window; veneer lacquered.
     const roughness = [0.5, 0.8, 0.42, 0.5][finish];
     const clearcoat = [0, 0, 0.55, 0.32][finish];
-    if (c.grain) return { wood: true, hex: c.hex, roughness, clearcoat, across, tint, key: `${finish}-${colour}` };
-    return mat(`finish-${finish}-${colour}-${tint}`, () => {
+    if (c.grain) return { wood: true, hex: c.hex, roughness, clearcoat, across, tint, key: `${finish}-${c.hex}` };
+    return mat(`finish-${finish}-${c.hex}-${tint}`, () => {
       const m = clearcoat
         ? new THREE.MeshPhysicalMaterial({ color: c.hex, roughness, metalness: 0, clearcoat, clearcoatRoughness: 0.18 })
         : new THREE.MeshStandardMaterial({ color: c.hex, roughness, metalness: 0 });
@@ -895,9 +901,10 @@ export function createView(canvas, { onLost, onRestored, onPhoto } = {}) {
     /** Every LED strip drawn, for the photo, which lights each one as a real rectangle of light (photo.mjs). */
     const strips = [];
     const doorList = [];
-    const finish = finishMaterial(s.finish, s.colour);
-    const finishAcross = finishMaterial(s.finish, s.colour, true);
-    const panel = finishMaterial(s.finish, s.colour, false, 0.93);
+    const look = colourOf(s);
+    const finish = finishMaterial(s.finish, look);
+    const finishAcross = finishMaterial(s.finish, look, true);
+    const panel = finishMaterial(s.finish, look, false, 0.93);
     // The inside of a carcass takes a dimmer share of the room's light, so it
     // is darker than the room and the LED strips read as the light (fix 1).
     // Its finish is chosen apart from the outside (a founder's review, 19 Nov 2026): white
@@ -910,7 +917,7 @@ export function createView(canvas, { onLost, onRestored, onPhoto } = {}) {
     const carcassEdge = insideWood ?? inCarcass(flat("carcass-edge", 0xe2dbcd, 0.62));
     const drawerFront = insideWood ?? inCarcass(flat("drawer-front", 0xe6dfd1, 0.55));
     // A routed finger pull's recess, in the door's own colour (see handle()).
-    const slot = mat(`slot-${s.finish}-${s.colour}`, () => new THREE.MeshStandardMaterial({ color: COLOURS[s.finish][s.colour].hex, map: slotMap, alphaTest: 0.5, roughness: 0.85 }));
+    const slot = mat(`slot-${s.finish}-${look.hex}`, () => new THREE.MeshStandardMaterial({ color: look.hex, map: slotMap, alphaTest: 0.5, roughness: 0.85 }));
     const wall = flat("wall", 0xefece5, 0.95);
     const trim = flat("trim", 0xf6f4ee, 0.5);
     const plinthMat = flat("plinth", 0x2a2622, 0.8);
@@ -925,8 +932,10 @@ export function createView(canvas, { onLost, onRestored, onPhoto } = {}) {
       : s.handleFinish === "chrome" ? mat("handle-chrome", () => new THREE.MeshStandardMaterial({ color: 0xeeeff0, roughness: 0.22, metalness: 1, envMap: envTexture, envMapIntensity: 1.35 }))
       : brass;
     const channel = flat("led-channel", 0xc9c9c6, 0.35, 0.9);
+    // 18 Dec 2026 (Denis: "The LED are too bright. Put the light a bit lower or make it
+    // smoother"): the opal face at about half its old glow (4.2), a softer, warmer white.
     const glow = mat("glow", () => {
-      const m = new THREE.MeshStandardMaterial({ color: 0xfff4de, emissive: 0xffe2b0, emissiveIntensity: 4.2, roughness: 1 });
+      const m = new THREE.MeshStandardMaterial({ color: 0xfff3e2, emissive: 0xffe6c6, emissiveIntensity: 2.0, roughness: 1 });
       m.userData.photo = "glow"; // the photo dims it: its light there comes from an area light
       return m;
     });
@@ -1215,8 +1224,8 @@ export function createView(canvas, { onLost, onRestored, onPhoto } = {}) {
       block(channel, x0, y - 0.006, z - 0.009, x1 - x0, 0.006, 0.018, { cast: false, receive: false });
       block(glow, x0 + 0.004, y - 0.0085, z - 0.006, x1 - x0 - 0.008, 0.003, 0.012, { cast: false, receive: false });
       strips.push({ kind: "down", x0: x0 + 0.004, x1: x1 - 0.004, y: y - 0.0086, z });
-      // Brighter than before: with the inside darker, these are what light it.
-      if (light) pointLight((x0 + x1) / 2, y - 0.06, z + 0.02, 2.0, reach);
+      // With the inside darker, these are what light it; lowered from 2.0 on 18 Dec 2026 (Denis: too bright).
+      if (light) pointLight((x0 + x1) / 2, y - 0.06, z + 0.02, 1.2, reach);
     };
     /**
      * A strip down the inside face of a side panel at its front edge, the full
@@ -1230,7 +1239,9 @@ export function createView(canvas, { onLost, onRestored, onPhoto } = {}) {
       strips.push({ kind: "side", x: x + dir * 0.0076, dir, y0: y0 + 0.004, y1: y1 - 0.004, z });
       // Set well into the section and softer, so the light washes the clothes rather than
       // making a bright spot beside the strip.
-      if (light) pointLight(x + dir * 0.16, y0 + (y1 - y0) * 0.55, z - 0.06, 0.8, Math.min(1.8, (y1 - y0) * 1.1));
+      // 18 Dec 2026 (Denis: smoother): further in and further back, and lower, so no bright
+      // patch is left on the panel or the open door beside the strip.
+      if (light) pointLight(x + dir * 0.26, y0 + (y1 - y0) * 0.55, z - 0.18, 0.42, Math.min(2.0, (y1 - y0) * 1.2));
     };
 
     /** A rail in its sockets, with hangers and clothes on it. */
@@ -1935,13 +1946,15 @@ export function createView(canvas, { onLost, onRestored, onPhoto } = {}) {
 
   /**
    * Zoom on a spot (a founder's review, 19 Nov 2026: "what if i want to zoom in on the
-   * side?"): a double click, or a double tap, on the design turns the view round the point
-   * it lands on and moves one step nearer; the + and - buttons then zoom on that point.
+   * side?"). Since 18 Dec 2026 zooming is a pinch or the wheel, in the larger view only
+   * (Denis); a double click or double tap there still goes in close on the spot it lands
+   * on, and a second one, once in close, brings the whole design back.
    */
   const ray = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
   function zoomOn(clientX, clientY) {
     if (!group || !state.bounds) return;
+    if (fit && camera.position.distanceTo(controls.target) < fit.dist * 0.8) { reset(); return; }
     const r = canvas.getBoundingClientRect();
     pointer.set(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(pointer, camera);
@@ -1954,13 +1967,16 @@ export function createView(canvas, { onLost, onRestored, onPhoto } = {}) {
     controls.target.copy(spot);
     camera.position.copy(spot).add(offset);
     zoom(1);
+    zoom(1);
+    zoom(1);
   }
+  let focused = false;
   let lastPointer = "mouse";
   let lastTap = { at: 0, x: 0, y: 0 };
   const onPointerDown = (e) => { lastPointer = e.pointerType; };
-  const onDoubleClick = (e) => { if (lastPointer !== "touch") zoomOn(e.clientX, e.clientY); };
+  const onDoubleClick = (e) => { if (focused && lastPointer !== "touch") zoomOn(e.clientX, e.clientY); };
   const onPointerUp = (e) => {
-    if (e.pointerType !== "touch") return;
+    if (!focused || e.pointerType !== "touch") return;
     const now = performance.now();
     if (now - lastTap.at < 320 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 30) {
       lastTap = { at: 0, x: 0, y: 0 };
@@ -1982,18 +1998,35 @@ export function createView(canvas, { onLost, onRestored, onPhoto } = {}) {
     requestRender();
   }
 
-  /** Straight on, or the three-quarter view it opens with: the whole design again, after any spot zoomed on. */
-  function look(view) {
-    if (fit?.target) controls.target.copy(fit.target);
-    const dist = fit?.dist ?? camera.position.distanceTo(controls.target);
-    const az = view === "front" ? 0 : (fit?.home ?? HOME_AZ), pol = view === "front" ? 1.5 : HOME_POLAR;
+  /**
+   * The whole design again, from the angle the visitor last turned it to: after a zoom
+   * into a spot, and whenever the larger view closes (the Front and Angle buttons went on
+   * 18 Dec 2026, Denis: "Do we need angle and front view when they can just move the camera?").
+   */
+  function reset() {
+    if (!fit?.target) return;
+    const az = controls.getAzimuthalAngle(), pol = controls.getPolarAngle();
+    controls.target.copy(fit.target);
     camera.position.set(
-      controls.target.x + dist * Math.sin(pol) * Math.sin(az),
-      controls.target.y + dist * Math.cos(pol),
-      controls.target.z + dist * Math.sin(pol) * Math.cos(az),
+      fit.target.x + fit.dist * Math.sin(pol) * Math.sin(az),
+      fit.target.y + fit.dist * Math.cos(pol),
+      fit.target.z + fit.dist * Math.sin(pol) * Math.cos(az),
     );
     controls.update();
     requestRender();
+  }
+
+  /**
+   * The larger view on or off (ui.mjs). On: pinch, the wheel and a trackpad zoom, towards
+   * the fingers or the pointer, and every drag turns the picture. Off: a vertical swipe
+   * scrolls the page again and the picture shows the whole design.
+   */
+  function setFocus(on) {
+    focused = !!on;
+    controls.enableZoom = focused;
+    canvas.style.touchAction = focused ? "none" : "pan-y";
+    lastTap = { at: 0, x: 0, y: 0 };
+    if (!focused) reset();
   }
 
   /** The current view as a picture (drawn afresh first, so it is never blank): the photo once it is showing. */
@@ -2053,5 +2086,5 @@ export function createView(canvas, { onLost, onRestored, onPhoto } = {}) {
     renderer.dispose();
   }
 
-  return { update, resize, zoom, look, snapshot, dispose };
+  return { update, resize, setFocus, reset, snapshot, dispose };
 }

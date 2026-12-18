@@ -36,9 +36,13 @@ export const COPY = {
       title: "Finish",
       help: "Four finishes. The one you pick moves the guide price.",
     },
+    // 18 Dec 2026 (Denis): real colours from each finish's own range, and a wheel for any
+    // colour on the two painted finishes. A copy agent's words, against protocol v1.4.
     colour: {
-      title: "Example colours",
-      help: "These are example colours for the picture only, not a range. Veneer is shown in example stains.",
+      title: "Colour",
+      help: "Real colours from the range each finish comes in. Hand-painted and sprayed can be any colour: use the wheel at the end.",
+      any: "Any colour",
+      note: "Colours on screen are approximate.",
     },
     // 19 Nov 2026: three more door styles, two more handles and a handle
     // finish step (a founder: "Add more styles"). These lines, and the new
@@ -103,17 +107,20 @@ export const COPY = {
     // the copy agent's "Show inside" and "Put doors back".
     doorsOpen: "Open doors",
     doorsClosed: "Closed doors",
-    front: "Front",
-    angle: "Angle",
-    zoomIn: "Zoom in",
-    zoomOut: "Zoom out",
     person: "Show a person for scale",
     threeD: "3D",
     drawing: "Drawing",
     loading: "Loading the 3D picture",
     unavailable: "3D will not run on this device. The drawing shows the same design.",
-    // 19 Nov 2026: a spot can now be zoomed on (a founder's review); a copy agent's words.
-    drag: "Drag to turn the picture. Double-click, or double-tap on a phone, to zoom in on a spot.",
+    // 18 Dec 2026, Denis's comments on the preview: the instructions sit under the picture,
+    // a tap lifts it into a larger view, and zoom is a pinch or the wheel there. A copy agent's
+    // words, against protocol v1.4.
+    drag: "Drag to turn it. Tap or click to see it larger.",
+    tapLarge: "Tap or click to see it larger.",
+    dragLarge: "Drag to turn. Pinch or scroll to zoom in on any part.",
+    enlarge: "Enlarge",
+    close: "Close the larger view",
+    enlarged: "Your design, larger",
     // While a computer works out the picture's lighting (scene.mjs, photo.mjs); a copy agent's words.
     refining: "Refining the lighting in the picture: {n}%",
     note: "This picture is an illustration to help you decide. It is not a drawing to make from.",

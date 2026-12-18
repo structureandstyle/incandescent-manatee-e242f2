@@ -123,44 +123,133 @@ export const EXTRAS = {
 };
 
 /**
- * Example colours for the picture only. Painted and sprayed work takes any
- * colour and veneer any stain, so these are five to look at, never a range to
- * choose from, and the page says so. Index 0 is each finish's default.
+ * REAL COLOURS, from the ranges each finish is actually bought in (Denis, 18 Dec 2026:
+ * "add more colours from real examples for all finish options"; he is flexible and uses
+ * whatever the client wants). Researched 18 Dec 2026 on the makers' own pages, then
+ * checked in one batch: F2F ops research/2026-12-18-ss-builder-colours/ (README there).
+ * One change from a maker's value: Egger Black (U999) is drawn #141416, not its swatch's
+ * #040406, which shows as a hole in the 3D picture.
+ *   Melamine board: Egger's Decorative Collection 26+, a range UK joiners widely use.
+ *   Hand-painted MDF: Farrow & Ball, a paint clients often ask for by name.
+ *   Sprayed MDF: RAL classics a sprayer matches, and paint colours clients bring.
+ *   Oak veneer: Rubio Monocoat Oil Plus 2C, shown as it looks on oak.
+ * Hex values are the makers' on-screen swatches (Egger and Rubio sampled from their
+ * swatch pictures; F&B from its own colour pages; RAL from published values): close,
+ * never exact, and the page says so. Hand-painted and sprayed also take ANY colour on
+ * the wheel (ANY_COLOUR).
+ * THE ORDER IS FIXED: a saved design keeps the POSITION of its colour, so the first five
+ * of each list stay in the families they had before 18 Dec (each is now its nearest real
+ * colour) and new colours only ever go on the END. Index 0 is each finish's default.
  */
 export const COLOURS = [
-  // Melamine board
+  // Melamine board (Egger)
   [
-    { name: "white", hex: "#EFEDE8" },
-    { name: "light grey", hex: "#C9C8C3" },
-    { name: "cashmere", hex: "#D8CDBB" },
-    { name: "graphite", hex: "#4A4A4B" },
-    { name: "light oak effect", hex: "#C8A77C", grain: true },
+    { name: "Premium White", maker: "Egger", code: "W1000", hex: "#FBFCF4" },
+    { name: "Light Grey", maker: "Egger", code: "U708", hex: "#D3CEC8" },
+    { name: "Cashmere Grey", maker: "Egger", code: "U702", hex: "#D8CABD" },
+    { name: "Graphite Grey", maker: "Egger", code: "U961", hex: "#403B38" },
+    { name: "Natural Hamilton Oak", maker: "Egger", code: "H3303", hex: "#C09E71", grain: true },
+    { name: "Porcelain White", maker: "Egger", code: "W1200", hex: "#F7F1E5" },
+    { name: "Soft Beige", maker: "Egger", code: "U220", hex: "#EFE5DB" },
+    { name: "Cubanit Grey", maker: "Egger", code: "U767", hex: "#897F75" },
+    { name: "Dust Grey", maker: "Egger", code: "U732", hex: "#848683" },
+    { name: "Black", maker: "Egger", code: "U999", hex: "#141416" },
+    { name: "Sage Green", maker: "Egger", code: "U638", hex: "#C1BBA3" },
+    { name: "Stone Green", maker: "Egger", code: "U665", hex: "#526261" },
+    { name: "Indigo Blue", maker: "Egger", code: "U599", hex: "#282E3A" },
+    { name: "White Halifax Oak", maker: "Egger", code: "H1176", hex: "#C7B49D", grain: true },
+    { name: "Natural Halifax Oak", maker: "Egger", code: "H1180", hex: "#B79671", grain: true },
+    { name: "Tobacco Halifax Oak", maker: "Egger", code: "H1181", hex: "#8B6E52", grain: true },
+    { name: "Brown Warmia Walnut", maker: "Egger", code: "H1307", hex: "#63422E", grain: true },
   ],
-  // Hand-painted MDF
+  // Hand-painted MDF (Farrow & Ball)
   [
-    { name: "deep green", hex: "#2C4A3A" },
-    { name: "soft sage", hex: "#A3AE98" },
-    { name: "off-white", hex: "#EDE8DC" },
-    { name: "warm grey", hex: "#A39C91" },
-    { name: "navy", hex: "#27344A" },
+    { name: "Studio Green", maker: "Farrow & Ball", code: "No. 93", hex: "#464D4A" },
+    { name: "Mizzle", maker: "Farrow & Ball", code: "No. 266", hex: "#BEC1B3" },
+    { name: "Wimborne White", maker: "Farrow & Ball", code: "No. 239", hex: "#F4F2E7" },
+    { name: "Elephant's Breath", maker: "Farrow & Ball", code: "No. 229", hex: "#C7BEB3" },
+    { name: "Hague Blue", maker: "Farrow & Ball", code: "No. 30", hex: "#3F4D57" },
+    { name: "All White", maker: "Farrow & Ball", code: "No. 2005", hex: "#F6F6F2" },
+    { name: "Dimity", maker: "Farrow & Ball", code: "No. 2008", hex: "#EAE1D3" },
+    { name: "Skimming Stone", maker: "Farrow & Ball", code: "No. 241", hex: "#DBD5CA" },
+    { name: "Cornforth White", maker: "Farrow & Ball", code: "No. 228", hex: "#CFCBC4" },
+    { name: "Jitney", maker: "Farrow & Ball", code: "No. 293", hex: "#C1B2A2" },
+    { name: "Down Pipe", maker: "Farrow & Ball", code: "No. 26", hex: "#606565" },
+    { name: "Treron", maker: "Farrow & Ball", code: "No. 292", hex: "#8C8C7A" },
+    { name: "Green Smoke", maker: "Farrow & Ball", code: "No. 47", hex: "#6F7B71" },
+    { name: "Stiffkey Blue", maker: "Farrow & Ball", code: "No. 281", hex: "#4A5B6B" },
+    { name: "Inchyra Blue", maker: "Farrow & Ball", code: "No. 289", hex: "#58686A" },
+    { name: "Setting Plaster", maker: "Farrow & Ball", code: "No. 231", hex: "#D9C0AE" },
+    { name: "Calamine", maker: "Farrow & Ball", code: "No. 230", hex: "#E2D0CA" },
+    { name: "Sulking Room Pink", maker: "Farrow & Ball", code: "No. 295", hex: "#AA8D87" },
+    { name: "Off-Black", maker: "Farrow & Ball", code: "No. 57", hex: "#454749" },
   ],
-  // Professionally sprayed MDF
+  // Professionally sprayed MDF (RAL, and paint colours clients bring to a sprayer)
   [
-    { name: "off-white", hex: "#EFEAE0" },
-    { name: "soft sage", hex: "#A3AE98" },
-    { name: "deep green", hex: "#2C4A3A" },
-    { name: "navy", hex: "#27344A" },
-    { name: "charcoal", hex: "#3B3A39" },
+    { name: "Pure White", maker: "RAL", code: "9010", hex: "#F4F4ED" },
+    { name: "Mizzle", maker: "Farrow & Ball", code: "No. 266", hex: "#BEC1B3" },
+    { name: "Fir Green", maker: "RAL", code: "6009", hex: "#213529" },
+    { name: "Steel Blue", maker: "RAL", code: "5011", hex: "#1A2740" },
+    { name: "Anthracite Grey", maker: "RAL", code: "7016", hex: "#363D43" },
+    { name: "Traffic White", maker: "RAL", code: "9016", hex: "#F3F6F6" },
+    { name: "Cream", maker: "RAL", code: "9001", hex: "#EEE9DA" },
+    { name: "Telegrey 4", maker: "RAL", code: "7047", hex: "#CFD0CF" },
+    { name: "Light Grey", maker: "RAL", code: "7035", hex: "#C4CACA" },
+    { name: "Silk Grey", maker: "RAL", code: "7044", hex: "#BDBDB2" },
+    { name: "Quartz Grey", maker: "RAL", code: "7039", hex: "#6D6B64" },
+    { name: "Black Grey", maker: "RAL", code: "7021", hex: "#2E3236" },
+    { name: "Jet Black", maker: "RAL", code: "9005", hex: "#151619" },
+    { name: "Cornforth White", maker: "Farrow & Ball", code: "No. 228", hex: "#D1CBC3" },
+    { name: "Pavilion Gray", maker: "Farrow & Ball", code: "No. 242", hex: "#C8C3BC" },
+    { name: "Railings", maker: "Farrow & Ball", code: "No. 31", hex: "#45484B" },
+    { name: "Hague Blue", maker: "Farrow & Ball", code: "No. 30", hex: "#3D4E57" },
+    { name: "Obsidian Green", maker: "Little Greene", code: "No. 216", hex: "#3A413E" },
   ],
-  // Oak veneer, stained and lacquered
+  // Oak veneer, stained and lacquered (Rubio Monocoat Oil Plus 2C, as it looks on oak)
   [
-    { name: "natural oak", hex: "#C19A66", grain: true },
-    { name: "light oak", hex: "#D8BC8E", grain: true },
-    { name: "smoked oak", hex: "#8A6A47", grain: true },
-    { name: "walnut stain", hex: "#6E4B2A", grain: true },
-    { name: "dark stain", hex: "#3F2E21", grain: true },
+    { name: "Pure", maker: "Rubio Monocoat", code: "Oil Plus 2C", hex: "#BF945E", grain: true },
+    { name: "Cotton White", maker: "Rubio Monocoat", code: "Oil Plus 2C", hex: "#D2B49B", grain: true },
+    { name: "Walnut", maker: "Rubio Monocoat", code: "Oil Plus 2C", hex: "#A87F52", grain: true },
+    { name: "Chocolate", maker: "Rubio Monocoat", code: "Oil Plus 2C", hex: "#6E4C3B", grain: true },
+    { name: "Charcoal", maker: "Rubio Monocoat", code: "Oil Plus 2C", hex: "#453A31", grain: true },
+    { name: "Linen", maker: "Rubio Monocoat", code: "Oil Plus 2C", hex: "#BE977A", grain: true },
+    { name: "Honey", maker: "Rubio Monocoat", code: "Oil Plus 2C", hex: "#A8733A", grain: true },
+    { name: "Fern", maker: "Rubio Monocoat", code: "Oil Plus 2C", hex: "#3E463D", grain: true },
+    { name: "Midnight Sky", maker: "Rubio Monocoat", code: "Oil Plus 2C", hex: "#384F5C", grain: true },
   ],
 ];
+
+/** "Hague Blue, Farrow & Ball No. 30": a colour as the page names it. */
+export const colourLabel = (c) => (c.own
+  ? c.name.replace(/^./, (x) => x.toUpperCase())
+  : [c.name, [c.maker, c.code].filter(Boolean).join(" ")].filter(Boolean).join(", "));
+
+/**
+ * The finishes a visitor may also pick ANY colour for, on a colour wheel (Denis, 18 Dec
+ * 2026: he paints and sprays whatever colour the client wants). Hand-painted and sprayed
+ * only: melamine board and stained veneer come in a maker's range, so a wheel there
+ * would promise a colour nobody sells.
+ */
+export const ANY_COLOUR = new Set([1, 2]);
+const HEX = /^#[0-9A-F]{6}$/;
+
+/**
+ * The colour a design is shown in: one from the list, or the visitor's own from the
+ * wheel ({ name, hex, own: true }). Everything that draws or describes a colour asks here.
+ */
+export function colourOf(input) {
+  const s = normalise(input);
+  if (s.custom) return { name: "your own colour", hex: s.custom, own: true };
+  return COLOURS[s.finish][s.colour];
+}
+
+/** "Hague Blue (Farrow & Ball No. 30)", "white", or "your own colour (#7A8B6F on screen)": for the enquiry. */
+export function colourWords(input) {
+  const c = colourOf(input);
+  if (c.own) return `${c.name} (${c.hex} on screen)`;
+  const maker = [c.maker, c.code].filter(Boolean).join(" ");
+  return maker ? `${c.name} (${maker})` : c.name;
+}
 
 /**
  * The designs the page opens on. LIGHTING IS ON IN BOTH (a founder, 19 Nov
@@ -172,12 +261,12 @@ export const COLOURS = [
  */
 export const DEFAULTS = {
   wardrobe: {
-    unit: "wardrobe", w: 2400, h: 2400, d: 600, fit: "both", finish: 1, colour: 0,
+    unit: "wardrobe", w: 2400, h: 2400, d: 600, fit: "both", finish: 1, colour: 0, custom: "",
     door: "shaker", handle: "bar", handleFinish: "brass", insideFinish: "white", inside: ["hang", "hang-shelves"], extras: ["lighting"],
   },
   alcove: {
     unit: "alcove", count: 2, wl: 900, wr: 900, h: 2400, d: 350, breast: 1400, base: 850, shelves: 3,
-    finish: 1, colour: 0, door: "shaker", handle: "knob", handleFinish: "brass", insideFinish: "white", extras: ["lighting"],
+    finish: 1, colour: 0, custom: "", door: "shaker", handle: "knob", handleFinish: "brass", insideFinish: "white", extras: ["lighting"],
   },
 };
 
@@ -214,6 +303,9 @@ export function normalise(input = {}) {
   const base = DEFAULTS[unit];
   const finish = clampInt(src.finish, [0, COLOURS.length - 1], base.finish);
   const colour = clampInt(src.colour, [0, COLOURS[finish].length - 1], 0);
+  // A colour from the wheel, kept only where that finish takes any colour (ANY_COLOUR).
+  const picked = typeof src.custom === "string" ? src.custom.trim().toUpperCase() : "";
+  const custom = HEX.test(picked) && ANY_COLOUR.has(finish) ? picked : "";
   const door = oneOf(src.door, DOORS, base.door);
   const handle = oneOf(src.handle, HANDLES, base.handle);
   const handleFinish = oneOf(src.handleFinish, HANDLE_FINISHES, base.handleFinish);
@@ -235,7 +327,7 @@ export function normalise(input = {}) {
       breast: clampInt(src.breast, L.breast, base.breast),
       base: clampInt(src.base, L.base, base.base),
       shelves: clampInt(src.shelves, L.shelves, base.shelves),
-      finish, colour, door, handle, handleFinish, insideFinish, extras,
+      finish, colour, custom, door, handle, handleFinish, insideFinish, extras,
     };
   }
 
@@ -252,7 +344,7 @@ export function normalise(input = {}) {
     h: clampInt(src.h, L.h, base.h),
     d: clampInt(src.d, L.d, base.d),
     fit: oneOf(src.fit, FITS, base.fit),
-    finish, colour, door, handle, handleFinish, insideFinish, inside, extras,
+    finish, colour, custom, door, handle, handleFinish, insideFinish, inside, extras,
   };
 }
 
@@ -338,7 +430,7 @@ export function title(input, finishes) {
 export function specLines(input, finishes) {
   const s = describe(input);
   const finish = (finishes?.[s.finish] ?? "").replace(/^./, (c) => c.toLowerCase());
-  const colour = COLOURS[s.finish][s.colour].name;
+  const colour = colourWords(s);
   const door = DOORS.find((x) => x.id === s.door).text;
   // "long bar handles in matt black"; push to open and routed pulls have no metal to name.
   const handle = HANDLES.find((x) => x.id === s.handle).text +
@@ -371,8 +463,9 @@ export function specLines(input, finishes) {
    normalise() fills in the default (handleFinish and insideFinish, 19 Nov 2026). */
 
 const KEYS = {
-  wardrobe: ["w", "h", "d", "fit", "finish", "colour", "door", "handle", "inside", "extras", "handleFinish", "insideFinish"],
-  alcove: ["count", "wl", "wr", "h", "d", "breast", "base", "shelves", "finish", "colour", "door", "handle", "extras", "handleFinish", "insideFinish"],
+  // "custom" (a colour from the wheel, 18 Dec 2026) on the end, so every older link still opens.
+  wardrobe: ["w", "h", "d", "fit", "finish", "colour", "door", "handle", "inside", "extras", "handleFinish", "insideFinish", "custom"],
+  alcove: ["count", "wl", "wr", "h", "d", "breast", "base", "shelves", "finish", "colour", "door", "handle", "extras", "handleFinish", "insideFinish", "custom"],
 };
 
 const toBase64Url = (text) => {

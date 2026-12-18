@@ -9,8 +9,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { elevationSvg } from "../src/scripts/builder/elevation.mjs";
 import {
+  ANY_COLOUR,
   COLOURS,
+  colourOf,
+  colourWords,
   DEFAULTS,
   DOORS,
   EXTRAS,
@@ -149,6 +153,33 @@ test("a link saved before the handle finish was added still opens, in brushed br
   assert.deepEqual(normalise({ unit: "wardrobe", extras: ["pullouts", "jewellery"] }).extras, ["jewellery", "trousers"]);
 });
 
+test("any colour from the wheel: painted and sprayed only, kept in a link, named in the enquiry", () => {
+  // Hand-painted and sprayed take any colour (Denis, 18 Dec 2026); melamine and veneer do not.
+  assert.deepEqual([...ANY_COLOUR].sort(), [1, 2]);
+  const own = normalise({ ...DEFAULTS.wardrobe, finish: 2, custom: "#7a8b6f" });
+  assert.equal(own.custom, "#7A8B6F");
+  assert.deepEqual(colourOf(own), { name: "your own colour", hex: "#7A8B6F", own: true });
+  assert.equal(normalise({ ...DEFAULTS.wardrobe, finish: 0, custom: "#7A8B6F" }).custom, "");
+  assert.equal(normalise({ ...DEFAULTS.wardrobe, finish: 3, custom: "#7A8B6F" }).custom, "");
+  for (const bad of ["red", "#12345", "#GGGGGG", 7, null, "url(x)"]) assert.equal(normalise({ ...DEFAULTS.wardrobe, finish: 1, custom: bad }).custom, "");
+  // Through a link and back, for both kinds of unit.
+  for (const unit of ["wardrobe", "alcove"]) {
+    const d = normalise({ ...DEFAULTS[unit], finish: 1, custom: "#C2410C" });
+    assert.equal(decode(encode(d)).custom, "#C2410C");
+  }
+  // In words for the enquiry, and the drawing is painted in it.
+  assert.match(specLines(own, PRICES.finishes)[1], /shown in your own colour \(#7A8B6F on screen\)\.$/);
+  assert.match(elevationSvg(own), /#7A8B6F/);
+  // A list colour reads with its maker; a link from before the wheel opens with none.
+  assert.equal(colourWords({ ...DEFAULTS.wardrobe, finish: 2, colour: 0 }), "Pure White (RAL 9010)");
+  const before = Buffer.from(JSON.stringify([1, "w", 2400, 2400, 600, "both", 1, 0, "slim", "knob", ["hang"], ["lighting"], "brass", "white"])).toString("base64url");
+  assert.equal(decode(before).custom, "");
+  // The guide price never moves with the colour.
+  const priced = guidePrice(own, SELL).from;
+  assert.ok(priced > 0);
+  assert.equal(priced, guidePrice({ ...own, custom: "" }, SELL).from);
+});
+
 test("a hand-edited link can only ever produce a valid design", () => {
   const forged = Buffer.from(JSON.stringify([1, "w", 123456, 1, 1, "x", 99, 99, "x", "x", ["x"], ["x"]])).toString("base64url");
   const d = decode(forged);
@@ -160,7 +191,7 @@ test("the design in words: sizes, doors, finish, inside, and the extras chosen",
   const lines = specLines({ unit: "wardrobe", w: 2400, h: 2400, d: 600, fit: "both", finish: 1, colour: 0, door: "shaker", handle: "bar", inside: ["hang", "hang-drawers"], extras: ["lighting"] }, PRICES.finishes);
   assert.deepEqual(lines, [
     "Fitted wardrobe: 2400 wide x 2400 high x 600 deep (mm), wall to wall.",
-    "4 doors, Shaker-style doors, bar handles in brushed brass. Finish: hand-painted MDF, shown in deep green.",
+    "4 doors, Shaker-style doors, bar handles in brushed brass. Finish: hand-painted MDF, shown in Studio Green (Farrow & Ball No. 93).",
     "Inside, left to right: long hanging with a shelf above; hanging over three drawers. Inside finish: white melamine.",
     "Extras: integrated lighting.",
   ]);
@@ -233,10 +264,19 @@ test("every option has words for the page and for the enquiry", () => {
   assert.deepEqual(HANDLES.map((x) => x.id), ["knob", "bar", "longbar", "edge", "routed", "none"]);
   assert.deepEqual(INSIDE_FINISHES.map((x) => x.id), ["white", "oakeffect", "oak", "match"]);
   assert.deepEqual(EXTRAS.wardrobe.map((x) => x.id), ["lighting", "mirror", "shoes", "jewellery", "ties", "trousers"]);
+  // Real colours from each finish's own range (18 Dec 2026): at least the five each list
+  // started with (saved designs keep a colour's position), each named with its maker.
   for (const set of COLOURS) {
-    assert.equal(set.length, 5);
-    for (const c of set) assert.match(c.hex, /^#[0-9A-F]{6}$/);
+    assert.ok(set.length >= 5);
+    for (const c of set) {
+      assert.match(c.hex, /^#[0-9A-F]{6}$/);
+      assert.ok(c.name && c.maker, JSON.stringify(c));
+    }
+    const names = set.map((c) => `${c.name} ${c.maker}`);
+    assert.equal(new Set(names).size, names.length, "no colour twice in one list");
   }
+  // Veneer is always shown with its grain.
+  for (const c of COLOURS[3]) assert.equal(c.grain, true, c.name);
   const d = describe(DEFAULTS.wardrobe);
   assert.equal(d.doors, 4);
   assert.deepEqual(d.sections, [2, 2]);
