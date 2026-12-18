@@ -126,6 +126,8 @@ export function initBuilder(root) {
     if (unit === "wardrobe") {
       out.fit = radio("dyo-fit");
       out.inside = $$(form, "[data-dyo-inside] select").map((el) => el.value);
+      // Mirrors inside doors, a count (Denis, 18 Dec 2026): the extra goes with it (normalise).
+      out.mirrors = Number(field("mirrors")?.value || 0);
     } else {
       out.count = radio("dyo-count");
     }
@@ -152,8 +154,21 @@ export function initBuilder(root) {
     check("dyo-inside-finish", d.insideFinish);
     for (const el of $$(form, `input[name="dyo-extra-${d.unit}"]`)) el.checked = d.extras.includes(el.value);
     for (const [key, name] of Object.entries(NUMBERS[d.unit])) field(name).value = d[key];
-    if (d.unit === "wardrobe") check("dyo-fit", d.fit);
-    else check("dyo-count", d.count);
+    if (d.unit === "wardrobe") {
+      check("dyo-fit", d.fit);
+      const mirrors = field("mirrors");
+      if (mirrors) mirrors.value = String(d.mirrors || 0);
+    } else check("dyo-count", d.count);
+  }
+
+  /** The mirror count and its minus and plus: none below nought, one a door at most. */
+  function drawMirrors(d) {
+    const n = d.unit === "wardrobe" ? d.mirrors || 0 : 0;
+    const max = d.unit === "wardrobe" ? describe(d).doors : 0;
+    for (const el of $$(form, "[data-dyo-mirror-count]")) el.textContent = String(n);
+    for (const b of $$(form, "[data-dyo-mirror]")) b.disabled = Number(b.dataset.dyoMirror) < 0 ? n <= 0 : n >= max;
+    const input = field("mirrors");
+    if (input) input.value = String(n);
   }
 
   /** One layout chooser per section. Rebuilt only when the number of sections changes. */
@@ -271,11 +286,13 @@ export function initBuilder(root) {
     kept[design.unit] = design;
     showPanels(design);
     if (design.unit === "wardrobe") drawInside(design);
+    drawMirrors(design);
     drawPrice(design);
     drawWords(design);
     drawPicture(design);
     saveToAddress(design);
     drawActions();
+    drawTray();
   }
 
   /* ---- Numbers: typed freely, corrected when the field is left ------------ */
@@ -347,7 +364,9 @@ export function initBuilder(root) {
   }
   /** What to do with the picture, under it (18 Dec 2026: no longer on it): on the page, or in the larger view. */
   const hint = () => {
-    if (focusOn) return mode === "3d" ? copy.dragLarge : "";
+    // On a phone the page's one button says what to do, and the builder has no line under the picture.
+    if (lifted === "build" || (app && !lifted)) return "";
+    if (lifted) return mode === "3d" ? copy.dragLarge : "";
     // A browser with no native dialog has no larger view, so nothing to tap for (only very old ones).
     if (!canFocus) return "";
     return mode === "3d" ? copy.drag : copy.tapLarge;
@@ -368,81 +387,252 @@ export function initBuilder(root) {
     setStatus(hint());
     drawPicture(design);
     if (mode === "3d") {
-      view.setFocus(focusOn);
+      view.setFocus(Boolean(lifted));
       view.resize();
     }
   }
 
-  /* ---- The larger view (Denis, 18 Dec 2026) -----------------------------------
-     A tap or click on the picture (not a drag), or the Enlarge button, lifts the
-     picture and its row into a dialog above the page; Close, Escape or a tap
-     outside puts them back where they were. The same elements move, so the 3D view
-     keeps its drawing context and nothing is drawn twice. */
+  /* ---- The larger view, and the builder on a phone ---------------------------------
+     The larger view (Denis, 18 Dec 2026): a tap or click on the picture (not a drag), or the
+     Enlarge button, lifts the picture and its row into a dialog above the page; Close, Escape
+     or a tap outside puts them back where they were. The same elements move, so the 3D view
+     keeps its drawing context and nothing is drawn twice.
+
+     The builder on a phone (Denis, 18 Dec 2026: "let's try Nike version", after the research in
+     F2F ops research/2026-12-18-ss-builder-mobile-layout). On a phone the page shows the picture,
+     one button and the price. The button, a tap on the picture, or the hero's Start designing
+     opens the same dialog full screen, with this whole form moved in under the picture as a
+     tray (the whole form, so every field stays in it and its listeners keep working). The tray
+     shows one group of steps at a time, with tabs, the guide price and back and next. Done,
+     Escape, the phone's back button or "See price" on the last step put everything back. */
 
   const stage = $(root, "[data-dyo-stage]");
   const focusBox = $(root, "[data-dyo-focus]");
   const closeButton = $(root, "[data-dyo-close]");
+  const doneButton = $(root, "[data-dyo-done]");
+  const buildButton = $(root, "[data-dyo-build]");
   const picture = $(root, "[data-dyo-picture]");
+  const fullPrice = $(root, "[data-dyo-price]");
+  const steps = $(root, "[data-dyo-steps]");
   const canFocus = Boolean(focusBox && typeof focusBox.showModal === "function");
   if (!canFocus) {
     for (const el of $$(root, "[data-dyo-enlarge]")) el.hidden = true;
     picture.style.cursor = "default";
   }
-  let focusOn = false;
-  let holder = null;
+  const enlargedLabel = focusBox?.getAttribute("aria-label") || "";
+  /** "focus" (the larger view), "build" (the builder on a phone) or null. */
+  let lifted = null;
+  /** Whether this is a phone with the builder (set below, from the screen's width). */
+  let app = false;
+  let holders = [];
   let opener = null;
   let scrollY = 0;
+  let finishing = false;
+  /** An entry in the browser's history for the builder, so a back gesture closes it, not the page. */
+  let pushed = false;
+  /** The design came from a link, or the builder has been used: its button says Edit design. */
+  let built = Boolean(fromHash());
 
-  function openFocus(from) {
-    if (focusOn || !canFocus) return;
-    focusOn = true;
-    opener = from || $(root, "[data-dyo-enlarge]");
-    scrollY = window.scrollY;
-    // Something the same height keeps the page behind from moving while the picture is away.
-    const parts = [...stage.children].filter((el) => el.getClientRects().length);
+  function holdPlace(node) {
+    // Something the same height keeps the page behind from moving while the node is away.
+    const parts = node === stage ? [...stage.children].filter((el) => el.getClientRects().length) : [node];
     const top = Math.min(...parts.map((el) => el.getBoundingClientRect().top));
     const bottom = Math.max(...parts.map((el) => el.getBoundingClientRect().bottom));
-    holder = document.createElement("div");
+    const holder = document.createElement("div");
     holder.className = "dyo-stage-holder";
     holder.style.height = `${Math.max(1, Math.round(bottom - top))}px`;
-    stage.before(holder);
+    node.before(holder);
+    holders.push([holder, node]);
+  }
+
+  /** The builder's height follows the visible part of the screen, so a phone's keyboard pushes the tray up. */
+  function fitViewport() {
+    const vv = window.visualViewport;
+    if (!vv || lifted !== "build") return;
+    focusBox.style.setProperty("--dyo-vvh", `${Math.round(vv.height)}px`);
+    focusBox.style.transform = vv.offsetTop ? `translateY(${Math.round(vv.offsetTop)}px)` : "";
+  }
+
+  function lift(kind, from) {
+    if (lifted || !canFocus) return;
+    if (kind === "build" && !app) return;
+    lifted = kind;
+    const build = kind === "build";
+    opener = from || (build ? buildButton : $(root, "[data-dyo-enlarge]"));
+    scrollY = window.scrollY;
+    holdPlace(stage);
+    if (build) holdPlace(form);
     focusBox.append(stage);
-    closeButton.hidden = false;
+    if (build) focusBox.append(form);
+    focusBox.classList.toggle("is-build", build);
+    focusBox.setAttribute("aria-label", build ? copy.builder.label : enlargedLabel);
+    closeButton.hidden = build;
+    doneButton.hidden = !build;
+    for (const el of $$(root, "[data-dyo-tray]")) el.hidden = !build;
     focusBox.showModal();
-    closeButton.focus({ preventScroll: true });
+    if (build) {
+      fitViewport();
+      window.visualViewport?.addEventListener("resize", fitViewport);
+      window.visualViewport?.addEventListener("scroll", fitViewport);
+      showGroup(group, { force: true });
+      // A browser whose back button already closes a dialog (Chrome on Android) needs no entry.
+      if (!("CloseWatcher" in window)) {
+        try { history.pushState(history.state, ""); pushed = true; } catch { /* the back button leaves the page, as before */ }
+      }
+    }
+    (build ? doneButton : closeButton).focus({ preventScroll: true });
     root.classList.remove("is-chip-shown");
     if (view) view.setFocus(true);
+    else if (build) load3d();
     showHint();
   }
 
-  function closeFocus() {
-    if (!focusOn) return;
-    if (focusBox.open) focusBox.close(); // the close event below does the rest
+  function closeLift() {
+    if (lifted && focusBox.open) focusBox.close(); // the close event below does the rest
   }
   focusBox?.addEventListener("close", () => {
-    if (!focusOn) return;
-    focusOn = false;
+    if (!lifted) return;
+    const was = lifted;
+    lifted = null;
     closeButton.hidden = true;
-    if (holder) holder.replaceWith(stage);
-    holder = null;
-    window.scrollTo({ top: scrollY, behavior: "instant" });
+    doneButton.hidden = true;
+    for (const el of $$(root, "[data-dyo-tray]")) el.hidden = true;
+    for (const [holder, node] of holders) holder.replaceWith(node);
+    holders = [];
+    focusBox.classList.remove("is-build");
+    focusBox.setAttribute("aria-label", enlargedLabel);
+    focusBox.style.removeProperty("--dyo-vvh");
+    focusBox.style.transform = "";
+    window.visualViewport?.removeEventListener("resize", fitViewport);
+    window.visualViewport?.removeEventListener("scroll", fitViewport);
     if (view) view.setFocus(false);
     showHint();
-    opener?.focus({ preventScroll: true });
+    if (was === "build") {
+      built = true;
+      drawBuildButton();
+      // Back on the page: the picture and the price under it, or straight to the price.
+      const target = finishing ? fullPrice : stage;
+      const top = parseFloat(getComputedStyle(root).getPropertyValue("--dyo-top")) || 0;
+      window.scrollTo({ top: Math.max(0, target.getBoundingClientRect().top + window.scrollY - top - 8), behavior: "instant" });
+      (finishing ? fullPrice.querySelector("[data-dyo-add]") : buildButton)?.focus({ preventScroll: true });
+      finishing = false;
+      if (pushed) history.back();
+    } else {
+      window.scrollTo({ top: scrollY, behavior: "instant" });
+      opener?.focus({ preventScroll: true });
+    }
     queueChip();
   });
-  // A tap on the faded page around the picture closes it, as on any photo viewer.
-  focusBox?.addEventListener("click", (e) => { if (e.target === focusBox) closeFocus(); });
+  // A tap on the faded page around the larger view closes it, as on any photo viewer.
+  focusBox?.addEventListener("click", (e) => { if (e.target === focusBox && lifted === "focus") closeLift(); });
+  // The back gesture while the builder is open closes it. The page's own entry still has the
+  // address from before the builder opened, so it is brought up to the design as it is now.
+  window.addEventListener("popstate", () => {
+    if (!pushed) return;
+    pushed = false;
+    try { history.replaceState(history.state, "", `#d=${encode(design)}`); } catch { /* the design is still on the page */ }
+    if (lifted === "build") closeLift();
+  });
 
   // A tap or click, not the end of a drag that turned the picture.
   let press = null;
   picture.addEventListener("pointerdown", (e) => { press = { x: e.clientX, y: e.clientY, at: performance.now() }; });
   picture.addEventListener("click", (e) => {
-    if (focusOn || !press) return;
+    if (lifted || !press) return;
     const still = Math.hypot(e.clientX - press.x, e.clientY - press.y) < 8 && performance.now() - press.at < 600;
     press = null;
-    if (still) openFocus();
+    if (still) lift(app ? "build" : "focus");
   });
+
+  /* ---- The tray's steps -------------------------------------------------------
+     Seven tabs over the form's steps (the research's Size, Walls, Finish, Colour, Doors, Inside,
+     Extras): alcoves have no Walls, and the handle finish goes with handles that have no metal. */
+  const GROUPS = ["size", "walls", "finish", "colour", "doors", "inside", "extras"];
+  /** What is behind the doors is shown with them open; the rest with them shut. */
+  const OPEN_FOR = new Set(["inside", "extras"]);
+  let group = "size";
+  const tabsBox = $(root, "[data-dyo-tabs]");
+  const prevButton = $(root, "[data-dyo-prev]");
+  const nextButton = $(root, "[data-dyo-next]");
+  const groupsShown = () => GROUPS.filter((g) => $$(form, `fieldset[data-dyo-group="${g}"]`).some((el) => !el.hidden));
+
+  function drawTray() {
+    if (lifted !== "build") return;
+    const list = groupsShown();
+    if (!list.includes(group)) {
+      const at = GROUPS.indexOf(group);
+      group = list.find((g) => GROUPS.indexOf(g) > at) || list[list.length - 1];
+    }
+    const key = list.join();
+    if (tabsBox.dataset.key !== key) {
+      tabsBox.textContent = "";
+      list.forEach((g, i) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "dyo-tab";
+        b.dataset.dyoTab = g;
+        b.textContent = copy.builder.tabs[g];
+        b.setAttribute("aria-label", `${copy.builder.tabs[g]}, ${copy.builder.count.replace("{n}", String(i + 1)).replace("{total}", String(list.length))}`);
+        tabsBox.append(b);
+      });
+      tabsBox.dataset.key = key;
+    }
+    for (const b of $$(tabsBox, "[data-dyo-tab]")) {
+      if (b.dataset.dyoTab === group) b.setAttribute("aria-current", "step");
+      else b.removeAttribute("aria-current");
+    }
+    for (const el of $$(form, "fieldset[data-dyo-group]")) el.classList.toggle("is-current", el.dataset.dyoGroup === group);
+    const i = list.indexOf(group);
+    const last = i === list.length - 1;
+    prevButton.disabled = i <= 0;
+    nextButton.classList.toggle("is-finish", last);
+    nextButton.textContent = last ? copy.builder.finish : "\u2192";
+    nextButton.setAttribute("aria-label", last ? copy.builder.finish : copy.builder.next);
+  }
+
+  function showGroup(g, { force = false } = {}) {
+    const changed = g !== group;
+    group = g;
+    drawTray();
+    if (!changed && !force) return;
+    if (steps) steps.scrollTop = 0;
+    const tab = $(tabsBox, `[data-dyo-tab="${group}"]`);
+    if (tab) tabsBox.scrollTo({ left: Math.max(0, tab.offsetLeft - (tabsBox.clientWidth - tab.offsetWidth) / 2), behavior: force ? "instant" : "smooth" });
+    // The picture follows the step: the doors open for what is inside them, shut for the rest.
+    const wantOpen = OPEN_FOR.has(group);
+    if (wantOpen !== open) {
+      setOpen(wantOpen);
+      drawPicture(design);
+    }
+  }
+
+  function stepBy(n) {
+    const list = groupsShown();
+    const i = list.indexOf(group) + n;
+    if (i >= list.length) {
+      finishing = true;
+      closeLift();
+    } else if (i >= 0) {
+      showGroup(list[i]);
+    }
+  }
+
+  function drawBuildButton() {
+    if (buildButton) buildButton.textContent = built ? copy.builder.reopen : copy.builder.open;
+  }
+
+  /** A phone (the site's own break at 940px) with a browser that has dialogs: the builder. */
+  function setApp(on) {
+    const next = Boolean(on) && canFocus;
+    if (next === app) return;
+    if (!next && lifted === "build") closeLift();
+    app = next;
+    root.classList.toggle("is-app", app);
+    if (buildButton) buildButton.hidden = !app;
+    drawBuildButton();
+    showHint();
+    queueChip();
+  }
 
   // Whether the browser has 3D drawing at all. A browser that has it but cannot start it here
   // (a blocked graphics chip) fails in createView, caught below. No trial canvas (20 Nov 2026:
@@ -508,10 +698,28 @@ export function initBuilder(root) {
       root.scrollIntoView({ behavior: "smooth", block: "start" });
     } else if (el.hasAttribute("data-dyo-another-no")) {
       askAnother(false);
+    } else if (el.dataset.dyoMirror) {
+      // One more or one fewer mirror; a new one opens the doors to show it.
+      const step = Number(el.dataset.dyoMirror);
+      const n = Math.max(0, Math.min(describe(design).doors, (design.mirrors || 0) + step));
+      field("mirrors").value = String(n);
+      askAnother(false);
+      if (step > 0 && !open) setOpen(true);
+      refresh();
+    } else if (el.dataset.dyoTab) {
+      showGroup(el.dataset.dyoTab);
+    } else if (el.hasAttribute("data-dyo-prev")) {
+      stepBy(-1);
+    } else if (el.hasAttribute("data-dyo-next")) {
+      stepBy(1);
+    } else if (el.hasAttribute("data-dyo-build")) {
+      lift("build", el);
+    } else if (el.hasAttribute("data-dyo-done")) {
+      closeLift();
     } else if (el.hasAttribute("data-dyo-enlarge")) {
-      openFocus(el);
+      lift("focus", el);
     } else if (el.hasAttribute("data-dyo-close")) {
-      closeFocus();
+      closeLift();
     } else if (el.hasAttribute("data-dyo-chip")) {
       // To the full price and what makes it up, keeping the design's own address (#d=...).
       e.preventDefault();
@@ -725,7 +933,6 @@ export function initBuilder(root) {
      the figure is always in sight as the design changes, and never twice. A computer
      shows it under the picture instead (CSS). */
   const choices = form;
-  const fullPrice = $(root, "[data-dyo-price]");
   let chipping = 0;
   function placeChip() {
     chipping = 0;
@@ -734,7 +941,7 @@ export function initBuilder(root) {
     const b = fullPrice.getBoundingClientRect();
     const inChoices = a.top < vh * 0.85 && a.bottom > vh * 0.3;
     const priceSeen = b.top < vh - 40 && b.bottom > 60;
-    root.classList.toggle("is-chip-shown", !focusOn && inChoices && !priceSeen);
+    root.classList.toggle("is-chip-shown", !lifted && !app && inChoices && !priceSeen);
   }
   function queueChip() { if (!chipping) chipping = requestAnimationFrame(placeChip); }
   window.addEventListener("scroll", queueChip, { passive: true });
@@ -745,6 +952,15 @@ export function initBuilder(root) {
 
   writeForm(design);
   for (const el of $$(root, "[data-dyo-3d-only]")) el.hidden = true;
+  const phone = window.matchMedia?.("(max-width: 939px)");
+  setApp(phone?.matches);
+  phone?.addEventListener?.("change", (e) => setApp(e.matches));
+  document.addEventListener("click", (e) => {
+    const link = e.target.closest?.('a[href="#design"]');
+    if (!app || !link || root.contains(link)) return;
+    e.preventDefault();
+    lift("build", link);
+  });
   setStatus(hint());
   refresh({ fromForm: false });
   drawProject();

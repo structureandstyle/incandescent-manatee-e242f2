@@ -894,6 +894,39 @@ export function createView(canvas, { onLost, onRestored, onPhoto } = {}) {
   };
   controls.addEventListener("change", requestQuick);
 
+  /* Zooming out goes back at eye level (Denis, 18 Dec 2026: "When I zoom out the camera goes up
+     not further away from the wardrobe eye level view"). A pinch or the wheel zooms towards the
+     fingers or the pointer, so on the way out it also lifted the camera and left the view off
+     centre. Now, on the way out only, the view eases back to the middle of the design and the
+     camera to the height the picture opens at, and past the whole-design distance it moves
+     straight back at that height. Only while the visitor is zooming (not when the picture is
+     framed or reset). */
+  let zooming = false;
+  let lastDist = 0;
+  controls.addEventListener("start", () => { zooming = true; });
+  controls.addEventListener("end", () => { zooming = false; });
+  controls.addEventListener("change", () => {
+    const d = camera.position.distanceTo(controls.target);
+    if (zooming && fit && lastDist > 0 && d > lastDist + 1e-4) {
+      const k = d >= fit.dist ? 1 : THREE.MathUtils.clamp((d - lastDist) / Math.max(1e-3, fit.dist - lastDist), 0, 1);
+      const eye = fit.target.y + fit.dist * Math.cos(HOME_POLAR);
+      const y = THREE.MathUtils.lerp(camera.position.y, eye, k);
+      const az = controls.getAzimuthalAngle();
+      controls.target.lerp(fit.target, k);
+      const pol = THREE.MathUtils.clamp(
+        Math.acos(THREE.MathUtils.clamp((y - controls.target.y) / d, -1, 1)),
+        controls.minPolarAngle, controls.maxPolarAngle,
+      );
+      camera.position.set(
+        controls.target.x + d * Math.sin(pol) * Math.sin(az),
+        controls.target.y + d * Math.cos(pol),
+        controls.target.z + d * Math.sin(pol) * Math.cos(az),
+      );
+      camera.lookAt(controls.target);
+    }
+    lastDist = camera.position.distanceTo(controls.target);
+  });
+
   /* ---- Building a design -------------------------------------------------- */
 
   function build(design, { inside = false, person = true } = {}) {

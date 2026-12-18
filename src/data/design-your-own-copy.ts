@@ -42,7 +42,8 @@ export const COPY = {
       title: "Colour",
       help: "Real colours from the range each finish comes in. Hand-painted and sprayed can be any colour: use the wheel at the end.",
       any: "Any colour",
-      note: "Colours on screen are approximate.",
+      // "Colours on screen are approximate" went (Denis, 18 Dec 2026: "Replace this with the
+      // colour name and code"): the line under the swatches now names the colour picked.
     },
     // 19 Nov 2026: three more door styles, two more handles and a handle
     // finish step (a founder: "Add more styles"). These lines, and the new
@@ -60,9 +61,10 @@ export const COPY = {
       help: "The metal finish of the handles, for the picture.",
     },
     // 19 Nov 2026, a founder's review comments on the preview; a copy agent's, against protocol v1.4.
+    // Its help line went (Denis, 18 Dec 2026: "Remove this").
     insideFinish: {
       title: "Inside finish",
-      help: "Chosen separately from the outside, and it moves the guide price.",
+      help: "",
     },
     // 19 Nov 2026: every part now moves the price (a founder). These three
     // help lines are a copy agent's, against protocol v1.4, like the rest.
@@ -74,6 +76,11 @@ export const COPY = {
     extras: {
       title: "Extras",
       help: "Each extra adds its own guide price to the figure, shown line by line under it.",
+      // A count in place of a tick box (Denis, 18 Dec 2026); a copy agent's words, against protocol v1.4.
+      mirrors: "Mirrors inside doors",
+      mirrorsHint: "At most one mirror per door.",
+      mirrorLess: "One fewer mirror",
+      mirrorMore: "One more mirror",
     },
     alcoveSize: {
       title: "Alcove sizes",
@@ -124,6 +131,29 @@ export const COPY = {
     // While a computer works out the picture's lighting (scene.mjs, photo.mjs); a copy agent's words.
     refining: "Refining the lighting in the picture: {n}%",
     note: "This picture is an illustration to help you decide. It is not a drawing to make from.",
+  },
+  // The builder on a phone (Denis, 18 Dec 2026: "let's try Nike version", after the research in
+  // F2F ops research/2026-12-18-ss-builder-mobile-layout): the page shows the picture, the price
+  // and one button; the button opens the builder full screen, one step at a time in a tray.
+  // A copy agent's words, against protocol v1.4.
+  builder: {
+    open: "Start designing",
+    reopen: "Edit design",
+    label: "Design builder",
+    done: "Done",
+    prev: "Previous step",
+    next: "Next step",
+    finish: "See price",
+    count: "Step {n} of {total}",
+    tabs: {
+      size: "Size",
+      walls: "Walls",
+      finish: "Finish",
+      colour: "Colour",
+      doors: "Doors",
+      inside: "Inside",
+      extras: "Extras",
+    },
   },
   // 19 Nov 2026: the figure is worked out part by part from his price list (a
   // founder), so every size has one; "parts" and "breakdown" are a copy agent's.

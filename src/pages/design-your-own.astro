@@ -99,6 +99,8 @@ const config = {
     copied: COPY.actions.copied,
     edit: COPY.project.edit,
     remove: COPY.project.remove,
+    // The builder on a phone (18 Dec 2026): the open button, the arrows and the tabs.
+    builder: COPY.builder,
   },
 };
 /* "<" escaped so nothing in the data can close the script element. */
@@ -156,11 +158,11 @@ const wardrobeNumbers = [
             </a>
           </div>
           <div class="dyo-tools">
-            <div class="dyo-seg" role="group" aria-label={`${COPY.view.threeD} / ${COPY.view.drawing}`}>
+            <div class="dyo-seg dyo-seg-mode" role="group" aria-label={`${COPY.view.threeD} / ${COPY.view.drawing}`}>
               <button type="button" data-dyo-mode="3d" aria-pressed="false">{COPY.view.threeD}</button>
               <button type="button" data-dyo-mode="drawing" aria-pressed="true">{COPY.view.drawing}</button>
             </div>
-            <div class="dyo-seg" role="group" aria-label={`${COPY.view.doorsClosed} / ${COPY.view.doorsOpen}`}>
+            <div class="dyo-seg dyo-seg-doors" role="group" aria-label={`${COPY.view.doorsClosed} / ${COPY.view.doorsOpen}`}>
               <button type="button" data-dyo-doors="closed" aria-pressed="true">{COPY.view.doorsClosed}</button>
               <button type="button" data-dyo-doors="open" aria-pressed="false">{COPY.view.doorsOpen}</button>
             </div>
@@ -169,12 +171,22 @@ const wardrobeNumbers = [
               <input type="checkbox" data-dyo-person />
               <span>{COPY.view.person}</span>
             </label>
+            <button type="button" class="dyo-done" data-dyo-done hidden>{COPY.builder.done}</button>
           </div>
+          {/* On a phone (ui.mjs, is-app): the one button that opens the builder full screen. */}
+          <button type="button" class="dyo-button dyo-build" data-dyo-build hidden>{COPY.builder.open}</button>
           <p class="dyo-note">{COPY.view.note}</p>
         </div>
 
-        <form class="dyo-controls" data-dyo-form novalidate>
-          <fieldset class="dyo-step">
+        <form class="dyo-controls" data-dyo-form novalidate aria-label={COPY.builder.label}>
+          {/* The builder on a phone (Denis, 18 Dec 2026, "let's try Nike version"): while it is open
+              this form is the tray under the picture, one group of steps at a time. The tabs and the
+              row with the price and the arrows show only then (ui.mjs, CSS .is-building). */}
+          <div class="dyo-tray-head" data-dyo-tray hidden>
+            <div class="dyo-tabs" data-dyo-tabs></div>
+          </div>
+          <div class="dyo-steps" data-dyo-steps>
+          <fieldset class="dyo-step" data-dyo-group="size">
             <legend>{COPY.units.heading}</legend>
             <div class="dyo-units">
               <label class="dyo-card">
@@ -194,7 +206,7 @@ const wardrobeNumbers = [
             </div>
           </fieldset>
 
-          <fieldset class="dyo-step" data-dyo-for="wardrobe">
+          <fieldset class="dyo-step" data-dyo-for="wardrobe" data-dyo-group="size">
             <legend>{COPY.steps.size.title}</legend>
             <p class="dyo-help">{COPY.steps.size.help}</p>
             <div class="dyo-numbers">
@@ -211,7 +223,7 @@ const wardrobeNumbers = [
             {wardrobeNumbers.map((f) => <p class="dyo-range" data-dyo-range={f.name} role="alert" hidden></p>)}
           </fieldset>
 
-          <fieldset class="dyo-step" data-dyo-for="wardrobe">
+          <fieldset class="dyo-step" data-dyo-for="wardrobe" data-dyo-group="walls">
             <legend>{COPY.steps.walls.title}</legend>
             <p class="dyo-help">{COPY.steps.walls.help}</p>
             <div class="dyo-chips">
@@ -224,7 +236,7 @@ const wardrobeNumbers = [
             </div>
           </fieldset>
 
-          <fieldset class="dyo-step" data-dyo-for="alcove" hidden>
+          <fieldset class="dyo-step" data-dyo-for="alcove" data-dyo-group="size" hidden>
             <legend>{COPY.steps.alcoveSize.title}</legend>
             <p class="dyo-help">{COPY.steps.alcoveSize.help}</p>
             <div class="dyo-chips">
@@ -278,7 +290,7 @@ const wardrobeNumbers = [
             {["wl", "wr", "ad", "ah", "breast"].map((name) => <p class="dyo-range" data-dyo-range={name} role="alert" hidden></p>)}
           </fieldset>
 
-          <fieldset class="dyo-step" data-dyo-for="alcove" hidden>
+          <fieldset class="dyo-step" data-dyo-for="alcove" data-dyo-group="size" hidden>
             <legend>{COPY.steps.alcoveUnit.title}</legend>
             <p class="dyo-help">{COPY.steps.alcoveUnit.help}</p>
             <div class="dyo-numbers">
@@ -299,7 +311,7 @@ const wardrobeNumbers = [
             {["base", "shelves"].map((name) => <p class="dyo-range" data-dyo-range={name} role="alert" hidden></p>)}
           </fieldset>
 
-          <fieldset class="dyo-step">
+          <fieldset class="dyo-step" data-dyo-group="finish">
             <legend>{COPY.steps.finish.title}</legend>
             <p class="dyo-help">{COPY.steps.finish.help}</p>
             <div class="dyo-rows">
@@ -315,8 +327,8 @@ const wardrobeNumbers = [
             </div>
           </fieldset>
 
-          <fieldset class="dyo-step">
-            <legend>{COPY.steps.colour.title}: <span class="dyo-legend-value" data-dyo-colour-name>{colourLabel(colourOf(first))}</span></legend>
+          <fieldset class="dyo-step" data-dyo-group="colour">
+            <legend>{COPY.steps.colour.title}</legend>
             <p class="dyo-help">{COPY.steps.colour.help}</p>
             {/* 18 Dec 2026 (Denis): real colours from each finish's own range, and for the two
                 painted finishes a wheel for any colour at all (model.mjs COLOURS, ANY_COLOUR). */}
@@ -337,10 +349,11 @@ const wardrobeNumbers = [
                 )}
               </div>
             ))}
-            <p class="dyo-help dyo-help-after">{COPY.steps.colour.note}</p>
+            {/* The colour picked, by name and code (Denis, 18 Dec 2026: in place of "Colours on screen are approximate"). */}
+            <p class="dyo-colour-name" data-dyo-colour-name aria-live="polite">{colourLabel(colourOf(first))}</p>
           </fieldset>
 
-          <fieldset class="dyo-step">
+          <fieldset class="dyo-step" data-dyo-group="doors">
             <legend>{COPY.steps.doors.title}</legend>
             {COPY.steps.doors.help && <p class="dyo-help">{COPY.steps.doors.help}</p>}
             <div class="dyo-chips">
@@ -353,7 +366,7 @@ const wardrobeNumbers = [
             </div>
           </fieldset>
 
-          <fieldset class="dyo-step">
+          <fieldset class="dyo-step" data-dyo-group="doors">
             <legend>{COPY.steps.handles.title}</legend>
             {COPY.steps.handles.help && <p class="dyo-help">{COPY.steps.handles.help}</p>}
             <div class="dyo-chips">
@@ -367,7 +380,7 @@ const wardrobeNumbers = [
           </fieldset>
 
           {/* Hidden while a handle with no metal is chosen: push to open, routed pulls (ui.mjs showPanels). */}
-          <fieldset class="dyo-step" data-dyo-handle-finish hidden={NO_METAL.has(first.handle)}>
+          <fieldset class="dyo-step" data-dyo-handle-finish data-dyo-group="doors" hidden={NO_METAL.has(first.handle)}>
             <legend>{COPY.steps.handleFinish.title}</legend>
             {COPY.steps.handleFinish.help && <p class="dyo-help">{COPY.steps.handleFinish.help}</p>}
             <div class="dyo-chips">
@@ -381,7 +394,7 @@ const wardrobeNumbers = [
           </fieldset>
 
           {/* The inside, finished apart from the outside (a founder's review, 19 Nov 2026). */}
-          <fieldset class="dyo-step">
+          <fieldset class="dyo-step" data-dyo-group="inside">
             <legend>{COPY.steps.insideFinish.title}</legend>
             {COPY.steps.insideFinish.help && <p class="dyo-help">{COPY.steps.insideFinish.help}</p>}
             <div class="dyo-chips">
@@ -394,7 +407,7 @@ const wardrobeNumbers = [
             </div>
           </fieldset>
 
-          <fieldset class="dyo-step" data-dyo-for="wardrobe">
+          <fieldset class="dyo-step" data-dyo-for="wardrobe" data-dyo-group="inside">
             <legend>{COPY.steps.inside.title}</legend>
             <p class="dyo-help">{COPY.steps.inside.help}</p>
             <div class="dyo-selects" data-dyo-inside>
@@ -409,11 +422,25 @@ const wardrobeNumbers = [
             </div>
           </fieldset>
 
-          <fieldset class="dyo-step">
+          <fieldset class="dyo-step" data-dyo-group="extras">
             <legend>{COPY.steps.extras.title}</legend>
             <p class="dyo-help">{COPY.steps.extras.help}</p>
             <div class="dyo-ticks" data-dyo-for="wardrobe">
-              {EXTRAS.wardrobe.map((x) => (
+              {EXTRAS.wardrobe.map((x) => x.id === "mirror" ? (
+                /* Mirrors inside doors: a count, one a door at most (Denis, 18 Dec 2026), not a tick. */
+                <div class="dyo-counter" role="group" aria-labelledby="dyo-mirrors-label">
+                  <span class="dyo-counter-text">
+                    <span id="dyo-mirrors-label">{COPY.steps.extras.mirrors}</span>
+                    <span class="dyo-counter-hint">{COPY.steps.extras.mirrorsHint}</span>
+                  </span>
+                  <span class="dyo-counter-box">
+                    <button type="button" data-dyo-mirror="-1" aria-label={COPY.steps.extras.mirrorLess} disabled={!first.mirrors}><span aria-hidden="true">&minus;</span></button>
+                    <output data-dyo-mirror-count aria-live="polite">{first.mirrors || 0}</output>
+                    <button type="button" data-dyo-mirror="1" aria-label={COPY.steps.extras.mirrorMore}><span aria-hidden="true">+</span></button>
+                    <input type="hidden" name="mirrors" value={first.mirrors || 0} />
+                  </span>
+                </div>
+              ) : (
                 <label class="dyo-tick">
                   <input type="checkbox" name="dyo-extra-wardrobe" value={x.id} checked={first.extras.includes(x.id)} />
                   <span>{x.label}</span>
@@ -429,6 +456,19 @@ const wardrobeNumbers = [
               ))}
             </div>
           </fieldset>
+          </div>
+
+          {/* The tray's foot on a phone: the guide price, then back and next. */}
+          <div class="dyo-tray-foot" data-dyo-tray hidden>
+            <p class="dyo-tray-price">
+              <span class="dyo-chip-label">{COPY.price.label}</span>
+              <span class="dyo-tray-figure" data-dyo-figure>{figure(firstPrice.from)}</span>
+            </p>
+            <div class="dyo-arrows">
+              <button type="button" class="dyo-arrow" data-dyo-prev aria-label={COPY.builder.prev}><span aria-hidden="true">&larr;</span></button>
+              <button type="button" class="dyo-arrow dyo-arrow-next" data-dyo-next aria-label={COPY.builder.next}><span aria-hidden="true">&rarr;</span></button>
+            </div>
+          </div>
 
           <div class="dyo-price" id="dyo-price" data-dyo-price>
             <p class="dyo-price-label">{COPY.price.label}</p>
@@ -673,10 +713,10 @@ const wardrobeNumbers = [
 
   .dyo-controls { min-width: 0; }
   .dyo-step { margin: 0; padding: var(--space-10) 0 var(--space-12); border: 0; border-top: var(--rule-hair); min-width: 0; }
-  .dyo-controls > .dyo-step:first-child { border-top: 0; padding-top: 0; }
+  .dyo-steps > .dyo-step:first-child { border-top: 0; padding-top: 0; }
   .dyo-step-plain { border-top: 0; padding-top: 0; }
   .dyo-step legend { padding: 0; }
-  .dyo-legend-value { color: var(--char); }
+  .dyo-colour-name { margin: var(--space-6) 0 0; font-size: var(--type-body-sm); line-height: 1.45; color: var(--char); }
   .dyo-help { margin: var(--space-4) 0 var(--space-8); max-width: var(--measure-tight); font-size: var(--type-body-sm); line-height: 1.5; color: var(--text-quiet); }
   .dyo-help-after { margin: var(--space-6) 0 0; }
   .dyo-range { margin: var(--space-5) 0 0; font-size: var(--type-body-sm); color: var(--error); }
@@ -821,6 +861,115 @@ const wardrobeNumbers = [
   .dyo-how h3 { margin: var(--space-5) 0 var(--space-5); font-family: var(--font-serif-display); font-weight: var(--weight-regular); font-size: var(--type-serif-md); line-height: 1.25; }
   .dyo-how p { margin: 0; font-size: var(--type-body-sm); line-height: var(--lh-body); color: var(--text-quiet); }
   .dyo-faqs { margin-top: var(--space-8); border-bottom: var(--rule-hair); }
+
+  /* Mirrors inside doors: a count with minus and plus (Denis, 18 Dec 2026). */
+  .dyo-counter { display: flex; align-items: center; justify-content: space-between; gap: var(--space-6); min-height: 48px; font-size: var(--type-body-sm); }
+  .dyo-counter-text { display: flex; flex-direction: column; gap: 2px; }
+  .dyo-counter-hint { color: var(--ink-soft); font-size: var(--type-note); line-height: 1.35; }
+  .dyo-counter-box { display: inline-flex; align-items: center; flex: none; border: var(--rule-structure); }
+  .dyo-counter-box button {
+    width: 44px; height: 44px; padding: 0; font-size: 22px; line-height: 1; color: var(--char);
+    background: var(--paper); border: 0; cursor: pointer;
+  }
+  .dyo-counter-box button:disabled { color: var(--ink-faint); cursor: default; }
+  .dyo-counter-box button:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+  .dyo-counter-box output { min-width: 32px; text-align: center; font-family: var(--font-mono); font-size: var(--type-mono-md); border-inline: var(--rule-hair); line-height: 44px; }
+
+  /* ---- The builder on a phone (Denis, 18 Dec 2026: "let's try Nike version") ----------------
+     F2F ops research/2026-12-18-ss-builder-mobile-layout. ui.mjs puts .is-app on the section
+     on a phone with scripts on: the page then shows the picture, one button and the price, and
+     the button opens the builder full screen (the larger view's dialog, .is-build): the picture
+     on top, this form under it as a tray, one group of steps at a time. With no script, or a
+     browser with no dialog, the page stays the long form. A computer never gets any of it. */
+  .dyo.is-app .dyo-stage { display: block; }
+  .dyo.is-app .dyo-frame { position: relative; top: auto; }
+  .dyo.is-app .dyo-under { margin-top: var(--space-4); }
+  .dyo.is-app .dyo-tools, .dyo.is-app .dyo-under + .dyo-tools { margin-top: var(--space-5); }
+  .dyo.is-app [data-dyo-enlarge], .dyo.is-app .dyo-chip { display: none !important; }
+  .dyo.is-app .dyo-steps { display: none; }
+  .dyo-build { width: 100%; margin-top: var(--space-9); }
+  .dyo.is-app .dyo-price { margin-top: 0; scroll-margin-top: calc(var(--dyo-top, 82px) + 8px); }
+
+  .dyo-focus.is-build[open] {
+    display: flex; flex-direction: column;
+    width: 100vw; height: 100vh; height: var(--dyo-vvh, 100dvh);
+    padding: 0; background: var(--paper); overflow: hidden;
+  }
+  .dyo-focus.is-build::backdrop { background: var(--paper); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .dyo-focus.is-build .dyo-stage { flex: 1 1 auto; min-height: 0; height: auto; gap: 0; display: flex; flex-direction: column; }
+  /* Specific enough to beat the page's own spacing for the row (.dyo.is-app .dyo-under + .dyo-tools). */
+  .dyo.is-app .dyo-focus.is-build .dyo-tools {
+    order: -1; flex: none; flex-wrap: nowrap; justify-content: space-between; align-items: center;
+    padding: max(8px, env(safe-area-inset-top)) 12px 8px; margin: 0;
+  }
+  .dyo-focus.is-build .dyo-seg-mode, .dyo-focus.is-build [data-dyo-3d-only] { display: none !important; }
+  .dyo-focus.is-build .dyo-frame { flex: 1 1 auto; min-height: 0; border-inline: 0; box-shadow: none; }
+  .dyo-focus.is-build .dyo-under, .dyo-focus.is-build .dyo-note, .dyo-focus.is-build .dyo-build, .dyo-focus.is-build .dyo-close { display: none !important; }
+  .dyo-done {
+    min-height: 40px; padding: 0 var(--space-9); margin-left: auto;
+    font-family: var(--font-mono); font-size: var(--type-mono); letter-spacing: var(--ls-mono); text-transform: uppercase;
+    color: var(--text-on-accent); background: var(--surface-accent); border: 1px solid var(--surface-accent); cursor: pointer;
+  }
+  .dyo-done:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+
+  /* The tray: tabs, one group of steps (its own scroll), then the price and the arrows. Never
+     more than about half the screen, so the picture keeps the rest (the research: Lightroom's
+     tray covering a third of a photo was the complaint). */
+  .dyo-focus.is-build .dyo-controls {
+    flex: none; display: flex; flex-direction: column; max-height: 46%;
+    background: var(--paper); border-top: var(--rule-structure);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .dyo-tray-head { flex: none; border-bottom: var(--rule-hair); }
+  .dyo-tabs { display: flex; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; padding: 0 var(--space-4); }
+  .dyo-tabs::-webkit-scrollbar { display: none; }
+  .dyo-tab {
+    flex: none; scroll-snap-align: center; min-height: 44px; padding: 0 var(--space-6);
+    font-family: var(--font-mono); font-size: var(--type-mono); letter-spacing: var(--ls-mono); text-transform: uppercase;
+    color: var(--ink-soft); background: none; border: 0; border-bottom: 2px solid transparent; cursor: pointer;
+  }
+  .dyo-tab[aria-current="step"] { color: var(--char); border-bottom-color: var(--char); }
+  .dyo-tab:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+  .dyo.is-app .dyo-focus.is-build .dyo-steps {
+    display: block; flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+    padding: var(--space-6) var(--space-8) var(--space-4);
+  }
+  .dyo-focus.is-build .dyo-step { display: none; padding: 0 0 var(--space-8); border-top: 0; }
+  .dyo-focus.is-build .dyo-step.is-current { display: block; }
+  .dyo-focus.is-build .dyo-step legend { margin-bottom: var(--space-4); }
+  .dyo-focus.is-build .dyo-help:not(.dyo-help-after) { display: none; }
+  .dyo-focus.is-build .dyo-price { display: none; }
+  /* One sideways row of choices, as Nike's tray (the research: a sideways row of swatches tested best). */
+  .dyo-focus.is-build .dyo-chips, .dyo-focus.is-build .dyo-swatches {
+    flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x mandatory;
+    margin-inline: calc(-1 * var(--space-8)); padding: 5px var(--space-8); scroll-padding-inline: var(--space-8);
+  }
+  .dyo-focus.is-build .dyo-chips::-webkit-scrollbar, .dyo-focus.is-build .dyo-swatches::-webkit-scrollbar { display: none; }
+  .dyo-focus.is-build .dyo-chipbox, .dyo-focus.is-build .dyo-swatch { flex: none; scroll-snap-align: start; }
+  .dyo-focus.is-build .dyo-chipbox span { white-space: nowrap; }
+  .dyo-focus.is-build .dyo-rows { grid-template-columns: 1fr 1fr; gap: var(--space-4); }
+  .dyo-focus.is-build .dyo-row-box { flex-direction: column; align-items: flex-start; gap: 2px; padding: var(--space-5) var(--space-6); }
+  .dyo-focus.is-build .dyo-row-name { font-size: var(--type-body-sm); }
+  .dyo-focus.is-build .dyo-card-box { padding: var(--space-6) var(--space-7); }
+  .dyo-focus.is-build .dyo-units { margin-top: 0; }
+  .dyo-focus.is-build .dyo-colour-name { margin-top: var(--space-3); }
+
+  .dyo-tray-foot {
+    flex: none; display: flex; align-items: center; justify-content: space-between; gap: var(--space-6);
+    padding: var(--space-4) var(--space-8); border-top: var(--rule-hair);
+  }
+  .dyo-tray-price { display: flex; flex-direction: column; gap: 1px; margin: 0; min-width: 0; }
+  .dyo-tray-figure { font-family: var(--font-serif-display); font-size: 20px; line-height: 1.15; white-space: nowrap; }
+  .dyo-tray-figure.is-quoted { font-size: 16px; }
+  .dyo-arrows { display: flex; gap: var(--space-4); flex: none; }
+  .dyo-arrow {
+    min-width: 48px; height: 48px; padding: 0 var(--space-6); font-size: 20px; line-height: 1;
+    color: var(--char); background: var(--paper); border: var(--rule-structure); cursor: pointer;
+  }
+  .dyo-arrow-next { color: var(--text-on-accent); background: var(--surface-accent); border-color: var(--surface-accent); }
+  .dyo-arrow-next.is-finish { font-family: var(--font-mono); font-size: var(--type-mono); letter-spacing: var(--ls-mono); text-transform: uppercase; }
+  .dyo-arrow:disabled { color: var(--ink-faint); background: transparent; border-color: var(--hair); cursor: default; }
+  .dyo-arrow:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 
   @media (prefers-reduced-motion: no-preference) {
     .dyo-button, .dyo-seg button, .dyo-tool, .dyo-card-box, .dyo-chipbox span, .dyo-row-box { transition: background-color 0.15s ease, color 0.15s ease; }
