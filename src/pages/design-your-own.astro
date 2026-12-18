@@ -759,7 +759,9 @@ const wardrobeNumbers = [
   .dyo-tick-inline { min-height: 40px; }
   .dyo-tick-from { color: var(--ink-soft); }
 
-  .dyo-price { margin-top: var(--space-6); padding-top: var(--space-10); border-top: var(--rule-structure); }
+  /* The price tab jumps here: clear of the site's header, and on a phone of the picture stuck under it. */
+  .dyo-price { margin-top: var(--space-6); padding-top: var(--space-10); border-top: var(--rule-structure); scroll-margin-top: calc(var(--dyo-top, 82px) + min(38vh, 300px) + 16px); }
+  @media (min-width: 940px) { .dyo-price { scroll-margin-top: calc(var(--dyo-top, 96px) + 8px); } }
   .dyo-price-label { margin: 0; }
   .dyo-price-figure { margin: var(--space-3) 0 var(--space-6); font-family: var(--font-serif-display); font-size: var(--type-display-5); line-height: var(--lh-display-5); }
   .dyo-price-figure.is-quoted { font-size: var(--type-serif-lg); }

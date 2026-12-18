@@ -83,6 +83,7 @@ export function initBuilder(root) {
   let project = loadProject();
   /** Per finish, the colour picked on the wheel while it is the one in use (hand-painted, sprayed). */
   const ownColour = {};
+  let wheelFrame = 0;
 
   function loadProject() {
     try {
@@ -296,8 +297,14 @@ export function initBuilder(root) {
     const el = e.target;
     if (el.matches?.('input[type="number"]')) rangeNote(el);
     // A colour from the wheel becomes this finish's colour; one from the list puts it aside.
-    if (el.dataset?.dyoCustom !== undefined) ownColour[Number(el.dataset.dyoCustom)] = el.value.toUpperCase();
-    else if (/^dyo-colour-\d$/.test(el.name || "")) ownColour[Number(el.name.slice(-1))] = "";
+    // While the wheel is dragged it fires on every move: the picture follows once a frame.
+    if (el.dataset?.dyoCustom !== undefined) {
+      ownColour[Number(el.dataset.dyoCustom)] = el.value.toUpperCase();
+      askAnother(false);
+      if (!wheelFrame) wheelFrame = requestAnimationFrame(() => { wheelFrame = 0; refresh(); });
+      return;
+    }
+    if (/^dyo-colour-\d$/.test(el.name || "")) ownColour[Number(el.name.slice(-1))] = "";
     askAnother(false); // any change answers the "design another?" question
     // Everything a wardrobe extra adds is inside it: open the doors so the visitor sees it
     // (a founder's review, 19 Nov 2026: "nothing happens when i press it").
@@ -339,7 +346,17 @@ export function initBuilder(root) {
     status.hidden = !text;
   }
   /** What to do with the picture, under it (18 Dec 2026: no longer on it): on the page, or in the larger view. */
-  const hint = () => (focusOn ? (mode === "3d" ? copy.dragLarge : "") : (mode === "3d" ? copy.drag : copy.tapLarge));
+  const hint = () => {
+    if (focusOn) return mode === "3d" ? copy.dragLarge : "";
+    // A browser with no native dialog has no larger view, so nothing to tap for (only very old ones).
+    if (!canFocus) return "";
+    return mode === "3d" ? copy.drag : copy.tapLarge;
+  };
+  /** The hint, unless the line is saying something that matters more (loading, no 3D, refining). */
+  const showHint = () => {
+    const now = status.textContent;
+    if (!now || [copy.drag, copy.tapLarge, copy.dragLarge].includes(now)) setStatus(hint());
+  };
 
   function setMode(next) {
     mode = next === "3d" && view ? "3d" : "drawing";
@@ -366,13 +383,18 @@ export function initBuilder(root) {
   const focusBox = $(root, "[data-dyo-focus]");
   const closeButton = $(root, "[data-dyo-close]");
   const picture = $(root, "[data-dyo-picture]");
+  const canFocus = Boolean(focusBox && typeof focusBox.showModal === "function");
+  if (!canFocus) {
+    for (const el of $$(root, "[data-dyo-enlarge]")) el.hidden = true;
+    picture.style.cursor = "default";
+  }
   let focusOn = false;
   let holder = null;
   let opener = null;
   let scrollY = 0;
 
   function openFocus(from) {
-    if (focusOn || !focusBox || typeof focusBox.showModal !== "function") return;
+    if (focusOn || !canFocus) return;
     focusOn = true;
     opener = from || $(root, "[data-dyo-enlarge]");
     scrollY = window.scrollY;
@@ -390,7 +412,7 @@ export function initBuilder(root) {
     closeButton.focus({ preventScroll: true });
     root.classList.remove("is-chip-shown");
     if (view) view.setFocus(true);
-    setStatus(hint());
+    showHint();
   }
 
   function closeFocus() {
@@ -405,7 +427,7 @@ export function initBuilder(root) {
     holder = null;
     window.scrollTo({ top: scrollY, behavior: "instant" });
     if (view) view.setFocus(false);
-    setStatus(hint());
+    showHint();
     opener?.focus({ preventScroll: true });
     queueChip();
   });

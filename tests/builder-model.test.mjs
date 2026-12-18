@@ -277,6 +277,13 @@ test("every option has words for the page and for the enquiry", () => {
   }
   // Veneer is always shown with its grain.
   for (const c of COLOURS[3]) assert.equal(c.grain, true, c.name);
+  // One paint colour looks the same on every finish it is offered for.
+  const seen = new Map();
+  for (const c of COLOURS.flat()) {
+    const key = `${c.maker} ${c.code} ${c.name}`;
+    if (seen.has(key)) assert.equal(c.hex, seen.get(key), key);
+    else seen.set(key, c.hex);
+  }
   const d = describe(DEFAULTS.wardrobe);
   assert.equal(d.doors, 4);
   assert.deepEqual(d.sections, [2, 2]);

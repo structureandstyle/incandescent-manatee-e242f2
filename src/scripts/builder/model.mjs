@@ -199,10 +199,10 @@ export const COLOURS = [
     { name: "Quartz Grey", maker: "RAL", code: "7039", hex: "#6D6B64" },
     { name: "Black Grey", maker: "RAL", code: "7021", hex: "#2E3236" },
     { name: "Jet Black", maker: "RAL", code: "9005", hex: "#151619" },
-    { name: "Cornforth White", maker: "Farrow & Ball", code: "No. 228", hex: "#D1CBC3" },
+    { name: "Cornforth White", maker: "Farrow & Ball", code: "No. 228", hex: "#CFCBC4" },
     { name: "Pavilion Gray", maker: "Farrow & Ball", code: "No. 242", hex: "#C8C3BC" },
     { name: "Railings", maker: "Farrow & Ball", code: "No. 31", hex: "#45484B" },
-    { name: "Hague Blue", maker: "Farrow & Ball", code: "No. 30", hex: "#3D4E57" },
+    { name: "Hague Blue", maker: "Farrow & Ball", code: "No. 30", hex: "#3F4D57" },
     { name: "Obsidian Green", maker: "Little Greene", code: "No. 216", hex: "#3A413E" },
   ],
   // Oak veneer, stained and lacquered (Rubio Monocoat Oil Plus 2C, as it looks on oak)

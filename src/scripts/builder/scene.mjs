@@ -46,6 +46,8 @@ import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js"
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { COLOURS, DOORS, EXTRAS, HANDLES, HANDLE_FINISHES, INSIDES, INSIDE_FINISHES, colourOf, describe, normalise } from "./model.mjs";
 
+/** Every colour on the page's own lists; anything else came from the wheel. */
+const LIST_HEXES = new Set(COLOURS.flat().map((c) => c.hex));
 const MM = 0.001;
 const T = 0.018; // carcass board
 const PLINTH = 0.1;
@@ -1917,6 +1919,14 @@ export function createView(canvas, { onLost, onRestored, onPhoto } = {}) {
         if (!usedWood.has(key)) { wood.map?.dispose(); wood.dispose(); woodMats.delete(key); }
       }
     }
+    // Colours from the wheel (18 Dec 2026) each make materials of their own: let go of any that
+    // are no longer on the design, so dragging round the wheel does not pile them up. A colour
+    // from the lists stays, as before.
+    const current = colourOf(state.design).hex;
+    for (const [key, m] of materials) {
+      const hex = /^(?:finish|slot)-\d-(#[0-9A-F]{6})/.exec(key)?.[1];
+      if (hex && hex !== current && !LIST_HEXES.has(hex)) { m.dispose(); materials.delete(key); }
+    }
     state.lit = built.lit;
     state.strips = built.strips;
     sceneVersion++;
@@ -1954,7 +1964,9 @@ export function createView(canvas, { onLost, onRestored, onPhoto } = {}) {
   const pointer = new THREE.Vector2();
   function zoomOn(clientX, clientY) {
     if (!group || !state.bounds) return;
-    if (fit && camera.position.distanceTo(controls.target) < fit.dist * 0.8) { reset(); return; }
+    // Only once in as close as a double tap takes it (three steps of 0.85, about 0.61): a little
+    // pinch or wheel first still lets a double tap go in on a spot.
+    if (fit && camera.position.distanceTo(controls.target) < fit.dist * 0.66) { reset(); return; }
     const r = canvas.getBoundingClientRect();
     pointer.set(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(pointer, camera);
@@ -1974,7 +1986,11 @@ export function createView(canvas, { onLost, onRestored, onPhoto } = {}) {
   let lastPointer = "mouse";
   let lastTap = { at: 0, x: 0, y: 0 };
   const onPointerDown = (e) => { lastPointer = e.pointerType; };
-  const onDoubleClick = (e) => { if (focused && lastPointer !== "touch") zoomOn(e.clientX, e.clientY); };
+  // Not the second click of the double click that opened the larger view in the first place.
+  let focusedAt = 0;
+  const onDoubleClick = (e) => {
+    if (focused && lastPointer !== "touch" && performance.now() - focusedAt > 450) zoomOn(e.clientX, e.clientY);
+  };
   const onPointerUp = (e) => {
     if (!focused || e.pointerType !== "touch") return;
     const now = performance.now();
@@ -2023,6 +2039,7 @@ export function createView(canvas, { onLost, onRestored, onPhoto } = {}) {
    */
   function setFocus(on) {
     focused = !!on;
+    if (focused) focusedAt = performance.now();
     controls.enableZoom = focused;
     canvas.style.touchAction = focused ? "none" : "pan-y";
     lastTap = { at: 0, x: 0, y: 0 };
