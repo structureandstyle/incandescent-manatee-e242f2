@@ -9,7 +9,7 @@
  * Returns SVG markup as a string. No page and no library, so the tests run it.
  * Sizes are millimetres: one unit in the drawing is one millimetre on the wall.
  */
-import { MIDRAIL_OVER_MM, WALL_FILLER_MM, accessoryPlaces, colourOf, describe } from "./model.mjs";
+import { MIDRAIL_OVER_MM, WALL_FILLER_MM, accessoryPlaces, colourOf, describe, doorCounts } from "./model.mjs";
 
 const INK = "#221D18";
 const PLINTH = 100;
@@ -28,14 +28,16 @@ const METAL = { brass: "#B08D57", black: "#1F1E1D", chrome: "#BFC3C7" };
  * tongue and groove lines about every 100mm or reeds about every 26mm; its
  * handle, in the metal chosen.
  */
-function door(s, x, y, w, h, fill, handleSide, handleY) {
+function door(s, x, y, w, h, fill, handleSide, handleY, midrail) {
   let out = rect(x, y, w, h, `fill="${fill}" stroke="${INK}" stroke-width="6"`);
   if (s.door === "shaker" || s.door === "slim") {
     const f = s.door === "slim" ? Math.min(45, w * 0.12) : Math.min(75, w * 0.22);
     const panel = `fill="none" stroke="${INK}" stroke-width="4" opacity=".55"`;
-    if (h > MIDRAIL_OVER_MM) {
+    // The priced door is 3mm shorter than the drawn one (its reveals): with no price book handed in,
+    // MIDRAIL_OVER_MM on that height, as the price book's MIDRAIL_OVER is read.
+    if (midrail ?? h - 3 > MIDRAIL_OVER_MM) {
       // A tall door's mid rail, the small panel below it, as in the 3D view (scene.mjs MID_RAIL), on
-      // the doors the price gives one (model.mjs MIDRAIL_OVER_MM, the price book's MIDRAIL_OVER).
+      // the doors the price gives one (doorCounts).
       const rail = y + h - h * 0.34;
       out += rect(x + f, y + f, w - 2 * f, rail - f / 2 - y - f, panel);
       out += rect(x + f, rail + f / 2, w - 2 * f, y + h - f - rail - f / 2, panel);
@@ -99,8 +101,10 @@ function measure(x1, y1, x2, y2, label, size) {
  * @param {object} design  any design; it is normalised first.
  * @param {{ open?: boolean }} [options]  open: doors off, the inside shown.
  */
-export function elevationSvg(design, { open = false } = {}) {
+export function elevationSvg(design, { open = false, prices = null } = {}) {
   const s = describe(design);
+  // Each section's or alcove's doors as the price has them (a midrail or not), with a price book.
+  const priced = doorCounts(design, prices);
   const fill = colourOf(s).hex;
   // The inside, open, in its own finish (chosen apart from the outside).
   const insideFill = { oakeffect: "#C8A77C", oak: "#C19A66", match: fill }[s.insideFinish] ?? "#E9E3D6";
@@ -131,12 +135,12 @@ export function elevationSvg(design, { open = false } = {}) {
     if (!open) {
       let i = 0;
       const handleY = bottom - Math.min(1050, (bottom - top) * 0.48);
-      for (const count of s.sections) {
+      s.sections.forEach((count, si) => {
         for (let k = 0; k < count; k++, i++) {
           const side = count === 2 ? (k === 0 ? "right" : "left") : "left";
-          body += door(s, mL + i * dw, top, dw, bottom - top, fill, side, handleY);
+          body += door(s, mL + i * dw, top, dw, bottom - top, fill, side, handleY, priced?.[si]?.midrail);
         }
-      }
+      });
     } else {
       body += rect(mL, top, iw, bottom - top, `fill="${insideFill}" stroke="${INK}" stroke-width="6"`);
       // The jewellery drawer at waist height, in the section the price and the 3D view put it in (accessoryPlaces).
@@ -193,7 +197,7 @@ export function elevationSvg(design, { open = false } = {}) {
     body += rect(fx - 140, H - fh - 120, fw + 280, fh + 120, `fill="#E2DCCD" stroke="${INK}" stroke-width="4"`);
     body += rect(fx, H - fh, fw, fh, `fill="${INK}" opacity=".85"`);
     body += rect(fx - 220, H - fh - 165, fw + 440, 45, `fill="#E2DCCD" stroke="${INK}" stroke-width="4"`);
-    const unit = (x0, aw) => {
+    const unit = (x0, aw, which) => {
       let o = "";
       const baseTop = H - s.base;
       o += rect(x0, baseTop, aw, 25, `fill="${fill}" stroke="${INK}" stroke-width="4"`);
@@ -206,8 +210,8 @@ export function elevationSvg(design, { open = false } = {}) {
       }
       const dh = H - PLINTH - dTop, dw = (aw - 40) / 2;
       if (!open) {
-        o += door(s, x0 + 20, dTop, dw, dh, fill, "right", dTop + 120);
-        o += door(s, x0 + 20 + dw, dTop, dw, dh, fill, "left", dTop + 120);
+        o += door(s, x0 + 20, dTop, dw, dh, fill, "right", dTop + 120, priced?.[which]?.midrail);
+        o += door(s, x0 + 20 + dw, dTop, dw, dh, fill, "left", dTop + 120, priced?.[which]?.midrail);
       } else {
         o += rect(x0 + 20, dTop, aw - 40, dh, `fill="${insideFill}" stroke="${INK}" stroke-width="6"`) + line(x0 + 20, dTop + dh / 2, x0 + aw - 20, dTop + dh / 2, `stroke="${INK}" stroke-width="6"`);
       }
@@ -215,8 +219,8 @@ export function elevationSvg(design, { open = false } = {}) {
       for (let k = 1; k <= s.shelves; k++) o += rect(x0, baseTop - step * k, aw, 30, `fill="${fill}" stroke="${INK}" stroke-width="4"`);
       return o;
     };
-    body += unit(0, widths[0]);
-    if (s.count === 2) body += unit(bx + s.breast, widths[1]);
+    body += unit(0, widths[0], 0);
+    if (s.count === 2) body += unit(bx + s.breast, widths[1], 1);
     body += measure(0, H + 150, widths[0], H + 150, `${s.wl} mm`, letter());
     if (s.count === 2) body += measure(bx + s.breast, H + 150, W, H + 150, `${s.wr} mm`, letter());
     body += measure(-150, 0, -150, H, `${s.h} mm`, letter());

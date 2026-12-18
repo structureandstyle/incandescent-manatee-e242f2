@@ -53,7 +53,7 @@ export function prepare(book) {
   const items = new Map(book.items.map((x) => {
     const pack = x.kasparPack ?? x.pack;
     const each = pack ? (own(x, "price") * (x.noVat ? 1 : vat)) / pack : 0;
-    return [x.code, { each, pack, coverage: x.kasparCoverage ?? x.coverage }];
+    return [x.code, { each, pack, coverage: x.kasparCoverage ?? x.coverage, watts: x.watts }];
   }));
   const labour = book.labour.map((l) => ({ code: l.code, per: l.per, where: l.where, hours: own(l, "hours"), qty: l.qty }));
   return { R, vat, boards, edging, items, labour, runnerLengths: book.runnerLengths, builder: book.builder };
@@ -273,30 +273,42 @@ export function counts(units, parts, P) {
     CNT_JOINS: live.reduce((s, u) => s + (Number(u.joins) || 0) * u.qty, 0),
     AREA_HAND_UNPRIMED: sumBy(parts, "finishM2", (r) => r.finish === "Hand paint" && !r.primed),
     AREA_SPRAY_OUT_SHAPED: sumBy(parts, "finishM2", (r) => r.finish === "Spray outsourced" && r.part === "Door" && SHAPED.has(r.style)),
+    AREA_SPRAY_OUT_FLUTED: sumBy(parts, "finishM2", (r) => r.finish === "Spray outsourced" && r.part === "Door" && r.style === "Fluted"),
+    // Each lit run's strip, for sizing its own driver (a run: a wardrobe section, or an alcove's shelves).
+    // One run a lit row: ledM is the row's total (an alcove's shelves are wired as one run).
+    LED_RUN_M: live.filter((u) => Number(u.ledM) > 0).map((u) => Number(u.ledM)),
   };
 }
 
-/** Door styles a sprayer charges the shaped rate for (SPRAY_OUT_SHAPED). */
+/** Door styles a sprayer charges the shaped rate for (SPRAY_OUT_SHAPED); fluted has its own (SPRAY_OUT_FLUTED). */
 const SHAPED = new Set(["Shaker", "Tongue and groove", "Fluted"]);
 
 /**
- * BUILDER: the LED drivers a job needs, sized by watts (the market check, 18 Dec 2026): as many
- * 100 W drivers as the strip fills, then the smallest that carries what is left. Returns
- * [[item code, count], ...]. Without the smaller drivers in the book, the workbook's rule.
+ * BUILDER: the LED drivers a job needs, sized by watts (the market check, 18 Dec 2026), one run at
+ * a time, so every lit run has its own driver at least (the workbook's floor): as many of the
+ * biggest driver as the run's strip fills, then the smallest that carries what is left. A driver's
+ * size is its item's `watts`. Returns [[item code, count], ...] for the job. Without the smaller
+ * drivers in the book, the workbook's rule.
  */
+const DRIVERS = ["LED_DRIVER_30", "LED_DRIVER_60", "LED_DRIVER"];
 function ledDrivers(C, P) {
   const { R } = P;
   if (!(C.LED_M > 0)) return [];
-  if (!P.items.has("LED_DRIVER_30") || !(R.LED_W_PER_M > 0)) {
+  const sized = DRIVERS.filter((code) => P.items.get(code)?.watts > 0);
+  if (sized.length < 2 || !(R.LED_W_PER_M > 0)) {
     return [["LED_DRIVER", Math.max(Math.ceil(C.LED_M / R.LED_M_PER_DRIVER - 1e-9), C.LED_RUNS)]];
   }
   const load = R.LED_DRIVER_LOAD > 0 ? R.LED_DRIVER_LOAD : 1;
-  const carries = (w) => (w * load) / R.LED_W_PER_M;
-  let left = C.LED_M, big = 0;
-  while (left > carries(100) + 1e-9) { big++; left -= carries(100); }
-  const last = left <= carries(30) ? "LED_DRIVER_30" : left <= carries(60) ? "LED_DRIVER_60" : "LED_DRIVER";
-  const out = new Map([["LED_DRIVER", big]]);
-  out.set(last, (out.get(last) || 0) + 1);
+  const carries = (code) => (P.items.get(code).watts * load) / R.LED_W_PER_M;
+  const bySize = [...sized].sort((a, b) => P.items.get(a).watts - P.items.get(b).watts);
+  const biggest = bySize[bySize.length - 1];
+  const out = new Map();
+  const add = (code) => out.set(code, (out.get(code) || 0) + 1);
+  for (const m of C.LED_RUN_M) {
+    let left = m;
+    while (left > carries(biggest) + 1e-9) { add(biggest); left -= carries(biggest); }
+    add(bySize.find((code) => left <= carries(code) + 1e-9) ?? biggest);
+  }
   return [...out].filter(([, n]) => n > 0);
 }
 
@@ -393,7 +405,7 @@ export function costing(units, P) {
   // BUILDER: a full-height carcass takes more wall fixings than a low one (WALL_FIX_TALL, when set).
   const wallFixings = R.WALL_FIX_TALL > 0
     ? units.filter((u) => u.type && u.qty > 0 && u.type !== "Loose panel")
-      .reduce((s, u) => s + u.qty * (u.height > R.WALL_FIX_TALL_OVER ? R.WALL_FIX_TALL : R.WALL_FIX_PER_CARCASS), 0)
+      .reduce((s, u) => s + u.qty * (u.height - (u.plinth === "Y" ? R.PLINTH_H : 0) > R.WALL_FIX_TALL_OVER ? R.WALL_FIX_TALL : R.WALL_FIX_PER_CARCASS), 0)
     : C.CNT_CARCASS * R.WALL_FIX_PER_CARCASS;
   lines.push(line("B", "Wall fixings", wallFixings, itemEach(P, "WALL_SCREW")));
   // BUILDER: strip in whole reels and profile in whole lengths, per job (LED_WHOLE_PACKS).
@@ -407,12 +419,13 @@ export function costing(units, P) {
   lines.push(line("B", profile.unit ? `LED profile, ${profile.unit} m lengths` : "LED profile", profile.qty, profile.rate));
   lines.push(line("B", strip.unit ? `LED strip, ${strip.unit} m reels` : "LED strip", strip.qty, strip.rate));
   const drivers = ledDrivers(C, P);
-  const DRIVER_NAMES = { LED_DRIVER_30: "LED drivers, 30 W", LED_DRIVER_60: "LED drivers, 60 W", LED_DRIVER: P.items.has("LED_DRIVER_30") ? "LED drivers, 100 W" : "LED drivers" };
-  if (drivers.length) for (const [code, n] of drivers) lines.push(line("B", DRIVER_NAMES[code], n, itemEach(P, code)));
+  const driverName = (code) => (P.items.get(code)?.watts > 0 && P.items.has("LED_DRIVER_30") ? `LED drivers, ${P.items.get(code).watts} W` : "LED drivers");
+  if (drivers.length) for (const [code, n] of drivers) lines.push(line("B", driverName(code), n, itemEach(P, code)));
   else lines.push(line("B", "LED drivers", 0, itemEach(P, "LED_DRIVER")));
   // A sensor on every lit door (LED_SENSOR_PER_DOOR); without the rule, one a run, as the workbook has it.
   lines.push(line("B", "LED switch / door sensor and connectors", R.LED_SENSOR_PER_DOOR === "Y" ? C.LED_LIT_DOORS : C.LED_RUNS, itemEach(P, "LED_SWITCH")));
-  if (C.LED_M > 0 && P.items.has("LED_DISTRIBUTOR")) lines.push(line("B", "LED distributor", 1, itemEach(P, "LED_DISTRIBUTOR")));
+  // One distributor a lit run, as the market check found it (a Hafele Loox stand-in).
+  if (C.LED_M > 0 && P.items.has("LED_DISTRIBUTOR")) lines.push(line("B", "LED distributors", C.LED_RUNS, itemEach(P, "LED_DISTRIBUTOR")));
   if (C.LED_M > 0 && P.items.has("LED_LEAD")) lines.push(line("B", "LED connecting leads", C.LED_RUNS, itemEach(P, "LED_LEAD")));
   // BUILDER extras.
   if (C.MIRRORS) {
@@ -456,8 +469,10 @@ export function costing(units, P) {
   lines.push(line("D", "Own spray: sundries", C.AREA_SPRAY_OWN, itemEach(P, "SPRAY_SUNDRIES")));
   // BUILDER: sprayers charge more a m2 for shaped doors (SPRAY_OUT_SHAPED), and a least a job (SPRAY_OUT_MIN).
   const shaped = P.items.has("SPRAY_OUT_SHAPED") ? C.AREA_SPRAY_OUT_SHAPED : 0;
+  const fluted = shaped > 0 && P.items.has("SPRAY_OUT_FLUTED") ? C.AREA_SPRAY_OUT_FLUTED : 0;
   lines.push(line("D", "Outsourced spraying", C.AREA_SPRAY_OUT - shaped, itemEach(P, "SPRAY_OUT")));
-  if (shaped > 0) lines.push(line("D", "Outsourced spraying, shaped doors", shaped, itemEach(P, "SPRAY_OUT_SHAPED")));
+  if (shaped - fluted > 0) lines.push(line("D", "Outsourced spraying, shaped doors", shaped - fluted, itemEach(P, "SPRAY_OUT_SHAPED")));
+  if (fluted > 0) lines.push(line("D", "Outsourced spraying, fluted doors", fluted, itemEach(P, "SPRAY_OUT_FLUTED")));
   if (C.AREA_LACQUER_OUT) lines.push(line("D", "Outsourced stain and lacquer", C.AREA_LACQUER_OUT, itemEach(P, "LACQUER_OUT")));
   const shop = lines.reduce((s, l) => s + (l.section === "D" && l.label.startsWith("Outsourced") ? l.cost : 0), 0);
   const least = itemEach(P, "SPRAY_OUT_MIN");
@@ -474,6 +489,8 @@ export function costing(units, P) {
   lines.push(line("F", "ULEZ", R.ULEZ_VAN === "Y" ? lab.siteDays : 0, itemEach(P, "ULEZ")));
   lines.push(line("F", "Van running cost", lab.siteDays, R.VAN_PER_DAY || 0));
   lines.push(line("F", "Waste removal", 1, R.WASTE_PER_JOB || 0));
+  // BUILDER: an electrician connecting the lighting, only where the book says so (LED_ELECTRICIAN).
+  if (C.LED_M > 0 && R.LED_ELECTRICIAN === "Y") lines.push(line("F", "Electrician: connecting the lighting", 1, itemEach(P, "ELECTRICIAN_CONNECT")));
 
   const total = (s) => lines.reduce((sum, l) => sum + (l.section === s ? l.cost : 0), 0);
   const A = total("A"), B = total("B"), Cc = total("C"), D = total("D"), E = total("E"), F = total("F");
@@ -490,7 +507,7 @@ export function costing(units, P) {
 /* ---- What a visitor's browser is given --------------------------------------- */
 
 /** Job costs (section F): marked up by the company % only, never by the materials contingency. */
-const F_ITEMS = new Set(["CAD_DRAWING", "CONGESTION", "ULEZ"]);
+const F_ITEMS = new Set(["CAD_DRAWING", "CONGESTION", "ULEZ", "ELECTRICIAN_CONNECT"]);
 const F_RULES = ["PARKING_PER_DAY", "VAN_PER_DAY", "WASTE_PER_JOB"];
 
 /**
@@ -528,7 +545,7 @@ export function sellBook(book) {
     })),
     edging: book.edging.map((e) => ({ name: e.name, price: own(e, "price") * vat * kMat })),
     items: book.items.map((x) => ({
-      code: x.code, pack: x.kasparPack ?? x.pack, coverage: x.kasparCoverage ?? x.coverage, noVat: true,
+      code: x.code, pack: x.kasparPack ?? x.pack, coverage: x.kasparCoverage ?? x.coverage, watts: x.watts, noVat: true,
       price: own(x, "price") * (x.noVat ? 1 : vat) * (F_ITEMS.has(x.code) ? kJob : kMat),
     })),
     labour: book.labour.map((l) => ({ code: l.code, per: l.per, where: l.where, hours: own(l, "hours"), qty: l.qty })),

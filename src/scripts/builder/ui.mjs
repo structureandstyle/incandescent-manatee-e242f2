@@ -255,7 +255,7 @@ export function initBuilder(root) {
 
   function drawPicture(d) {
     if (mode === "3d" && view) view.update(d, { open, person });
-    else drawing.innerHTML = elevationSvg(d, { open });
+    else drawing.innerHTML = elevationSvg(d, { open, prices: cfg.prices });
   }
 
   let hashTimer = 0;
