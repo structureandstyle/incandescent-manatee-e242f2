@@ -419,7 +419,9 @@ export function costing(units, P) {
   lines.push(line("B", profile.unit ? `LED profile, ${profile.unit} m lengths` : "LED profile", profile.qty, profile.rate));
   lines.push(line("B", strip.unit ? `LED strip, ${strip.unit} m reels` : "LED strip", strip.qty, strip.rate));
   const drivers = ledDrivers(C, P);
-  const driverName = (code) => (P.items.get(code)?.watts > 0 && P.items.has("LED_DRIVER_30") ? `LED drivers, ${P.items.get(code).watts} W` : "LED drivers");
+  // Each size on its own line, named by its watts, whenever ledDrivers sized them (two or more sized drivers).
+  const sized = DRIVERS.filter((c) => P.items.get(c)?.watts > 0).length >= 2 && R.LED_W_PER_M > 0;
+  const driverName = (code) => (sized && P.items.get(code)?.watts > 0 ? `LED drivers, ${P.items.get(code).watts} W` : "LED drivers");
   if (drivers.length) for (const [code, n] of drivers) lines.push(line("B", driverName(code), n, itemEach(P, code)));
   else lines.push(line("B", "LED drivers", 0, itemEach(P, "LED_DRIVER")));
   // A sensor on every lit door (LED_SENSOR_PER_DOOR); without the rule, one a run, as the workbook has it.
