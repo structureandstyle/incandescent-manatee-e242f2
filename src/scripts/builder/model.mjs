@@ -21,7 +21,26 @@
  * constant below.
  */
 
-import { prepare, priceDesign } from "./costing.mjs";
+import { accessoryPlaces, hingesPerDoor, prepare, priceDesign } from "./costing.mjs";
+
+/** Where each wardrobe accessory goes, one of each: the picture and the price both read it (costing.mjs). */
+export { accessoryPlaces };
+
+/**
+ * The scribed filler against a wall, in mm, as the picture and the flat drawing draw it: the
+ * width the price book's builder rules take off the run for each wall (wardrobe.fillerTakes).
+ * It was drawn 40 while the run took 50 (18 Dec 2026), so the doors drawn and the doors priced
+ * differed by about 10mm. tests/builder-costing.test.mjs checks the two still agree. The filler
+ * is cut from a wider blank (FILLER_W) and scribed down to this on site.
+ */
+export const WALL_FILLER_MM = 50;
+
+/**
+ * Finishes made in flat doors only: melamine (18 Dec 2026). A Shaker, tongue and groove or
+ * fluted door is not made in melamine board, yet the page offered and priced one. The door
+ * styles other than flat are not shown for it, and any design in it has flat doors.
+ */
+export const FLAT_ONLY = new Set([0]);
 
 /** Millimetres. The picture and the wording both take these as given. */
 export const LIMITS = {
@@ -317,7 +336,7 @@ export function normalise(input = {}) {
   // A colour from the wheel, kept only where that finish takes any colour (ANY_COLOUR).
   const picked = typeof src.custom === "string" ? src.custom.trim().toUpperCase() : "";
   const custom = HEX.test(picked) && ANY_COLOUR.has(finish) ? picked : "";
-  const door = oneOf(src.door, DOORS, base.door);
+  const door = FLAT_ONLY.has(finish) ? "flat" : oneOf(src.door, DOORS, base.door);
   const handle = oneOf(src.handle, HANDLES, base.handle);
   const handleFinish = oneOf(src.handleFinish, HANDLE_FINISHES, base.handleFinish);
   const insideFinish = oneOf(src.insideFinish, INSIDE_FINISHES, base.insideFinish);
@@ -392,6 +411,15 @@ const prepared = (book) => {
   if (!ready.has(book)) ready.set(book, prepare(book));
   return ready.get(book);
 };
+
+/**
+ * How many hinges each door has, as the price counts them: one figure per wardrobe section
+ * or per alcove, in order. Null with no price book handed in; the picture then draws two.
+ */
+export function hingeCounts(input, prices) {
+  if (!prices?.book) return null;
+  return hingesPerDoor(describe(input), prepared(prices.book));
+}
 
 /**
  * The guide price of a design, worked out part by part (a founder, 19 Nov

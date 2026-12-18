@@ -9,12 +9,12 @@
  * Returns SVG markup as a string. No page and no library, so the tests run it.
  * Sizes are millimetres: one unit in the drawing is one millimetre on the wall.
  */
-import { colourOf, describe } from "./model.mjs";
+import { WALL_FILLER_MM, accessoryPlaces, colourOf, describe } from "./model.mjs";
 
 const INK = "#221D18";
 const PLINTH = 100;
 const TOP_FILL = 60;
-const WALL_FILL = 40;
+const WALL_FILL = WALL_FILLER_MM; // what the price takes off the run for each wall (model.mjs)
 const END = 18;
 
 const n = (v) => Math.round(v * 10) / 10;
@@ -138,13 +138,13 @@ export function elevationSvg(design, { open = false } = {}) {
       }
     } else {
       body += rect(mL, top, iw, bottom - top, `fill="${insideFill}" stroke="${INK}" stroke-width="6"`);
-      // The jewellery drawer at waist height, in the first section with shelves (scene.mjs places it the same way).
-      const shelfAt = s.inside.findIndex((k) => k === "hang-shelves" || k === "shelves" || k === "shelves-drawers");
-      const jewelleryAt = s.extras.includes("jewellery") ? Math.max(0, shelfAt) : -1;
+      // The jewellery drawer at waist height, in the section the price and the 3D view put it in (accessoryPlaces).
+      const jewelleryAt = accessoryPlaces(s).jewellery;
       let x = mL;
       s.sections.forEach((count, si) => {
         const sw = count * dw;
-        if (si) body += line(x, top, x, bottom, `stroke="${INK}" stroke-width="6"`);
+        // Two boards back to back between sections: each section is its own box, as it is priced.
+        if (si) body += rect(x - END, top, 2 * END, bottom - top, `fill="${insideFill}" stroke="${INK}" stroke-width="4"`);
         const a = x + 30, b = x + sw - 30;
         const shelf = (y) => line(x, y, x + sw, y, `stroke="${INK}" stroke-width="6"`);
         const rail = (y, len) => {
@@ -199,8 +199,9 @@ export function elevationSvg(design, { open = false } = {}) {
       o += rect(x0, H - PLINTH, aw, PLINTH, `fill="${INK}" opacity=".85"`);
       let dTop = baseTop + 25;
       if (s.extras.includes("drawers")) {
-        o += rect(x0 + 20, dTop, aw - 40, 170, `fill="${fill}" stroke="${INK}" stroke-width="6"`);
-        dTop += 174;
+        // 200mm, the drawer front the price uses (DRAWER_FRONT_DEFAULT).
+        o += rect(x0 + 20, dTop, aw - 40, 200, `fill="${fill}" stroke="${INK}" stroke-width="6"`);
+        dTop += 204;
       }
       const dh = H - PLINTH - dTop, dw = (aw - 40) / 2;
       if (!open) {

@@ -15,7 +15,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { prepare, priceDesign, priceUnits, sellBook } from "../src/scripts/builder/costing.mjs";
-import { DEFAULTS, DOORS, EXTRAS, HANDLE_FINISHES, HANDLES, INSIDES, describe, guidePrice } from "../src/scripts/builder/model.mjs";
+import { DEFAULTS, DOORS, EXTRAS, FLAT_ONLY, HANDLE_FINISHES, HANDLES, INSIDES, WALL_FILLER_MM, accessoryPlaces, describe, guidePrice, hingeCounts } from "../src/scripts/builder/model.mjs";
 
 const json = (path) => JSON.parse(readFileSync(new URL(`../${path}`, import.meta.url), "utf8"));
 const V0 = json("tests/fixtures/price-book-v0.json");
@@ -51,6 +51,7 @@ test("every board and item the engine and the builder's rules name is in the pri
   const boards = new Set(BOOK.boards.map((b) => b.name));
   for (const f of BOOK.builder.finishes) {
     for (const key of ["front", "carcass", "alcoveCarcass", "top", "shelf"]) assert.ok(boards.has(f[key]), `${f.name}: ${key} board "${f[key]}"`);
+    if (f.decor !== undefined) assert.ok(boards.has(f.decor), `${f.name}: decor board "${f.decor}"`);
   }
   const items = new Set(BOOK.items.map((x) => x.code));
   const used = readFileSync(new URL("../src/scripts/builder/costing.mjs", import.meta.url), "utf8").match(/itemEach\(P, "([A-Z_0-9]+)"\)/g)
@@ -127,6 +128,64 @@ test("a founder's review, 19 Nov 2026: the inside finish, the accessories and th
   const top = (2400 - 2 * 40 - 2 * 18) / 1000; // both sections' top strips, about the run's inside width
   assert.ok(lit.counts.LED_M > top + 4 * 2, `${lit.counts.LED_M} m of LED`);
   assert.equal(at({ extras: ["lighting"], inside: ["shelves", "shelves"] }).counts.LED_M > top, true);
+});
+
+test("Denis, 18 Dec 2026: the picture and the price count the same parts", () => {
+  const base = { ...DEFAULTS.wardrobe, extras: [] };
+  const at = (change) => priceDesign(describe({ ...base, ...change }), P);
+  const sum = (q, key) => q.units.reduce((n, u) => n + (Number(u[key]) || 0), 0);
+  // 1. Shoes, trouser rail, tie rack and jewellery drawer: one of each wherever the insides are,
+  // in a section that exists, and priced in that same section (accessoryPlaces), never in every one.
+  const ACCESSORIES = [["shoes", "shoeRacks"], ["trousers", "trouserRails"], ["ties", "tieRacks"], ["jewellery", "jewelleryDrawers"]];
+  const kinds = INSIDES.map((x) => x.id);
+  for (const a of kinds) for (const b of kinds) for (const c of kinds) {
+    const design = describe({ ...base, w: 3600, inside: [a, b, c], extras: ACCESSORIES.map(([id]) => id) });
+    const place = accessoryPlaces(design);
+    const q = priceDesign(design, P);
+    for (const [id, key] of ACCESSORIES) {
+      assert.ok(place[id] >= 0 && place[id] < design.sections.length, `${a}/${b}/${c}: ${id} has a section`);
+      assert.equal(sum(q, key), 1, `${a}/${b}/${c}: one ${id}`);
+      assert.equal(Number(q.units[place[id]][key]), 1, `${a}/${b}/${c}: ${id} priced where drawn`);
+    }
+  }
+  // Shoes and the trouser rail go under hanging when there is any, apart when two sections hang.
+  assert.deepEqual(accessoryPlaces(describe({ ...base, w: 3600, inside: ["shelves", "hang", "double"], extras: ["shoes", "trousers"] })),
+    { shoes: 1, trousers: 2, jewellery: -1, ties: -1 });
+  assert.deepEqual(accessoryPlaces(describe({ ...base, inside: ["hang", "hang-shelves"], extras: ["shoes", "trousers", "ties"] })),
+    { shoes: 0, trousers: 0, jewellery: -1, ties: 0 });
+  // Not chosen, not drawn and not priced.
+  assert.deepEqual(accessoryPlaces(describe(base)), { shoes: -1, trousers: -1, jewellery: -1, ties: -1 });
+  // 2. Hinges: the picture draws the count the price uses, per section and per alcove (hingeCounts).
+  for (const design of [DEFAULTS.wardrobe, { ...DEFAULTS.wardrobe, h: 1900, w: 1500 }, DEFAULTS.alcove, { ...DEFAULTS.alcove, count: 1, base: 1100 }]) {
+    const s = describe(design);
+    const per = hingeCounts(design, SELL);
+    const q = priceDesign(s, P);
+    const doors = s.unit === "wardrobe" ? s.sections : per.map(() => 2);
+    assert.equal(per.length, doors.length, `${s.unit}: one figure a section`);
+    assert.equal(per.reduce((n, k, i) => n + k * doors[i], 0), q.counts.CNT_HINGES, `${s.unit}: drawn = priced`);
+    assert.ok(per.every((k) => k >= 2), "two at least");
+  }
+  assert.equal(hingeCounts(DEFAULTS.wardrobe, {}), null, "no book, no count");
+  // 3. Melamine: flat doors only, and every colour but white cut from Egger decor board.
+  assert.equal(describe({ ...base, finish: 0, door: "shaker" }).door, "flat");
+  assert.equal(describe({ ...base, finish: 1, door: "shaker" }).door, "shaker");
+  assert.ok(FLAT_ONLY.has(0) && !FLAT_ONLY.has(1));
+  const shaker = at({ finish: 0, door: "shaker" });
+  assert.equal(shaker.lines.find((l) => l.label === "Shaker doors"), undefined, "no Shaker door in melamine");
+  const boardOf = (q, part) => q.parts.find((r) => r.part === part)?.mat;
+  const white = at({ finish: 0, colour: 0 }), black = at({ finish: 0, colour: 9 });
+  assert.equal(boardOf(white, "Door"), "MFC white 18mm");
+  assert.equal(boardOf(black, "Door"), "MFC Egger decor 18mm");
+  assert.equal(boardOf(black, "Side"), "MFC white 18mm", "the carcass inside stays white");
+  assert.equal(black.units.find((u) => u.name === "Top scribe strip").carcassBoard, "MFC Egger decor 18mm");
+  const alcove = priceDesign(describe({ ...DEFAULTS.alcove, finish: 0, colour: 3 }), P);
+  assert.ok(alcove.units.filter((u) => /top|shelves/.test(u.name)).every((u) => u.carcassBoard === "MFC Egger decor 18mm"), "alcove top and shelves");
+  assert.equal(at({ finish: 1, colour: 3 }).parts.find((r) => r.part === "Door").mat, at({ finish: 1, colour: 0 }).parts.find((r) => r.part === "Door").mat, "painted colours share one board");
+  // 4. The filler drawn is the width the run loses to it, full height; the top strip fits between.
+  assert.equal(WALL_FILLER_MM, BOOK.builder.wardrobe.fillerTakes);
+  const q = at({});
+  assert.equal(q.parts.find((r) => r.part === "Filler").L, 2400);
+  assert.equal(q.units.find((u) => u.name === "Top scribe strip").width, 2400 - 2 * WALL_FILLER_MM);
 });
 
 test("the selling rates give the same price as the private book, and carry none of his costs", () => {

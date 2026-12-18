@@ -46,7 +46,7 @@ import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js"
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
 import { SMAAPass } from "three/addons/postprocessing/SMAAPass.js";
-import { COLOURS, DOORS, EXTRAS, HANDLES, HANDLE_FINISHES, INSIDES, INSIDE_FINISHES, colourOf, describe, normalise } from "./model.mjs";
+import { COLOURS, DOORS, EXTRAS, HANDLES, HANDLE_FINISHES, INSIDES, INSIDE_FINISHES, WALL_FILLER_MM, accessoryPlaces, colourOf, describe, hingeCounts, normalise } from "./model.mjs";
 
 /** Every colour on the page's own lists; anything else came from the wheel. */
 const LIST_HEXES = new Set(COLOURS.flat().map((c) => c.hex));
@@ -54,7 +54,7 @@ const MM = 0.001;
 const T = 0.018; // carcass board
 const PLINTH = 0.1;
 const TOP_FILL = 0.06; // scribed strip under the ceiling
-const WALL_FILL = 0.04; // scribed strip against a wall
+const WALL_FILL = WALL_FILLER_MM * MM; // scribed strip against a wall: what the price takes off the run (model.mjs)
 const GAP = 0.003;
 const DOOR_T = 0.022;
 // Just short of square to the run: two doors hinged on the same board then
@@ -398,7 +398,7 @@ function hangerGeometry() {
   return g;
 }
 
-export function createView(canvas, { onLost, onRestored, onPhoto } = {}) {
+export function createView(canvas, { onLost, onRestored, onPhoto, prices } = {}) {
   const small = Math.min(window.innerWidth, window.innerHeight) < 700;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: "high-performance" });
   // On a computer the picture is drawn at twice its size and shrunk by the
@@ -1050,6 +1050,8 @@ export function createView(canvas, { onLost, onRestored, onPhoto } = {}) {
 
   function build(design, { inside = false, person = true } = {}) {
     const s = describe(design);
+    // The hinges on each door as the price counts them (per wardrobe section, or per alcove).
+    const hinges = hingeCounts(design, prices);
     const g = new THREE.Group();
     const lights = [];
     /** Every LED strip drawn, for the photo, which lights each one as a real rectangle of light (photo.mjs). */
@@ -1072,6 +1074,9 @@ export function createView(canvas, { onLost, onRestored, onPhoto } = {}) {
     const drawerFront = insideWood ?? inCarcass(flat("drawer-front", 0xe6dfd1, 0.55));
     // A routed finger pull's recess, in the door's own colour (see handle()).
     const slot = mat(`slot-${s.finish}-${look.hex}`, () => new THREE.MeshStandardMaterial({ color: look.hex, map: slotMap, alphaTest: 0.5, roughness: 0.85 }));
+    // The same recess on a drawer behind the doors, in that drawer front's own colour.
+    const innerHex = s.insideFinish === "match" ? look.hex : insideWood?.hex ?? "#e6dfd1";
+    const innerSlot = mat(`slot-inner-${innerHex}`, () => new THREE.MeshStandardMaterial({ color: innerHex, map: slotMap, alphaTest: 0.5, roughness: 0.85 }));
     // Painted plaster. Its light falls off away from where it comes from (wallLight, set in
     // frameCamera and applyLighting; 18 Dec 2026, research 04 fix 4): brighter towards the
     // window by day, a pool round the design under the lamp at night. Flat, it read as a
@@ -1199,24 +1204,25 @@ export function createView(canvas, { onLost, onRestored, onPhoto } = {}) {
      * lip in front of the face that fingers hook behind.
      * `edge` is the free edge (a door's x, a drawer front's top y), `out` the
      * way it faces (+1 right, -1 left) and `span` the door's height, so a long
-     * bar or an edge pull always fits on it.
+     * bar or an edge pull always fits on it. `kind` is the handle when it is not the doors' own
+     * (a drawer behind the doors takes an ordinary bar for a long one), `slotMat` the recess's colour.
      */
-    const handle = (x, y, z, { vertical = true, parent = g, long = 0.24, edge = null, out = 1, span = 2 } = {}) => {
-      if (s.handle === "none") return;
+    const handle = (x, y, z, { vertical = true, parent = g, long = 0.24, edge = null, out = 1, span = 2, kind = s.handle, slotMat = slot } = {}) => {
+      if (kind === "none") return;
       const metal = handleMetal;
       const within = (c, len, margin) => Math.min(Math.max(c, len / 2 + margin), span - len / 2 - margin);
-      if (s.handle === "knob") {
+      if (kind === "knob") {
         const k = new THREE.Mesh(knobGeo, metal);
         k.position.set(x, y, z);
         k.castShadow = true;
         parent.add(k);
         return;
       }
-      if (s.handle === "routed") {
+      if (kind === "routed") {
         // A flat door has its pocket cut in its own geometry (door()). On other door styles and
         // on a drawer front (under its top edge) the recess is drawn as a shaded slot over the face.
         if (vertical && s.door === "flat") return;
-        const m = new THREE.Mesh(plane, slot);
+        const m = new THREE.Mesh(plane, slotMat);
         m.receiveShadow = true;
         if (vertical) {
           const len = Math.min(0.32, span * 0.42);
@@ -1231,7 +1237,7 @@ export function createView(canvas, { onLost, onRestored, onPhoto } = {}) {
         parent.add(m);
         return;
       }
-      if (s.handle === "edge") {
+      if (kind === "edge") {
         // A rounded lip, so it catches a line of light along each side as a real one does.
         const reach = DOOR_T + 0.014; // from the back of the door to the lip
         const fin = { parent, r: 0.0011 };
@@ -1251,7 +1257,7 @@ export function createView(canvas, { onLost, onRestored, onPhoto } = {}) {
         return;
       }
       let L = long, cy = y;
-      if (s.handle === "longbar") {
+      if (kind === "longbar") {
         L = vertical ? Math.min(0.6, span * 0.62) : Math.min(0.45, long * 1.9);
         if (vertical) cy = within(y, L, 0.06);
       }
@@ -1305,7 +1311,7 @@ export function createView(canvas, { onLost, onRestored, onPhoto } = {}) {
      * wide on a thinner slab); or a Shaker frame, slim or standard, around a
      * set-back panel. `inner` adds a mirror to its inside face.
      */
-    const door = ({ hinge, x, y0, w, h, z, handleY, inner = false, withHandle = true }) => {
+    const door = ({ hinge, x, y0, w, h, z, handleY, inner = false, withHandle = true, hinges: count = 2 }) => {
       const pivot = new THREE.Group();
       pivot.position.set(x, y0, z);
       pivot.userData.swing = hinge === "left" ? -1 : 1;
@@ -1364,13 +1370,19 @@ export function createView(canvas, { onLost, onRestored, onPhoto } = {}) {
         // The back of the door is one plain face.
         plainBack();
       }
-      if (inner) block(mirror, x0 + 0.06, 0.12, -DOOR_T - 0.004, w - 0.12, h - 0.24, 0.004, { parent: pivot, cast: false });
+      // The mirror inset 60mm all round, as it is priced (price book, wardrobe.mirrorInset).
+      if (inner) block(mirror, x0 + 0.06, 0.06, -DOOR_T - 0.004, w - 0.12, h - 0.12, 0.004, { parent: pivot, cast: false });
       if (withHandle) {
         handle(hinge === "left" ? w - 0.042 : -w + 0.042, handleY - y0, 0,
           { parent: pivot, edge: hinge === "left" ? w : -w, out: hinge === "left" ? 1 : -1, span: h });
       }
-      // Two hinge plates on the carcass side, seen once the door is open.
-      for (const hy of [0.12, h - 0.12]) block(chrome, hinge === "left" ? 0.002 : -0.034, hy - 0.025, -DOOR_T - 0.014, 0.032, 0.05, 0.012, { parent: pivot, cast: false });
+      // A hinge plate on the carcass side for every hinge the price counts (hingeCounts, by the
+      // door's height), seen once the door is open: the end ones 120mm in, the rest evenly between.
+      const n = Math.max(2, Number(count) || 2);
+      for (let k = 0; k < n; k++) {
+        const hy = 0.12 + ((h - 0.24) * k) / (n - 1);
+        block(chrome, hinge === "left" ? 0.002 : -0.034, hy - 0.025, -DOOR_T - 0.014, 0.032, 0.05, 0.012, { parent: pivot, cast: false });
+      }
       doorList.push(pivot);
       return pivot;
     };
@@ -1514,23 +1526,24 @@ export function createView(canvas, { onLost, onRestored, onPhoto } = {}) {
       block(finishAcross, x0 + mL, 0, d - 0.03 - 0.018, iw, PLINTH, 0.018);
       contact(x0, x1, 0, d);
 
-      // The carcass: back, top, bottom and a board between sections.
+      // The carcass: back, top, bottom, and each section its own box with two sides, so two
+      // boards stand back to back between sections, as each section is priced (18 Dec 2026: one
+      // board was drawn there).
       const cd = d - DOOR_T - 0.004; // how deep the carcass runs
       block(carcass, x0 + mL, PLINTH, 0.001, iw, doorH, 0.006, { cast: false });
       block(carcass, x0 + mL, PLINTH, 0.006, iw, T, cd - 0.006);
       block(carcass, x0 + mL, h - TOP_FILL - T, 0.006, iw, T, cd - 0.006);
       let cursor = x0 + mL;
       const sectionX = [];
-      s.sections.forEach((n, i) => {
+      s.sections.forEach((n) => {
         const sw = n * dw;
         sectionX.push([cursor, cursor + sw]);
-        block(carcassEdge, cursor, PLINTH, 0.006, i === 0 ? T : T / 2, doorH, cd - 0.006);
-        const last = i === s.sections.length - 1;
-        block(carcassEdge, cursor + sw - (last ? T : T / 2), PLINTH, 0.006, last ? T : T / 2, doorH, cd - 0.006);
+        block(carcassEdge, cursor, PLINTH, 0.006, T, doorH, cd - 0.006);
+        block(carcassEdge, cursor + sw - T, PLINTH, 0.006, T, doorH, cd - 0.006);
         cursor += sw;
       });
 
-      // The doors, each on its own hinge edge.
+      // The doors, each on its own hinge edge, with as many hinges as the price counts.
       const handleY = PLINTH + Math.min(1.05, doorH * 0.48);
       let index = 0;
       s.sections.forEach((n, si) => {
@@ -1541,6 +1554,7 @@ export function createView(canvas, { onLost, onRestored, onPhoto } = {}) {
             hinge, x: hinge === "left" ? left : left + dw - GAP, y0: PLINTH + GAP, w: dw - GAP, h: doorH - 2 * GAP, z: d,
             // Mirrors inside the doors from the left, as many as chosen (18 Dec 2026).
             handleY, inner: s.extras.includes("mirror") && index < Math.max(1, Number(s.mirrors) || 1),
+            hinges: hinges?.[si],
           });
         }
       });
@@ -1552,47 +1566,56 @@ export function createView(canvas, { onLost, onRestored, onPhoto } = {}) {
         const yBot = PLINTH + T, yTop = h - TOP_FILL - T, H = yTop - yBot;
         const zf = cd - 0.012; // how far forward the inside reaches
         const lit = s.extras.includes("lighting");
-        const shoes = s.extras.includes("shoes");
-        const trousers = s.extras.includes("trousers");
-        // The accessories go where wardrobes have them (a founder's review, 19 Nov 2026): the
-        // jewellery drawer at waist height in the first section with shelves (or low in the first
-        // section, if none has shelves); the tie and belt rack beside the first hanging space.
-        const shelfAt = s.inside.findIndex((k) => k === "hang-shelves" || k === "shelves" || k === "shelves-drawers");
-        const jewelleryAt = s.extras.includes("jewellery") ? Math.max(0, shelfAt) : -1;
-        const tiesAt = s.extras.includes("ties") ? s.inside.findIndex((k) => k !== "shelves" && k !== "shelves-drawers") : -1;
+        // One of each accessory, in the section the price puts it in (accessoryPlaces, costing.mjs):
+        // shoes and the trouser rail at the foot of a hanging section, the jewellery drawer at waist
+        // height, the tie and belt rack beside the hanging (a founder's review, 19 Nov 2026; 18 Dec
+        // 2026: drawn once each, as priced, never in every hanging section).
+        const place = accessoryPlaces(s);
         const ACC = 0.11; // the height a jewellery drawer takes, with its clearance
         const felt = inCarcass(flat("felt", 0x3b393e, 0.96));
         const shelf = (ax, bx, y) => piece(carcass, ax, y, 0.008, bx - ax, T, zf - 0.02, { r: 0.0015 });
         sectionX.forEach(([sx0, sx1], si) => {
           const rnd = seeded(31 + si * 17);
-          const ax = sx0 + (si === 0 ? T : T / 2) + 0.002, bx = sx1 - (si === sectionX.length - 1 ? T : T / 2) - 0.002;
+          const ax = sx0 + T + 0.002, bx = sx1 - T - 0.002;
           const iwid = bx - ax;
           const kind = s.inside[si];
+          const tieHere = si === place.ties;
+          const jewelleryHere = si === place.jewellery;
+          const gap = tieHere ? 0.1 : 0; // the hanging and the folded stacks move over for the tie rack
+          // The handle chosen, in its metal, one a drawer as the price counts them; a long bar is an
+          // ordinary bar on a drawer this size (costing.mjs counts), push to open has none.
+          const drawerHandle = s.handle === "longbar" ? "bar" : s.handle;
           const drawers = () => {
             const dh = 0.2;
             for (let k = 0; k < 3; k++) {
-              piece(drawerFront, ax + 0.002, yBot + k * dh + 0.003, zf - 0.02, iwid - 0.004, dh - 0.006, 0.019, { r: 0.002 });
-              cylinder(chrome, 0.005, Math.min(0.32, iwid * 0.45), (ax + bx) / 2, yBot + k * dh + dh * 0.62, zf + 0.022, "x");
-              for (const o of [-1, 1]) cylinder(chrome, 0.004, 0.024, (ax + bx) / 2 + o * Math.min(0.14, iwid * 0.2), yBot + k * dh + dh * 0.62, zf + 0.01, "z");
+              const y0 = yBot + k * dh;
+              piece(drawerFront, ax + 0.002, y0 + 0.003, zf - 0.02, iwid - 0.004, dh - 0.006, 0.019, { r: 0.002 });
+              handle((ax + bx) / 2, y0 + dh * 0.6, zf - 0.001, { vertical: false, long: Math.min(0.24, iwid * 0.4), edge: y0 + dh - 0.003, kind: drawerHandle, slotMat: innerSlot });
             }
             shelf(ax, bx, yBot + 3 * dh);
             return yBot + 3 * dh + T;
           };
+          /** Shelves spread evenly between two heights; returns the spacing. */
           const shelves = (from, to, count) => {
             const step = (to - from) / (count + 1);
             for (let k = 1; k <= count; k++) {
               const y = from + step * k;
               shelf(ax, bx, y);
-              stacks(rnd, ax, bx, y + T, step - T, zf);
+              stacks(rnd, ax, bx - gap, y + T, step - T, zf);
               // Under each shelf, just behind its front edge, facing down (research 05).
               if (lit) led(ax + 0.02, bx - 0.02, y - 0.001, zf - 0.026, { light: false });
             }
-            stacks(rnd, ax, bx, from, step, zf);
+            stacks(rnd, ax, bx - gap, from, step, zf);
+            return step;
           };
-          /** The lowest part of a hanging section: a shoe shelf or a pull-out, when chosen. */
-          const floorKit = (top) => {
-            if (shoes && top - yBot > 0.42) {
-              for (const sy of [yBot + 0.02, yBot + 0.2]) {
+          /**
+           * The foot of a section: the shoe shelves and the trouser rail when they go here, one over
+           * the other, from `from` up. Returns the height left clear above them.
+           */
+          const floorKit = (from) => {
+            let y = from;
+            if (si === place.shoes) {
+              for (const sy of [y + 0.02, y + 0.2]) {
                 const tilt = new THREE.Group();
                 tilt.position.set(0, sy + 0.05, zf - 0.02);
                 tilt.rotation.x = 0.3;
@@ -1606,20 +1629,20 @@ export function createView(canvas, { onLost, onRestored, onPhoto } = {}) {
                   }
                 }
               }
-              return yBot + 0.42;
+              y += 0.42;
             }
-            if (trousers && top - yBot > 0.3) {
+            if (si === place.trousers) {
               // A pull-out trouser rail, drawn half out with a few pairs over it.
-              block(chrome, ax + 0.01, yBot + 0.2, zf - 0.26, 0.012, 0.016, 0.42);
-              block(chrome, bx - 0.022, yBot + 0.2, zf - 0.26, 0.012, 0.016, 0.42);
+              block(chrome, ax + 0.01, y + 0.2, zf - 0.26, 0.012, 0.016, 0.42);
+              block(chrome, bx - 0.022, y + 0.2, zf - 0.26, 0.012, 0.016, 0.42);
               for (let i = 0; i < 6; i++) {
                 const z = zf - 0.22 + i * 0.065;
-                cylinder(chrome, 0.005, iwid - 0.03, (ax + bx) / 2, yBot + 0.208, z, "x");
-                if (i % 2 === 0) soft((ax + bx) / 2, yBot + 0.11, z, iwid * 0.7, 0.2, 0.03, CLOTH[4 + Math.floor(rnd() * 5)]);
+                cylinder(chrome, 0.005, iwid - 0.03, (ax + bx) / 2, y + 0.208, z, "x");
+                if (i % 2 === 0) soft((ax + bx) / 2, y + 0.11, z, iwid * 0.7, 0.2, 0.03, CLOTH[4 + Math.floor(rnd() * 5)]);
               }
-              return yBot + 0.3;
+              y += 0.3;
             }
-            return yBot;
+            return y;
           };
           /**
            * The jewellery drawer, pulled half out: a shallow box on runners with a felt-lined tray
@@ -1646,8 +1669,11 @@ export function createView(canvas, { onLost, onRestored, onPhoto } = {}) {
               cylinder(c % 4 ? brass : chrome, 0.017, 0.009, cx, y + 0.029, cz, "y");
             }
           };
-          /** The tie and belt rack, on the right-hand panel, pulled part way out, ties and belts hanging from its hooks. */
-          const tieRack = (yRack) => {
+          /**
+           * The tie and belt rack, on the right-hand panel, pulled part way out, ties and belts
+           * hanging from its hooks; `room` is how far they may hang (less in a bay of shelves).
+           */
+          const tieRack = (yRack, room = 0.6) => {
             const x = bx - 0.032, len = Math.min(0.44, zf - 0.08), z0 = zf - len, out = 0.14;
             block(chrome, bx - 0.012, yRack + 0.026, z0, 0.01, 0.026, len, { cast: false });
             block(chrome, x - 0.004, yRack, z0 + out, 0.008, 0.012, len);
@@ -1655,62 +1681,70 @@ export function createView(canvas, { onLost, onRestored, onPhoto } = {}) {
               const z = z0 + out + 0.03 + (i * (len - 0.06)) / 8;
               cylinder(chrome, 0.0025, 0.022, x, yRack - 0.008, z, "x");
               const belt = i % 3 === 2;
-              soft(x, yRack - 0.012 - (belt ? 0.29 : 0.21), z, 0.006, belt ? 0.56 : 0.4, belt ? 0.03 : 0.05,
+              const drop = Math.max(0.08, Math.min(belt ? 0.56 : 0.4, room));
+              soft(x, yRack - 0.022 - drop / 2, z, 0.006, drop, belt ? 0.03 : 0.05,
                 belt ? [0x2a2420, 0x5b3a26][i % 2] : CLOTH[Math.floor(rnd() * CLOTH.length)]);
             }
           };
-          const tieHere = si === tiesAt;
-          const gap = tieHere ? 0.1 : 0; // the hanging moves over for the tie rack
 
           if (kind === "hang") {
             shelf(ax, bx, yTop - 0.32);
             stacks(rnd, ax, bx, yTop - 0.32 + T, 0.3, zf);
-            let low = floorKit(yTop - 0.4);
-            if (si === jewelleryAt) { jewelleryDrawer(low + 0.012); low += ACC; }
+            let low = floorKit(yBot);
+            if (jewelleryHere) { jewelleryDrawer(low + 0.012); low += ACC; }
             hanging(rnd, ax, bx - gap, yTop - 0.4, Math.min(1.35, yTop - 0.4 - low - 0.14), zf);
             if (tieHere) tieRack(yTop - 0.62);
           } else if (kind === "double") {
-            let low = floorKit(yBot + H * 0.5);
-            if (si === jewelleryAt) { jewelleryDrawer(low + 0.012); low += ACC; }
+            let low = floorKit(yBot);
+            if (jewelleryHere) { jewelleryDrawer(low + 0.012); low += ACC; }
             hanging(rnd, ax, bx - gap, yTop - 0.09, Math.min(0.98, H * 0.5 - 0.2), zf);
             hanging(rnd, ax, bx - gap, yBot + H * 0.5, Math.min(0.98, yBot + H * 0.5 - low - 0.14), zf);
             if (tieHere) tieRack(yTop - 0.3);
           } else if (kind === "hang-shelves") {
-            const mid = yBot + H * 0.44;
+            // Shoes or a trouser rail only come here when no section has a clear floor under its
+            // hanging; the shelves then start above them, the hanging's shelf with them.
+            const low = floorKit(yBot);
+            const mid = low > yBot ? Math.max(yBot + H * 0.44, low + 0.75) : yBot + H * 0.44;
             shelf(ax, bx, mid);
             hanging(rnd, ax, bx - gap, yTop - 0.09, Math.min(1.05, yTop - 0.09 - mid - 0.16), zf);
-            if (si === jewelleryAt) {
+            if (jewelleryHere) {
               // Just under the shelf the hanging stops at: about waist height.
-              shelves(yBot, mid - ACC, 2);
+              shelves(low, mid - ACC, 2);
               jewelleryDrawer(mid - ACC + 0.006);
             } else {
-              shelves(yBot, mid, 2);
+              shelves(low, mid, 2);
             }
             if (tieHere) tieRack(yTop - 0.36);
           } else if (kind === "shelves") {
-            if (si === jewelleryAt) {
-              const waist = Math.max(yBot + 0.45, Math.min(0.92, yTop - 0.7));
-              shelves(yBot, waist, 2);
+            const low = floorKit(yBot);
+            let step;
+            if (jewelleryHere) {
+              const waist = Math.max(low + 0.45, Math.min(0.92, yTop - 0.7));
+              shelves(low, waist, 2);
               jewelleryDrawer(waist + 0.006);
               shelf(ax, bx, waist + ACC);
-              shelves(waist + ACC + T, yTop, 2);
+              step = shelves(waist + ACC + T, yTop, 2);
             } else {
-              shelves(yBot, yTop, 5);
+              step = shelves(low, yTop, 5);
             }
+            // With no hanging anywhere, the tie rack goes in the top bay, its ties shorter.
+            if (tieHere) tieRack(yTop - 0.06, step - T - 0.09);
           } else if (kind === "hang-drawers") {
-            let top = drawers();
-            if (si === jewelleryAt) { jewelleryDrawer(top + 0.006); top += ACC; }
+            let top = floorKit(drawers());
+            if (jewelleryHere) { jewelleryDrawer(top + 0.006); top += ACC; }
             hanging(rnd, ax, bx - gap, yTop - 0.09, Math.min(1.25, yTop - 0.09 - top - 0.14), zf);
             if (tieHere) tieRack(yTop - 0.36);
           } else {
-            const top = drawers();
-            if (si === jewelleryAt) {
+            const top = floorKit(drawers());
+            let step;
+            if (jewelleryHere) {
               jewelleryDrawer(top + 0.006);
               shelf(ax, bx, top + ACC);
-              shelves(top + ACC + T, yTop, 3);
+              step = shelves(top + ACC + T, yTop, 3);
             } else {
-              shelves(top, yTop, 3);
+              step = shelves(top, yTop, 3);
             }
+            if (tieHere) tieRack(yTop - 0.06, step - T - 0.09);
           }
           if (lit) {
             // Where there is hanging, a strip down each side as well as the one along the top
@@ -1786,30 +1820,32 @@ export function createView(canvas, { onLost, onRestored, onPhoto } = {}) {
 
       const lit = s.extras.includes("lighting");
       const withDrawers = s.extras.includes("drawers");
-      const unit = (ax, bx, seed) => {
+      const unit = (ax, bx, seed, which) => {
         const rnd = seeded(seed);
         const aw = bx - ax;
         const f = 0.02;
-        const topT = 0.03;
+        // The top 25mm thick and 20mm proud of the doors, the drawer front 200mm: the sizes the
+        // price uses (price book, alcove.topT and topOverhang; DRAWER_FRONT_DEFAULT), 18 Dec 2026.
+        const topT = 0.025;
         block(finishAcross, ax, 0, baseD - 0.03 - 0.018, aw, PLINTH, 0.018);
         contact(ax, bx, 0, baseD);
         block(carcass, ax, PLINTH, 0.003, aw, base - PLINTH - topT, 0.006, { cast: false });
         block(carcass, ax + f, PLINTH, 0.006, aw - 2 * f, T, baseD - DOOR_T - 0.012);
         piece(finish, ax, PLINTH, 0.006, f, base - PLINTH - topT, baseD - 0.006);
         piece(finish, bx - f, PLINTH, 0.006, f, base - PLINTH - topT, baseD - 0.006);
-        piece(finishAcross, ax, base - topT, 0, aw, topT, baseD + 0.018, { r: 0.004 });
+        piece(finishAcross, ax, base - topT, 0, aw, topT, baseD + 0.02, { r: 0.004 });
         const dw = (aw - 2 * f) / 2;
         let doorTop = base - topT - GAP;
         if (withDrawers) {
-          const dh = 0.17;
+          const dh = 0.2;
           piece(finishAcross, ax + f + GAP / 2, doorTop - dh, baseD - DOOR_T, aw - 2 * f - GAP, dh, DOOR_T);
           handle((ax + bx) / 2, doorTop - dh / 2, baseD, { vertical: false, long: Math.min(0.24, aw * 0.3), edge: doorTop });
           doorTop -= dh + GAP;
         }
         const doorH = doorTop - PLINTH - GAP;
         const hy = PLINTH + GAP + doorH - 0.13;
-        door({ hinge: "left", x: ax + f + GAP / 2, y0: PLINTH + GAP, w: dw - GAP, h: doorH, z: baseD, handleY: hy });
-        door({ hinge: "right", x: bx - f - GAP / 2, y0: PLINTH + GAP, w: dw - GAP, h: doorH, z: baseD, handleY: hy });
+        door({ hinge: "left", x: ax + f + GAP / 2, y0: PLINTH + GAP, w: dw - GAP, h: doorH, z: baseD, handleY: hy, hinges: hinges?.[which] });
+        door({ hinge: "right", x: bx - f - GAP / 2, y0: PLINTH + GAP, w: dw - GAP, h: doorH, z: baseD, handleY: hy, hinges: hinges?.[which] });
         if (!inside) block(darkInside, ax + f, PLINTH + T, baseD - DOOR_T - 0.008, aw - 2 * f, doorTop - PLINTH - T, 0.002, { cast: false, receive: false });
         if (inside) {
           piece(carcass, ax + f, PLINTH + doorH * 0.5, 0.008, aw - 2 * f, T, baseD - 0.07, { r: 0.0015 });
@@ -1854,8 +1890,8 @@ export function createView(canvas, { onLost, onRestored, onPhoto } = {}) {
           }
         }
       };
-      unit(xL, -breast / 2, 5);
-      if (s.count === 2) unit(breast / 2, xR, 9);
+      unit(xL, -breast / 2, 5, 0);
+      if (s.count === 2) unit(breast / 2, xR, 9, 1);
       bounds = [xL, xR, h, baseD];
       personAt = [breast / 2 - 0.26, d + 0.42];
       side = "inside";

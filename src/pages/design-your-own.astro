@@ -51,6 +51,7 @@ import {
   DOORS,
   EXTRAS,
   FITS,
+  FLAT_ONLY,
   HANDLE_FINISHES,
   HANDLES,
   INSIDE_FINISHES,
@@ -364,7 +365,7 @@ const wardrobeNumbers = [
             {COPY.steps.doors.help && <p class="dyo-help">{COPY.steps.doors.help}</p>}
             <div class="dyo-chips">
               {DOORS.map((x) => (
-                <label class="dyo-chipbox">
+                <label class="dyo-chipbox" data-dyo-door-style={x.id} hidden={FLAT_ONLY.has(first.finish) && x.id !== "flat"}>
                   <input type="radio" name="dyo-door" value={x.id} checked={x.id === first.door} />
                   <span>{x.label}</span>
                 </label>

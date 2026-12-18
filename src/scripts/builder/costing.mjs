@@ -160,7 +160,8 @@ export function cutList(units, P) {
         Q = d.carcass ? ((Number(u.drawers) || 0) + (Number(u.innerDrawers) || 0)) * qty : 0;
         tab = "Drawer boxes"; area = Q > 0 ? (W * L + 2 * L * R.DRAWER_SIDE_H + 2 * W * R.DRAWER_SIDE_H) / 1e6 : 0;
       } else if (part === "Filler") {
-        L = u.height; W = R.FILLER_W; Q = d.valid ? Number(u.fillers) || 0 : 0; faces = d.finished ? R.FACES_FILLER : 0;
+        // BUILDER: a row may give its fillers' own height (fillerH); the workbook's are the unit's.
+        L = Number(u.fillerH) || u.height; W = R.FILLER_W; Q = d.valid ? Number(u.fillers) || 0 : 0; faces = d.finished ? R.FACES_FILLER : 0;
       } else if (part === "Loose panel") {
         L = u.width; W = u.height; Q = d.valid && u.type === "Loose panel" ? qty : 0; edges = ["L1"]; faces = d.finished ? R.FACES_LOOSE : 0;
       }
@@ -451,6 +452,46 @@ export function sellBook(book) {
 /* ---- BUILDER: a design on the page, as unit rows ---------------------------- */
 
 /**
+ * Where each wardrobe accessory goes: one of each, in one section, drawn there (scene.mjs) and
+ * priced there (unitsFor), so the picture never shows more or fewer than the price counts
+ * (Denis, 18 Dec 2026: "the design shows exactly how the built ins will look and the backend
+ * reflects that"). Until then shoes and the trouser rail were drawn in every hanging section and
+ * priced once, and a tie rack was priced with no section to draw it in.
+ *   Shoes: at the foot of the first section with hanging over a clear floor (long, double, or
+ *   hanging over drawers, on top of them); with none, at the foot of the first section.
+ *   Trouser rail: the same, in another such section if there is one, else above the shoes.
+ *   Jewellery drawer: at waist height in the first section with shelves, else the first section.
+ *   Tie and belt rack: beside the first hanging space, else in the top of the first section.
+ * Each is the section's index, or -1 when it is not chosen.
+ */
+export function accessoryPlaces(s) {
+  const kinds = Array.isArray(s.inside) ? s.inside : [];
+  const has = (id) => Array.isArray(s.extras) && s.extras.includes(id);
+  const floor = (k) => k === "hang" || k === "double" || k === "hang-drawers";
+  const first = (test) => Math.max(0, kinds.findIndex(test));
+  const shoes = has("shoes") ? first(floor) : -1;
+  let trousers = -1;
+  if (has("trousers")) {
+    trousers = kinds.findIndex((k, i) => floor(k) && i !== shoes);
+    if (trousers < 0) trousers = shoes >= 0 ? shoes : first(floor);
+  }
+  const jewellery = has("jewellery") ? first((k) => k === "hang-shelves" || k === "shelves" || k === "shelves-drawers") : -1;
+  const ties = has("ties") ? first((k) => k !== "shelves" && k !== "shelves-drawers") : -1;
+  return { shoes, trousers, jewellery, ties };
+}
+
+/**
+ * The boards a finish is cut from in the colour chosen. Melamine is white board in its first
+ * colour (Egger Premium White) and Egger decor board in every other (18 Dec 2026: until then
+ * every melamine colour was priced as white). The carcass inside keeps its own board.
+ */
+function boardsFor(s, fin) {
+  const decor = fin.decor && Number(s.colour) > 0 ? fin.decor : null;
+  const swap = (name) => (decor && name === fin.front ? decor : name);
+  return { front: swap(fin.front), top: swap(fin.top), shelf: swap(fin.shelf) };
+}
+
+/**
  * The step the workbook leaves to a person: a fitted wardrobe or alcove
  * units, as designed on the page, become unit rows. Every choice here is a
  * rule in the price book's "builder" section, so it can be changed there.
@@ -459,13 +500,14 @@ export function sellBook(book) {
 export function unitsFor(s, P) {
   const B = P.builder;
   const fin = B.finishes[s.finish];
+  const board = boardsFor(s, fin);
   // The inside finish (builder rules, insideFinishes): the board inside, whether it is finished,
   // and how. Board "" keeps the outside finish's own carcass rules (white melamine today);
   // "front" uses its door board; route "finish" finishes it as the outside is.
   const inner = B.insideFinishes?.[s.insideFinish] ?? { board: "", paint: "N", route: "" };
   const inside = (ownBoard, ownPaint) => (inner.board
     ? {
-      carcassBoard: inner.board === "front" ? fin.front : inner.board,
+      carcassBoard: inner.board === "front" ? board.front : inner.board,
       paintInside: inner.paint || "N",
       insideRoute: inner.route === "finish" ? fin.route : inner.route || undefined,
     }
@@ -486,6 +528,7 @@ export function unitsFor(s, P) {
     const innerH = carcassH - P.R.PLINTH_H - 2 * P.R.T_CARC;
     // Mirrors go inside the doors from the left, one a door (18 Dec 2026: a count, not one).
     const mirrorCount = s.extras.includes("mirror") ? Math.max(1, Number(s.mirrors) || 1) : 0;
+    const place = accessoryPlaces(s);
     let doorsBefore = 0;
     s.sections.forEach((doors, i) => {
       const mirrorsHere = Math.max(0, Math.min(doors, mirrorCount - doorsBefore));
@@ -505,20 +548,23 @@ export function unitsFor(s, P) {
       rows.push({
         name: `Wardrobe section ${i + 1}`, type: "Cupboard", qty: 1, width, height: carcassH, depth: s.d,
         plinth: "Y", fixedShelves: layout.fixed, adjShelves: layout.adj, doors, drawers: 0, drawerFrontH: 0,
-        frontBoard: fin.front, doorStyle, finish: fin.route, back: "Y", ...inside(fin.carcass, W.paintInside),
-        fillers: first ? walls : 0, ledM: lit ? ledMm / 1000 : 0,
+        frontBoard: board.front, doorStyle, finish: fin.route, back: "Y", ...inside(fin.carcass, W.paintInside),
+        // The fillers run floor to ceiling, as drawn (scene.mjs): the strip under the ceiling fits between them.
+        fillers: first ? walls : 0, fillerH: s.h, ledM: lit ? ledMm / 1000 : 0,
         railM: (layout.rails * insideW) / 1000, rails: layout.rails, innerDrawers: layout.drawers, handle,
         mirrors: mirrorsHere,
         mirrorM2: mirrorsHere ? mirrorsHere * mirrorArea(s, P, width, doors, carcassH) : 0,
-        shoeRacks: first && s.extras.includes("shoes") ? 1 : 0,
-        trouserRails: first && s.extras.includes("trousers") ? 1 : 0,
-        jewelleryDrawers: first && s.extras.includes("jewellery") ? 1 : 0,
-        tieRacks: first && s.extras.includes("ties") ? 1 : 0,
+        // One of each, in the section it is drawn in (accessoryPlaces).
+        shoeRacks: place.shoes === i ? 1 : 0,
+        trouserRails: place.trousers === i ? 1 : 0,
+        jewelleryDrawers: place.jewellery === i ? 1 : 0,
+        tieRacks: place.ties === i ? 1 : 0,
       });
     });
-    // The strip scribed to the ceiling, and a finished end panel on each open end.
-    rows.push({ name: "Top scribe strip", type: "Loose panel", qty: 1, width: s.w, height: W.topFillerH, carcassBoard: fin.front, finish: fin.route, fillers: 0 });
-    if (ends) rows.push({ name: "End panel", type: "Loose panel", qty: ends, width: s.h, height: s.d, carcassBoard: fin.front, finish: fin.route, fillers: 0 });
+    // The strip scribed to the ceiling, between the fillers and end panels as drawn, and a
+    // finished end panel on each open end.
+    rows.push({ name: "Top scribe strip", type: "Loose panel", qty: 1, width: carcassRun, height: W.topFillerH, carcassBoard: board.front, finish: fin.route, fillers: 0 });
+    if (ends) rows.push({ name: "End panel", type: "Loose panel", qty: ends, width: s.h, height: s.d, carcassBoard: board.front, finish: fin.route, fillers: 0 });
   } else {
     const A = B.alcove;
     const widths = s.count === 2 ? [s.wl, s.wr] : [s.wl];
@@ -529,14 +575,14 @@ export function unitsFor(s, P) {
       rows.push({
         name: `Alcove ${i + 1} base cupboard`, type: "Cupboard", qty: 1, width, height: s.base - A.topT, depth: s.d,
         plinth: "Y", fixedShelves: 0, adjShelves: A.cupboardShelves, doors: 2, drawers: s.extras.includes("drawers") ? 1 : 0, drawerFrontH: 0,
-        frontBoard: fin.front, doorStyle, finish: fin.route, back: "Y",
+        frontBoard: board.front, doorStyle, finish: fin.route, back: "Y",
         ...inside(fin.alcoveCarcass, fin.alcovePaintInside),
         fillers: A.fillersPerAlcove, ledM: 0, railM: 0, handle,
       });
-      rows.push({ name: `Alcove ${i + 1} top`, type: "Loose panel", qty: 1, width: w, height: s.d + A.topOverhang, carcassBoard: fin.top, finish: fin.route, fillers: 0 });
+      rows.push({ name: `Alcove ${i + 1} top`, type: "Loose panel", qty: 1, width: w, height: s.d + A.topOverhang, carcassBoard: board.top, finish: fin.route, fillers: 0 });
       if (s.shelves > 0) {
         rows.push({
-          name: `Alcove ${i + 1} shelves`, type: "Loose panel", qty: s.shelves, width, height: shelfDepth, carcassBoard: fin.shelf, finish: fin.route,
+          name: `Alcove ${i + 1} shelves`, type: "Loose panel", qty: s.shelves, width, height: shelfDepth, carcassBoard: board.shelf, finish: fin.route,
           fillers: 0, floatingShelves: s.shelves, ledM: lit ? (s.shelves * width) / 1000 : 0,
         });
       }
@@ -561,6 +607,15 @@ export function priceDesign(s, P) {
   const Pj = { ...P, R: { ...P.R, _priming: fin.priming } };
   const units = unitsFor(s, Pj);
   return { ...costing(units, Pj), units };
+}
+
+/**
+ * BUILDER: the hinges on each door, as the price counts them (derive, by the door's height):
+ * one figure per wardrobe section, or per alcove base cupboard, in order. The picture draws
+ * this many hinges on each door (18 Dec 2026: it drew two whatever the price counted).
+ */
+export function hingesPerDoor(s, P) {
+  return unitsFor(s, P).filter((u) => u.type === "Cupboard").map((u) => derive(u, P.R, P.runnerLengths).hingesPerDoor);
 }
 
 /** The workbook's own job-level priming flag, for rows typed as in its Units sheet. */

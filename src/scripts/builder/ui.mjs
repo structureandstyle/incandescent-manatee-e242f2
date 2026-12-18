@@ -18,6 +18,7 @@
  */
 import {
   DEFAULTS,
+  FLAT_ONLY,
   INSIDES,
   colourLabel,
   colourOf,
@@ -87,6 +88,8 @@ export function initBuilder(root) {
   let project = loadProject();
   /** Per finish, the colour picked on the wheel while it is the one in use (hand-painted, sprayed). */
   const ownColour = {};
+  // The door style picked before a finish made in flat doors only, to bring back after it.
+  let doorBeforeFlat = "";
   let wheelFrame = 0;
 
   function loadProject() {
@@ -120,7 +123,9 @@ export function initBuilder(root) {
       colour: Number(radio(`dyo-colour-${finish}`) ?? 0),
       // A colour from the wheel, while it is the one chosen for this finish (18 Dec 2026).
       custom: ownColour[finish] || "",
-      door: radio("dyo-door"),
+      // A finish made in flat doors only (FLAT_ONLY) shows the flat door alone; back on a finish
+      // with every style, the style chosen before it comes back.
+      door: !FLAT_ONLY.has(finish) && doorBeforeFlat && radio("dyo-door") === "flat" ? doorBeforeFlat : radio("dyo-door"),
       handle: radio("dyo-handle"),
       handleFinish: radio("dyo-handle-finish"),
       insideFinish: radio("dyo-inside-finish"),
@@ -263,6 +268,15 @@ export function initBuilder(root) {
   function showPanels(d) {
     for (const el of $$(root, "[data-dyo-for]")) el.hidden = el.dataset.dyoFor !== d.unit;
     for (const el of $$(form, "[data-dyo-colours]")) el.hidden = Number(el.dataset.dyoColours) !== d.finish;
+    // Melamine comes in flat doors only (model.mjs FLAT_ONLY): the other styles step out of sight,
+    // and the one chosen is kept to come back with a finish that has them.
+    const flatOnly = FLAT_ONLY.has(d.finish);
+    if (flatOnly) {
+      const was = radio("dyo-door");
+      if (was && was !== "flat") doorBeforeFlat = was;
+    } else doorBeforeFlat = "";
+    for (const el of $$(form, "[data-dyo-door-style]")) el.hidden = flatOnly && el.dataset.dyoDoorStyle !== "flat";
+    check("dyo-door", d.door);
     // Push to open and routed pulls have no metal, so no handle finish to choose.
     for (const el of $$(form, "[data-dyo-handle-finish]")) el.hidden = NO_METAL.has(d.handle);
     const one = d.unit === "alcove" && d.count === 1;
@@ -688,6 +702,8 @@ export function initBuilder(root) {
       .then(({ createView }) => {
         canvas.hidden = false; // sized before the first frame
         view = createView(canvas, {
+          // The price book, so the picture draws as many hinges on each door as the price counts.
+          prices: cfg.prices,
           onLost: () => { setMode("drawing"); setStatus(copy.unavailable); },
           onRestored: () => setMode("3d"),
           // While the picture's lighting is being worked out, the note under it says how far it has got.
