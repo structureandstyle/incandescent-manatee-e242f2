@@ -288,3 +288,39 @@ test("every option has words for the page and for the enquiry", () => {
   assert.equal(d.doors, 4);
   assert.deepEqual(d.sections, [2, 2]);
 });
+
+test("mirrors are a count, one a door at most (Denis, 18 Dec 2026)", () => {
+  // A link made before the count, with the mirror extra on: one mirror.
+  const old = normalise({ ...DEFAULTS.wardrobe, extras: ["lighting", "mirror"] });
+  assert.equal(old.mirrors, 1);
+  assert.ok(old.extras.includes("mirror"));
+  const legacy = encode({ ...DEFAULTS.wardrobe, extras: ["mirror"] });
+  const row = JSON.parse(Buffer.from(legacy.replace(/-/g, "+").replace(/_/g, "/"), "base64").toString("binary"));
+  row.pop(); // the link as it was made before "mirrors" was on the end
+  const cut = Buffer.from(JSON.stringify(row), "binary").toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  assert.equal(decode(cut).mirrors, 1);
+
+  // A count survives a link, and the extra goes with it.
+  const three = normalise({ ...DEFAULTS.wardrobe, mirrors: 3 });
+  assert.deepEqual(three.extras, ["lighting", "mirror"]);
+  assert.equal(decode(encode(three)).mirrors, 3);
+  // The page's minus to nought: the extra goes (the form names no mirror extra, only the count).
+  const none = normalise({ ...DEFAULTS.wardrobe, extras: ["lighting"], mirrors: 0 });
+  assert.equal(none.mirrors, 0);
+  assert.ok(!none.extras.includes("mirror"));
+  // The extra named with no count: one.
+  assert.equal(normalise({ ...DEFAULTS.wardrobe, extras: ["mirror"], mirrors: 0 }).mirrors, 1);
+
+  // Never more than the doors: 2.4m has four, 1.2m two, so narrowing takes the count down.
+  assert.equal(normalise({ ...DEFAULTS.wardrobe, mirrors: 9 }).mirrors, 4);
+  assert.equal(normalise({ ...DEFAULTS.wardrobe, w: 1200, mirrors: 4 }).mirrors, 2);
+
+  // Each mirror adds to the price, and the words say how many.
+  const p1 = guidePrice({ ...DEFAULTS.wardrobe, mirrors: 1 }, SELL);
+  const p3 = guidePrice({ ...DEFAULTS.wardrobe, mirrors: 3 }, SELL);
+  assert.ok(p3.from > p1.from, `${p3.from} > ${p1.from}`);
+  assert.ok(p3.lines.some((l) => l.text === "Three mirrors inside doors"));
+  assert.ok(p1.lines.some((l) => l.text === "A mirror inside a door"));
+  assert.match(specLines(three).join(" "), /three mirrors inside doors/);
+  assert.match(specLines({ ...DEFAULTS.wardrobe, mirrors: 1 }).join(" "), /a mirror inside a door/);
+});

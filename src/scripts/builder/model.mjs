@@ -232,6 +232,16 @@ export const colourLabel = (c) => (c.own
  */
 export const ANY_COLOUR = new Set([1, 2]);
 const HEX = /^#[0-9A-F]{6}$/;
+/** One mirror a door at most, and a run has eight doors at most (doorsFor). */
+const MIRRORS_MAX = 8;
+/** Small counts as words in what is written down (the S&S copy rules spell out one to nine). */
+const COUNT_WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
+/** The mirror extra in words for its count: one keeps the extra's own words, more say how many. */
+function mirrorWords(x, n, key) {
+  if (x.id !== "mirror" || !(n > 1)) return x[key];
+  const words = `${COUNT_WORDS[n] ?? n} mirrors inside doors`;
+  return key === "label" ? words.replace(/^./, (c) => c.toUpperCase()) : words;
+}
 
 /**
  * The colour a design is shown in: one from the list, or the visitor's own from the
@@ -263,6 +273,7 @@ export const DEFAULTS = {
   wardrobe: {
     unit: "wardrobe", w: 2400, h: 2400, d: 600, fit: "both", finish: 1, colour: 0, custom: "",
     door: "shaker", handle: "bar", handleFinish: "brass", insideFinish: "white", inside: ["hang", "hang-shelves"], extras: ["lighting"],
+    mirrors: 0,
   },
   alcove: {
     unit: "alcove", count: 2, wl: 900, wr: 900, h: 2400, d: 350, breast: 1400, base: 850, shelves: 3,
@@ -333,18 +344,26 @@ export function normalise(input = {}) {
 
   const L = LIMITS.wardrobe;
   const w = clampInt(src.w, L.w, base.w);
-  const count = sectionsFor(doorsFor(w)).length;
-  const given = Array.isArray(src.inside) ? src.inside : [];
+  const doors = doorsFor(w);
+  const count = sectionsFor(doors).length;
+  // Mirrors inside doors, as a count (Denis, 18 Dec 2026: "+- for how many mirrors they want,
+  // max 1 per door"). The extra named means one at least (a link or project from before the
+  // count had the extra alone); the count alone turns the extra on (the page's minus and plus).
+  // Narrowing the run takes the count down with the doors.
+  const given = clampInt(src.mirrors, [0, MIRRORS_MAX], 0);
+  const mirrors = Math.min(doors, asked.includes("mirror") ? Math.max(1, given) : given);
+  const withMirror = allowed.filter((id) => (id === "mirror" ? mirrors > 0 : extras.includes(id)));
+  const layout = Array.isArray(src.inside) ? src.inside : [];
   // A wider run has more sections than the layout it was given: the new ones
   // repeat the last choice, so widening never resets what was already picked.
   const inside = Array.from({ length: count }, (_, i) =>
-    oneOf(given[i] ?? given[given.length - 1], INSIDES, i % 2 ? "hang-shelves" : "hang"));
+    oneOf(layout[i] ?? layout[layout.length - 1], INSIDES, i % 2 ? "hang-shelves" : "hang"));
   return {
     unit, w,
     h: clampInt(src.h, L.h, base.h),
     d: clampInt(src.d, L.d, base.d),
     fit: oneOf(src.fit, FITS, base.fit),
-    finish, colour, custom, door, handle, handleFinish, insideFinish, inside, extras,
+    finish, colour, custom, door, handle, handleFinish, insideFinish, inside, extras: withMirror, mirrors,
   };
 }
 
@@ -362,7 +381,7 @@ export function describe(input) {
 /** The extras chosen for this design, in words, in the order the form lists them. */
 export function extrasChosen(input) {
   const s = describe(input);
-  return EXTRAS[s.unit].filter((x) => s.extras.includes(x.id)).map((x) => x.text);
+  return EXTRAS[s.unit].filter((x) => s.extras.includes(x.id)).map((x) => mirrorWords(x, s.mirrors, "text"));
 }
 
 export const money = (n) => "£" + Math.round(n).toLocaleString("en-GB");
@@ -401,7 +420,7 @@ export function guidePrice(input, prices) {
     if (!s.extras.includes(x.id)) continue;
     chosen.push(x.id);
     const next = at([...chosen]);
-    lines.push({ text: x.label, amount: next - running });
+    lines.push({ text: mirrorWords(x, s.mirrors, "label"), amount: next - running });
     running = next;
   }
   return { from: running, basis: "parts", lines };
@@ -463,8 +482,9 @@ export function specLines(input, finishes) {
    normalise() fills in the default (handleFinish and insideFinish, 19 Nov 2026). */
 
 const KEYS = {
-  // "custom" (a colour from the wheel, 18 Dec 2026) on the end, so every older link still opens.
-  wardrobe: ["w", "h", "d", "fit", "finish", "colour", "door", "handle", "inside", "extras", "handleFinish", "insideFinish", "custom"],
+  // "custom" (a colour from the wheel, 18 Dec 2026) on the end, so every older link still opens,
+  // then "mirrors" (how many, 18 Dec 2026): a link without it opens with one if it had the extra.
+  wardrobe: ["w", "h", "d", "fit", "finish", "colour", "door", "handle", "inside", "extras", "handleFinish", "insideFinish", "custom", "mirrors"],
   alcove: ["count", "wl", "wr", "h", "d", "breast", "base", "shelves", "finish", "colour", "door", "handle", "extras", "handleFinish", "insideFinish", "custom"],
 };
 

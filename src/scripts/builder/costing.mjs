@@ -484,7 +484,12 @@ export function unitsFor(s, P) {
     const carcassH = s.h - W.topFillerH;
     // The hanging space's height, for the LED strips down its sides (as scene.mjs draws them).
     const innerH = carcassH - P.R.PLINTH_H - 2 * P.R.T_CARC;
+    // Mirrors go inside the doors from the left, one a door (18 Dec 2026: a count, not one).
+    const mirrorCount = s.extras.includes("mirror") ? Math.max(1, Number(s.mirrors) || 1) : 0;
+    let doorsBefore = 0;
     s.sections.forEach((doors, i) => {
+      const mirrorsHere = Math.max(0, Math.min(doors, mirrorCount - doorsBefore));
+      doorsBefore += doors;
       const layout = W.insides[s.inside[i]] ?? W.insides.hang;
       const width = (carcassRun * doors) / s.doors;
       const insideW = width - 2 * P.R.T_CARC;
@@ -503,8 +508,8 @@ export function unitsFor(s, P) {
         frontBoard: fin.front, doorStyle, finish: fin.route, back: "Y", ...inside(fin.carcass, W.paintInside),
         fillers: first ? walls : 0, ledM: lit ? ledMm / 1000 : 0,
         railM: (layout.rails * insideW) / 1000, rails: layout.rails, innerDrawers: layout.drawers, handle,
-        mirrors: first && s.extras.includes("mirror") ? 1 : 0,
-        mirrorM2: first && s.extras.includes("mirror") ? mirrorArea(s, P, width, doors, carcassH) : 0,
+        mirrors: mirrorsHere,
+        mirrorM2: mirrorsHere ? mirrorsHere * mirrorArea(s, P, width, doors, carcassH) : 0,
         shoeRacks: first && s.extras.includes("shoes") ? 1 : 0,
         trouserRails: first && s.extras.includes("trousers") ? 1 : 0,
         jewelleryDrawers: first && s.extras.includes("jewellery") ? 1 : 0,
@@ -540,7 +545,7 @@ export function unitsFor(s, P) {
   return rows;
 }
 
-/** BUILDER: the mirror inside the first door, inset from its edges. */
+/** BUILDER: one mirror inside one door of this section, inset from its edges. */
 function mirrorArea(s, P, width, doors, carcassH) {
   const d = derive({ type: "Cupboard", qty: 1, width, height: carcassH, depth: s.d, plinth: "Y", back: "Y", doors, drawers: 0 }, P.R, P.runnerLengths);
   const m = P.builder.wardrobe.mirrorInset;

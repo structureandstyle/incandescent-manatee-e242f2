@@ -1368,7 +1368,8 @@ export function createView(canvas, { onLost, onRestored, onPhoto } = {}) {
           const hinge = n === 2 ? (k === 0 ? "left" : "right") : "right";
           door({
             hinge, x: hinge === "left" ? left : left + dw - GAP, y0: PLINTH + GAP, w: dw - GAP, h: doorH - 2 * GAP, z: d,
-            handleY, inner: s.extras.includes("mirror") && si === 0 && k === 0,
+            // Mirrors inside the doors from the left, as many as chosen (18 Dec 2026).
+            handleY, inner: s.extras.includes("mirror") && index < Math.max(1, Number(s.mirrors) || 1),
           });
         }
       });
