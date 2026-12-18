@@ -114,6 +114,9 @@ export const COPY = {
     // the copy agent's "Show inside" and "Put doors back".
     doorsOpen: "Open doors",
     doorsClosed: "Closed doors",
+    // Denis's own words (18 Dec 2026: "add a day/night view").
+    day: "Day",
+    night: "Night",
     person: "Show a person for scale",
     threeD: "3D",
     drawing: "Drawing",

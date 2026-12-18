@@ -44,6 +44,8 @@ import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { GTAOPass } from "three/addons/postprocessing/GTAOPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
+import { SMAAPass } from "three/addons/postprocessing/SMAAPass.js";
 import { COLOURS, DOORS, EXTRAS, HANDLES, HANDLE_FINISHES, INSIDES, INSIDE_FINISHES, colourOf, describe, normalise } from "./model.mjs";
 
 /** Every colour on the page's own lists; anything else came from the wheel. */
@@ -101,11 +103,12 @@ const GRAIN_L = 1.5;
  * bands of tone, fine wavy lines a couple of millimetres apart, pores, and the
  * pale ray flecks of oak. It tiles both ways, so a long part shows no seams.
  */
-function grainTexture(hex) {
+function grainTexture(hex, { bump = false } = {}) {
   // A touch less saturated than the swatch: the warm window light adds the rest back.
   const base = new THREE.Color(hex);
   const grey = base.r * 0.3 + base.g * 0.59 + base.b * 0.11;
   base.lerp(new THREE.Color(grey, grey, grey), 0.12);
+  // `bump`: the same grain on mid grey, as a height picture for the bump (18 Dec 2026, see surface()).
   return canvasTexture(512, (g, n) => {
     g.fillStyle = `#${base.getHexString()}`;
     g.fillRect(0, 0, n, n);
@@ -140,7 +143,7 @@ function grainTexture(hex) {
       g.fillStyle = `rgba(255,244,222,${0.06 + rnd() * 0.1})`;
       g.fillRect(rnd() * n, rnd() * n, 3 + rnd() * 9, 1 + rnd() * 2.5);
     }
-  }, { repeat: true });
+  }, { repeat: true, srgb: !bump });
 }
 
 /** An engineered oak floor: boards of uneven length, each a slightly different tone, with fine grain. */
@@ -286,6 +289,32 @@ function brushTexture() {
   }, { repeat: true, srgb: false });
 }
 
+/**
+ * The last touch on the full picture, after the colours are made ready for the screen
+ * (18 Dec 2026, Denis: "We have to work on the quality of the render itself. Now it looks
+ * kind of rough"; research F2F ops research/2026-12-18-ss-builder-render-and-parts, 04, fix 3).
+ * A gentle S-curve round mid grey, so the picture has a photograph's contrast without
+ * moving a paint colour's middle tones. (The faint darkening towards the corners is laid
+ * over the picture by the page, design-your-own.astro, so it stays put while the picture
+ * is turned and the quick drawing is on screen.)
+ */
+const GRADE = {
+  uniforms: { tDiffuse: { value: null }, contrast: { value: 0.07 } },
+  vertexShader: /* glsl */ `
+    varying vec2 vUv;
+    void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+  fragmentShader: /* glsl */ `
+    uniform sampler2D tDiffuse;
+    uniform float contrast;
+    varying vec2 vUv;
+    void main() {
+      vec4 c = texture2D(tDiffuse, vUv);
+      vec3 x = clamp(c.rgb, 0.0, 1.0);
+      x = mix(x, x * x * (3.0 - 2.0 * x), contrast);
+      gl_FragColor = vec4(x, c.a);
+    }`,
+};
+
 /** A soft dark patch, laid on the floor under a unit so it stands on it rather than floats (fix 3). */
 function contactTexture() {
   return canvasTexture(256, (g, n) => {
@@ -417,7 +446,8 @@ export function createView(canvas, { onLost, onRestored, onPhoto } = {}) {
   controls.maxPolarAngle = 1.56;
   canvas.style.touchAction = "pan-y";
 
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xcfc6b4, 0.16));
+  const hemi = new THREE.HemisphereLight(0xffffff, 0xcfc6b4, 0.16);
+  scene.add(hemi);
   const sun = new THREE.DirectionalLight(0xfff1dc, 2.6);
   sun.castShadow = true;
   sun.shadow.mapSize.set(small ? 1024 : 2048, small ? 1024 : 2048);
@@ -428,12 +458,48 @@ export function createView(canvas, { onLost, onRestored, onPhoto } = {}) {
   scene.add(sun, sun.target);
   const fill = new THREE.DirectionalLight(0xe9eef5, 0.3);
   scene.add(fill);
+  /*
+   * Day and night (Denis, 18 Dec 2026: "maybe we should add a day/night view. During night
+   * we can make the light a bit darker like a coming from a lamp behind the point of view").
+   * By day the window light above; at night the window is dark and one warm lamp stands
+   * behind and above the viewer (placed in frameCamera), so the LED strips are the brightest
+   * thing in the picture. The lamp is always in the scene, dark by day: a light added or
+   * taken away rebuilds every shader and freezes the page (see LIGHT_BUDGET). It casts
+   * shadows, so the inside of an open carcass is in shade unless its own LEDs light it; only
+   * one of the two shadow pictures is drawn again at a time (applyLighting), so night costs
+   * no more than day.
+   */
+  const lamp = new THREE.SpotLight(0xffdcb8, 0, 0, 0.6, 0.9, 2);
+  lamp.castShadow = true;
+  lamp.shadow.mapSize.set(1024, 1024);
+  lamp.shadow.radius = 4;
+  lamp.shadow.blurSamples = small ? 8 : 12;
+  lamp.shadow.bias = -0.0004;
+  lamp.shadow.normalBias = 0.015;
+  lamp.shadow.camera.near = 0.3;
+  lamp.shadow.camera.far = 20;
+  lamp.shadow.autoUpdate = false;
+  scene.add(lamp, lamp.target);
+  /** What changes between day and night. Everything else (the LEDs most of all) stays as it is. */
+  const LIGHTING = {
+    day: { sun: 2.6, fill: 0.3, hemi: 0.16, env: 0.62, unlit: 1, background: 0xf0ebe0, bloom: 0.1, contrast: 0.07 },
+    night: { sun: 0, fill: 0.04, hemi: 0.06, env: 0.2, unlit: 0.46, background: 0x1f1c19, bloom: 0.24, contrast: 0.08 },
+  };
+  const lighting = () => (state.options.night ? LIGHTING.night : LIGHTING.day);
+  /** How much of its daytime share of the room's light a material with its own copy of it gets. */
+  const envScale = () => lighting().env / LIGHTING.day.env;
+  /** The wall's light falls off away from where it comes from: the window by day, the lamp at night. */
+  const wallLight = { centre: { value: new THREE.Vector3() }, radius: { value: 4 }, strength: { value: 0.14 } };
+  let rig = null; // where the window's and the lamp's light falls, for the design in view (frameCamera)
+  let lampPower = 0;
 
   /* ---- The fuller pipeline: shading in corners, a glow on the LEDs -------- */
 
   let composer = null;
   let aoPass = null;
   let bloomPass = null;
+  let gradePass = null;
+  let smaaPass = null;
   try {
     const size = renderer.getDrawingBufferSize(new THREE.Vector2());
     const target = new THREE.WebGLRenderTarget(Math.max(1, size.x), Math.max(1, size.y), { type: THREE.HalfFloatType, samples: small ? 2 : 4 });
@@ -455,6 +521,14 @@ export function createView(canvas, { onLost, onRestored, onPhoto } = {}) {
     figures.clearDepth = true;
     composer.addPass(figures);
     composer.addPass(new OutputPass());
+    // After the colours are ready for the screen (GRADE above), then the edges smoothed last
+    // (18 Dec 2026): the corner shading is worked out on a picture with no smoothing of its
+    // own, so its edges came out jagged however many samples the main picture had, most of
+    // all on a phone. SMAA reads the finished picture, so it smooths those too.
+    gradePass = new ShaderPass(GRADE);
+    composer.addPass(gradePass);
+    smaaPass = new SMAAPass();
+    composer.addPass(smaaPass);
   } catch {
     composer = null; // an older phone: the quick drawing is the drawing
   }
@@ -513,11 +587,23 @@ export function createView(canvas, { onLost, onRestored, onPhoto } = {}) {
   const contactMap = keep(contactTexture());
   const slotMap = keep(slotTexture());
   /** A material for the inside of a carcass: it takes the room's light at the inside's dimmer share. */
-  const inCarcass = (m) => {
+  const inCarcass = (m) => ownRoomLight(m, INSIDE_ENV);
+  /**
+   * A material with its own share of the room's light (the scene's share does not reach it),
+   * so night has to dim it as well: `envBase` is its daytime share (applyLighting).
+   */
+  function ownRoomLight(m, share) {
     m.envMap = envTexture;
-    m.envMapIntensity = INSIDE_ENV;
+    m.userData.envBase = share;
+    m.envMapIntensity = share * envScale();
     return m;
-  };
+  }
+  /** An unlit material (the ceiling, the scale figure): night dims it by hand. `dayColour` is its own colour. */
+  function unlit(m) {
+    m.userData.dayColour = m.color.clone();
+    m.color.copy(m.userData.dayColour).multiplyScalar(lighting().unlit);
+    return m;
+  }
 
   const woodSources = new Map();
   const woodMats = new Map();
@@ -526,6 +612,15 @@ export function createView(canvas, { onLost, onRestored, onPhoto } = {}) {
     if (!woodSources.has(hex)) woodSources.set(hex, keep(grainTexture(hex)));
     return woodSources.get(hex);
   };
+  /*
+   * The grain's height, for the bump: one grey picture with the same lines as every colour's
+   * (they are all drawn from the same seed), so it lines up with whichever colour is on.
+   * Until 18 Dec 2026 the colour picture itself was the bump, which made the grain shimmer on
+   * a phone as the picture turned (research 04, fix 5). Lacquered veneer and melamine are
+   * smooth to the touch, so the bump is faint, and fainter on a phone's small screen.
+   */
+  const grainBump = keep(grainTexture("#808080", { bump: true }));
+  const WOOD_BUMP = small ? 0.05 : 0.14;
 
   /**
    * The finish for a part, in an example colour. A plain finish is one
@@ -574,9 +669,16 @@ export function createView(canvas, { onLost, onRestored, onPhoto } = {}) {
       if (shift) t.offset.x = (shift * a) / GRAIN_W;
       if (m.across) { t.center.set(0.5, 0.5); t.rotation = Math.PI / 2; }
       t.needsUpdate = true;
+      // The bump's own copy, placed exactly as the colour's (a texture carries its own placing).
+      const b = grainBump.clone();
+      b.repeat.copy(t.repeat);
+      b.offset.copy(t.offset);
+      b.center.copy(t.center);
+      b.rotation = t.rotation;
+      b.needsUpdate = true;
       const wood = m.clearcoat
-        ? new THREE.MeshPhysicalMaterial({ map: t, bumpMap: t, bumpScale: 0.3, roughness: m.roughness, metalness: 0, clearcoat: m.clearcoat, clearcoatRoughness: 0.3 })
-        : new THREE.MeshStandardMaterial({ map: t, bumpMap: t, bumpScale: 0.3, roughness: m.roughness, metalness: 0 });
+        ? new THREE.MeshPhysicalMaterial({ map: t, bumpMap: b, bumpScale: WOOD_BUMP, roughness: m.roughness, metalness: 0, clearcoat: m.clearcoat, clearcoatRoughness: 0.3 })
+        : new THREE.MeshStandardMaterial({ map: t, bumpMap: b, bumpScale: WOOD_BUMP, roughness: m.roughness, metalness: 0 });
       wood.color.setScalar(m.tint);
       woodMats.set(key, wood);
     }
@@ -595,7 +697,7 @@ export function createView(canvas, { onLost, onRestored, onPhoto } = {}) {
   let anim = 0;
   let fit = null;
   let lost = false;
-  const state = { design: null, options: { open: false, person: false }, bounds: null, lit: false, strips: [] };
+  const state = { design: null, options: { open: false, person: false, night: false }, bounds: null, lit: false, strips: [] };
 
   /* ---- The photo: the same design traced with real light, once still ------ */
 
@@ -641,7 +743,9 @@ export function createView(canvas, { onLost, onRestored, onPhoto } = {}) {
     photoState = "";
   }
   function schedulePhoto() {
-    if (!photoAllowed || photoFailed || lost) return;
+    // Not at night (18 Dec 2026): the photo is lit by the window, so it would put daylight
+    // back over the night picture a couple of seconds after every change.
+    if (!photoAllowed || photoFailed || lost || state.options.night) return;
     clearTimeout(photoTimer);
     // Not while someone is still choosing (20 Nov 2026: starting half a second after every
     // change kept a laptop's graphics busy while the visitor was still clicking). The first
@@ -738,6 +842,7 @@ export function createView(canvas, { onLost, onRestored, onPhoto } = {}) {
     for (const m of [
       aoPass?.gtaoMaterial, aoPass?.pdMaterial, aoPass?.blendMaterial, aoPass?.copyMaterial,
       bloomPass?.materialHighPassFilter, ...(bloomPass?.separableBlurMaterials ?? []), bloomPass?.compositeMaterial, bloomPass?.blendMaterial,
+      gradePass?.material, smaaPass?._materialEdges, smaaPass?._materialWeights, smaaPass?._materialBlend,
     ]) if (m) passes.add(new THREE.Mesh(tri, m));
     // The corner shading draws the scene's normals first, every part in one material, lit or not.
     const normals = new THREE.Group();
@@ -955,7 +1060,26 @@ export function createView(canvas, { onLost, onRestored, onPhoto } = {}) {
     const drawerFront = insideWood ?? inCarcass(flat("drawer-front", 0xe6dfd1, 0.55));
     // A routed finger pull's recess, in the door's own colour (see handle()).
     const slot = mat(`slot-${s.finish}-${look.hex}`, () => new THREE.MeshStandardMaterial({ color: look.hex, map: slotMap, alphaTest: 0.5, roughness: 0.85 }));
-    const wall = flat("wall", 0xefece5, 0.95);
+    // Painted plaster. Its light falls off away from where it comes from (wallLight, set in
+    // frameCamera and applyLighting; 18 Dec 2026, research 04 fix 4): brighter towards the
+    // window by day, a pool round the design under the lamp at night. Flat, it read as a
+    // backdrop rather than a room.
+    const wall = mat("wall", () => {
+      const m = new THREE.MeshStandardMaterial({ color: 0xefece5, roughness: 0.95, metalness: 0 });
+      m.onBeforeCompile = (shader) => {
+        shader.uniforms.wallCentre = wallLight.centre;
+        shader.uniforms.wallRadius = wallLight.radius;
+        shader.uniforms.wallStrength = wallLight.strength;
+        shader.vertexShader = shader.vertexShader
+          .replace("#include <common>", "#include <common>\nvarying vec3 vWallAt;")
+          .replace("#include <begin_vertex>", "#include <begin_vertex>\nvWallAt = (modelMatrix * vec4(transformed, 1.0)).xyz;");
+        shader.fragmentShader = shader.fragmentShader
+          .replace("#include <common>", "#include <common>\nvarying vec3 vWallAt;\nuniform vec3 wallCentre;\nuniform float wallRadius;\nuniform float wallStrength;")
+          .replace("#include <color_fragment>", "#include <color_fragment>\n{ vec3 q = vWallAt - wallCentre; diffuseColor.rgb *= 1.0 - wallStrength * (1.0 - exp(-dot(q, q) / (wallRadius * wallRadius))); }");
+      };
+      m.customProgramCacheKey = () => "wall-light";
+      return m;
+    });
     const trim = flat("trim", 0xf6f4ee, 0.5);
     const plinthMat = flat("plinth", 0x2a2622, 0.8);
     // Metals that reflect the room: polished chrome, soft brushed brass (fix 2).
@@ -966,7 +1090,7 @@ export function createView(canvas, { onLost, onRestored, onPhoto } = {}) {
     // share: at the dimmed share a polished plate facing the camera mirrors one dark
     // patch of the room and reads as black, not silver.
     const handleMetal = s.handleFinish === "black" ? flat("matt-black", 0x1c1b1a, 0.5, 0.15)
-      : s.handleFinish === "chrome" ? mat("handle-chrome", () => new THREE.MeshStandardMaterial({ color: 0xeeeff0, roughness: 0.22, metalness: 1, envMap: envTexture, envMapIntensity: 1.35 }))
+      : s.handleFinish === "chrome" ? mat("handle-chrome", () => ownRoomLight(new THREE.MeshStandardMaterial({ color: 0xeeeff0, roughness: 0.22, metalness: 1 }), 1.35))
       : brass;
     const channel = flat("led-channel", 0xc9c9c6, 0.35, 0.9);
     // 18 Dec 2026 (Denis: "The LED are too bright. Put the light a bit lower or make it
@@ -978,7 +1102,7 @@ export function createView(canvas, { onLost, onRestored, onPhoto } = {}) {
     });
     const mirror = flat("mirror", 0xffffff, 0.02, 1);
     // Unlit, a shade under the walls: a lit ceiling facing away from the window goes grey.
-    const ceiling = mat("ceiling", () => new THREE.MeshBasicMaterial({ color: 0xe6e1d7 }));
+    const ceiling = mat("ceiling", () => unlit(new THREE.MeshBasicMaterial({ color: 0xe6e1d7 })));
     const darkInside = flat("dark-inside", 0x2a2521, 1);
     // A lacquered oak floor: a soft sheen of window light along the boards.
     const floor = mat("floor", () => new THREE.MeshPhysicalMaterial({ map: floorMap, roughness: 0.55, metalness: 0, clearcoat: 0.3, clearcoatRoughness: 0.4 }));
@@ -1795,7 +1919,7 @@ export function createView(canvas, { onLost, onRestored, onPhoto } = {}) {
       // front of it: a see-through figure laid over the doors broke the photographic look (fix 5).
       fig = new THREE.Group();
       fig.position.set(personAt[0], 0, personAt[1]);
-      const body = new THREE.Mesh(plane, mat("figure", () => new THREE.MeshBasicMaterial({ map: figureMap, transparent: true, alphaTest: 0.5, side: THREE.DoubleSide })));
+      const body = new THREE.Mesh(plane, mat("figure", () => unlit(new THREE.MeshBasicMaterial({ map: figureMap, transparent: true, alphaTest: 0.5, side: THREE.DoubleSide }))));
       body.scale.set(0.688, 1.72, 1);
       body.position.y = 0.86;
       body.renderOrder = 1;
@@ -1838,6 +1962,65 @@ export function createView(canvas, { onLost, onRestored, onPhoto } = {}) {
     return Math.asin(THREE.MathUtils.clamp(room / (dist * Math.sin(HOME_POLAR)), 0, Math.sin(HOME_AZ)));
   }
 
+  /** A light's shadow picture fitted round a box (x, y and z ranges), seen from the light. */
+  const fitShadow = (() => {
+    const turn = new THREE.Matrix4();
+    const p = new THREE.Vector3();
+    const up = new THREE.Vector3(0, 1, 0);
+    return (light, [ax, bx], [ay, by], [az, bz], pad = 0.15) => {
+      // As the shadow's own camera is turned: from the light towards its target, upright.
+      turn.lookAt(light.position, light.target.position, up).transpose();
+      let l = Infinity, r = -Infinity, b = Infinity, t = -Infinity, near = Infinity, far = -Infinity;
+      for (const x of [ax, bx]) for (const y of [ay, by]) for (const z of [az, bz]) {
+        p.set(x, y, z).sub(light.position).applyMatrix4(turn);
+        l = Math.min(l, p.x); r = Math.max(r, p.x);
+        b = Math.min(b, p.y); t = Math.max(t, p.y);
+        near = Math.min(near, -p.z); far = Math.max(far, -p.z);
+      }
+      Object.assign(light.shadow.camera, { left: l - pad, right: r + pad, bottom: b - pad, top: t + pad, near: Math.max(0.05, near - 1), far: far + 1 });
+      light.shadow.camera.updateProjectionMatrix();
+    };
+  })();
+
+  /** Day or night, on the lights and on the materials that carry their own share of the room's light. */
+  function applyLighting() {
+    const L = lighting();
+    const night = state.options.night;
+    sun.intensity = L.sun;
+    fill.intensity = L.fill;
+    hemi.intensity = L.hemi;
+    scene.environmentIntensity = L.env;
+    scene.background.set(L.background);
+    lamp.intensity = night ? lampPower : 0;
+    // Only the shadows of the light that is on are drawn again as things change.
+    sun.shadow.autoUpdate = !night;
+    lamp.shadow.autoUpdate = night;
+    sun.shadow.needsUpdate = lamp.shadow.needsUpdate = true;
+    const k = envScale();
+    for (const m of materials.values()) {
+      if (m.userData.envBase != null) m.envMapIntensity = m.userData.envBase * k;
+      if (m.userData.dayColour) m.color.copy(m.userData.dayColour).multiplyScalar(L.unlit);
+    }
+    if (bloomPass) bloomPass.strength = L.bloom;
+    if (gradePass) gradePass.uniforms.contrast.value = L.contrast;
+    const w = rig?.[night ? "night" : "day"];
+    if (w) {
+      wallLight.centre.value.copy(w.centre);
+      wallLight.radius.value = w.radius;
+      wallLight.strength.value = w.strength;
+    }
+  }
+
+  /** Day or night in the picture (ui.mjs, the Day and Night buttons). The design is not rebuilt. */
+  function setNight(on) {
+    const next = Boolean(on);
+    if (state.options.night === next) return;
+    state.options.night = next;
+    stopPhoto(); // a photo in progress is lit by the window
+    applyLighting();
+    if (group) requestRender();
+  }
+
   function frameCamera(bounds, side) {
     const [x0, x1, h, d] = bounds;
     const aspect = camera.aspect || 1;
@@ -1866,10 +2049,30 @@ export function createView(canvas, { onLost, onRestored, onPhoto } = {}) {
     // One soft light, from the front and to the left, like a window behind the viewer's shoulder.
     sun.position.set(target.x - Math.max(2.6, (x1 - x0) * 0.75), h + 1.3, d + 3.4);
     sun.target.position.set(target.x, h * 0.35, d * 0.5);
-    const span = Math.max(x1 - x0, h) * 0.7 + 1.4;
-    Object.assign(sun.shadow.camera, { left: -span, right: span, top: span, bottom: -span, near: 0.5, far: 16 });
-    sun.shadow.camera.updateProjectionMatrix();
+    // The shadows drawn only over the design, the person beside it and the floor its doors
+    // open over (18 Dec 2026): a square about twice the size spread the same shadow picture
+    // over empty room, so every shadow was soft and stepped (research 04, fix 6).
+    fitShadow(sun, [x0 - 1.1, x1 + 1.1], [0, h + 0.05], [0, d + 0.9]);
     fill.position.set(target.x + 3.2, h * 0.8, d + 4);
+    // The night lamp: behind the viewer where the picture opens, a little to the left and
+    // above head height (under the ceiling), aimed at the middle of the design. Its strength
+    // goes with the square of its distance, so a small alcove and a long run look as bright.
+    const look = new THREE.Vector3(Math.sin(HOME_POLAR) * Math.sin(home), Math.cos(HOME_POLAR), Math.sin(HOME_POLAR) * Math.cos(home));
+    const eye = target.clone().addScaledVector(look, dist + 0.9);
+    lamp.position.set(eye.x - 0.7 * Math.cos(home), Math.min(h - 0.12, eye.y + 0.75), eye.z + 0.7 * Math.sin(home));
+    if (side === "inside") lamp.position.x = THREE.MathUtils.clamp(lamp.position.x, x0 + 0.2, x1 - 0.2);
+    lamp.target.position.set(target.x, h * 0.45, d * 0.6);
+    const reach = lamp.position.distanceTo(lamp.target.position);
+    lamp.angle = THREE.MathUtils.clamp(Math.atan2(Math.max(x1 - x0, h) * 0.8, reach), 0.35, 1.05);
+    lampPower = 2.4 * reach * reach;
+    const big = Math.max(x1 - x0, h);
+    rig = {
+      // By day, brighter towards the window (front left), a little darker away from it.
+      day: { centre: new THREE.Vector3(x0 - 1, h * 0.75, d + 2.5), radius: big * 1.1 + 2, strength: 0.14 },
+      // At night, a pool of lamplight round the design, the room darker beyond it.
+      night: { centre: new THREE.Vector3(target.x, h * 0.5, d * 0.4), radius: big * 0.7 + 0.6, strength: 0.38 },
+    };
+    applyLighting();
     // The photo's window: a large, soft rectangle of daylight behind the viewer's left
     // shoulder, the side the sunlight here comes from, kept inside the room's walls.
     const kx = target.x - Math.max(1.6, (x1 - x0) * 0.55);
@@ -1954,7 +2157,7 @@ export function createView(canvas, { onLost, onRestored, onPhoto } = {}) {
     if (woodMats.size > 400) {
       for (const [key, wood] of woodMats) {
         if (woodMats.size <= 300) break;
-        if (!usedWood.has(key)) { wood.map?.dispose(); wood.dispose(); woodMats.delete(key); }
+        if (!usedWood.has(key)) { wood.map?.dispose(); wood.bumpMap?.dispose(); wood.dispose(); woodMats.delete(key); }
       }
     }
     // Colours from the wheel (18 Dec 2026) each make materials of their own: let go of any that
@@ -2131,7 +2334,7 @@ export function createView(canvas, { onLost, onRestored, onPhoto } = {}) {
     canvas.removeEventListener("webglcontextrestored", onContextRestored);
     controls.dispose();
     for (const m of materials.values()) m.dispose();
-    for (const wood of woodMats.values()) { wood.map?.dispose(); wood.dispose(); }
+    for (const wood of woodMats.values()) { wood.map?.dispose(); wood.bumpMap?.dispose(); wood.dispose(); }
     for (const t of textures) t.dispose();
     for (const geo of geos.values()) geo.dispose();
     for (const geo of [unitBox, softBox, ball, rod, plane, hangerGeo, knobGeo, ...Object.values(garmentGeos), ...capsules.values()]) geo.dispose();
@@ -2143,5 +2346,5 @@ export function createView(canvas, { onLost, onRestored, onPhoto } = {}) {
     renderer.dispose();
   }
 
-  return { update, resize, setFocus, reset, snapshot, dispose };
+  return { update, resize, setFocus, setNight, reset, snapshot, dispose };
 }

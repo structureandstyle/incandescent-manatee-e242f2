@@ -76,6 +76,8 @@ export function initBuilder(root) {
   let open = false;
   // Off to start: the picture opens as a photograph would, and the tick shows the person for scale.
   let person = false;
+  /** Night in the 3D picture: the room lit by a lamp behind the viewer (Denis, 18 Dec 2026). */
+  let night = false;
   let mode = "drawing";
   let view = null;
   let loading3d = null;
@@ -695,6 +697,7 @@ export function initBuilder(root) {
             setStatus(working && copy.refining ? copy.refining.replace("{n}", String(Math.round(progress * 100))) : hint());
           },
         });
+        view.setNight(night);
         setMode(chosenMode === "drawing" ? "drawing" : "3d");
         return view;
       })
@@ -720,6 +723,8 @@ export function initBuilder(root) {
     } else if (el.dataset.dyoDoors) {
       setOpen(el.dataset.dyoDoors === "open");
       drawPicture(design);
+    } else if (el.dataset.dyoLight) {
+      setNight(el.dataset.dyoLight === "night");
     } else if (el.hasAttribute("data-dyo-another-yes")) {
       // A fresh design of the same kind, the settings back to the start.
       design = normalise(DEFAULTS[design.unit]);
@@ -823,6 +828,14 @@ export function initBuilder(root) {
   function setOpen(next) {
     open = next;
     for (const b of $$(root, "[data-dyo-doors]")) b.setAttribute("aria-pressed", String((b.dataset.dyoDoors === "open") === open));
+  }
+
+  /** Day or night in the 3D picture, and the two buttons saying which. Only the lighting changes. */
+  function setNight(next) {
+    night = next;
+    for (const b of $$(root, "[data-dyo-light]")) b.setAttribute("aria-pressed", String((b.dataset.dyoLight === "night") === night));
+    root.dataset.dyoLight = night ? "night" : "day"; // the page's darker corners at night (the astro page's CSS)
+    view?.setNight(night);
   }
 
   function editItem(i) {
