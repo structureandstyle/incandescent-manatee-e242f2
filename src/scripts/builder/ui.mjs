@@ -88,8 +88,9 @@ export function initBuilder(root) {
   let project = loadProject();
   /** Per finish, the colour picked on the wheel while it is the one in use (hand-painted, sprayed). */
   const ownColour = {};
-  // The door style picked before a finish made in flat doors only, to bring back after it.
-  let doorBeforeFlat = "";
+  // Per unit (a wardrobe and an alcove are kept apart), the door style picked before a finish
+  // made in flat doors only, to bring back after it.
+  const doorBeforeFlat = { wardrobe: "", alcove: "" };
   let wheelFrame = 0;
 
   function loadProject() {
@@ -125,7 +126,7 @@ export function initBuilder(root) {
       custom: ownColour[finish] || "",
       // A finish made in flat doors only (FLAT_ONLY) shows the flat door alone; back on a finish
       // with every style, the style chosen before it comes back.
-      door: !FLAT_ONLY.has(finish) && doorBeforeFlat && radio("dyo-door") === "flat" ? doorBeforeFlat : radio("dyo-door"),
+      door: !FLAT_ONLY.has(finish) && doorBeforeFlat[unit] && radio("dyo-door") === "flat" ? doorBeforeFlat[unit] : radio("dyo-door"),
       handle: radio("dyo-handle"),
       handleFinish: radio("dyo-handle-finish"),
       insideFinish: radio("dyo-inside-finish"),
@@ -273,8 +274,8 @@ export function initBuilder(root) {
     const flatOnly = FLAT_ONLY.has(d.finish);
     if (flatOnly) {
       const was = radio("dyo-door");
-      if (was && was !== "flat") doorBeforeFlat = was;
-    } else doorBeforeFlat = "";
+      if (was && was !== "flat") doorBeforeFlat[d.unit] = was;
+    } else doorBeforeFlat[d.unit] = "";
     for (const el of $$(form, "[data-dyo-door-style]")) el.hidden = flatOnly && el.dataset.dyoDoorStyle !== "flat";
     check("dyo-door", d.door);
     // Push to open and routed pulls have no metal, so no handle finish to choose.

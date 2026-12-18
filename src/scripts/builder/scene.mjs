@@ -1438,6 +1438,9 @@ export function createView(canvas, { onLost, onRestored, onPhoto, prices } = {})
       rail.scale.x = 0.015;
       rail.scale.z = 0.0078;
       for (const ex of [ax + 0.006, bx - 0.006]) cylinder(chrome, 0.02, 0.012, ex, yRail, cz, "x");
+      // Too little drop under the rail (shoes, a trouser rail and a drawer stacked under a short
+      // one): the rail is drawn bare rather than with clothes running into what is below.
+      if (length < 0.25) return;
       let x = ax + 0.035 + rnd() * 0.02;
       while (x < bx - 0.05) {
         const thick = 0.026 + rnd() * 0.03;

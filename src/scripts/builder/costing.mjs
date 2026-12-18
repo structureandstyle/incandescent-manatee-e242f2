@@ -459,7 +459,8 @@ export function sellBook(book) {
  * priced once, and a tie rack was priced with no section to draw it in.
  *   Shoes: at the foot of the first section with hanging over a clear floor (long, double, or
  *   hanging over drawers, on top of them); with none, at the foot of the first section.
- *   Trouser rail: the same, in another such section if there is one, else above the shoes.
+ *   Trouser rail: the same, in another such section if there is one; else above the shoes when
+ *   they stand under long hanging (room for both), else at the foot of another section.
  *   Jewellery drawer: at waist height in the first section with shelves, else the first section.
  *   Tie and belt rack: beside the first hanging space, else in the top of the first section.
  * Each is the section's index, or -1 when it is not chosen.
@@ -472,7 +473,9 @@ export function accessoryPlaces(s) {
   const shoes = has("shoes") ? first(floor) : -1;
   let trousers = -1;
   if (has("trousers")) {
-    trousers = kinds.findIndex((k, i) => floor(k) && i !== shoes);
+    const other = (test) => kinds.findIndex((k, i) => test(k) && i !== shoes);
+    trousers = other(floor);
+    if (trousers < 0) trousers = shoes >= 0 && kinds[shoes] === "hang" ? shoes : other(() => true);
     if (trousers < 0) trousers = shoes >= 0 ? shoes : first(floor);
   }
   const jewellery = has("jewellery") ? first((k) => k === "hang-shelves" || k === "shelves" || k === "shelves-drawers") : -1;

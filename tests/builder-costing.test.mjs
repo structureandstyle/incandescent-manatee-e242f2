@@ -153,6 +153,11 @@ test("Denis, 18 Dec 2026: the picture and the price count the same parts", () =>
     { shoes: 1, trousers: 2, jewellery: -1, ties: -1 });
   assert.deepEqual(accessoryPlaces(describe({ ...base, inside: ["hang", "hang-shelves"], extras: ["shoes", "trousers", "ties"] })),
     { shoes: 0, trousers: 0, jewellery: -1, ties: 0 });
+  // Stacked only under long hanging, where there is room for both; otherwise apart.
+  assert.deepEqual(accessoryPlaces(describe({ ...base, inside: ["double", "shelves"], extras: ["shoes", "trousers"] })),
+    { shoes: 0, trousers: 1, jewellery: -1, ties: -1 });
+  assert.deepEqual(accessoryPlaces(describe({ ...base, inside: ["hang-shelves", "shelves"], extras: ["shoes", "trousers"] })),
+    { shoes: 0, trousers: 1, jewellery: -1, ties: -1 });
   // Not chosen, not drawn and not priced.
   assert.deepEqual(accessoryPlaces(describe(base)), { shoes: -1, trousers: -1, jewellery: -1, ties: -1 });
   // 2. Hinges: the picture draws the count the price uses, per section and per alcove (hingeCounts).
