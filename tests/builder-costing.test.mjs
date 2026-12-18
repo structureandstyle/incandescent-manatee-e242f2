@@ -15,7 +15,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { prepare, priceDesign, priceUnits, sellBook } from "../src/scripts/builder/costing.mjs";
-import { DEFAULTS, DOORS, EXTRAS, FLAT_ONLY, HANDLE_FINISHES, HANDLES, INSIDES, WALL_FILLER_MM, accessoryPlaces, describe, guidePrice, hingeCounts } from "../src/scripts/builder/model.mjs";
+import { DEFAULTS, DOORS, EXTRAS, FLAT_ONLY, HANDLE_FINISHES, HANDLES, INSIDES, MIDRAIL_OVER_MM, WALL_FILLER_MM, accessoryPlaces, describe, doorCounts, guidePrice, hingeCounts } from "../src/scripts/builder/model.mjs";
 
 const json = (path) => JSON.parse(readFileSync(new URL(`../${path}`, import.meta.url), "utf8"));
 const V0 = json("tests/fixtures/price-book-v0.json");
@@ -191,6 +191,64 @@ test("Denis, 18 Dec 2026: the picture and the price count the same parts", () =>
   const q = at({});
   assert.equal(q.parts.find((r) => r.part === "Filler").L, 2400);
   assert.equal(q.units.find((u) => u.name === "Top scribe strip").width, 2400 - 2 * WALL_FILLER_MM);
+});
+
+test("the market check of 18 Dec 2026: each new line counts what the market says it should", () => {
+  const base = { ...DEFAULTS.wardrobe, extras: [] };
+  const at = (change) => priceDesign(describe({ ...base, ...change }), P);
+  const line = (q, label) => q.lines.find((l) => l.label === label);
+  const R = P.R;
+  // Hinges by weight: 4 on the default 2.2m door, one more on a door wider than 600mm (an alcove door).
+  assert.deepEqual(hingeCounts(DEFAULTS.wardrobe, SELL), [4, 4]);
+  const wide = describe({ ...DEFAULTS.alcove, wl: 1500, wr: 1500 });
+  assert.ok(priceDesign(wide, P).parts.find((r) => r.part === "Door").W > 600);
+  assert.ok(hingeCounts(wide, SELL).every((k) => k === 3), "a 0.7m alcove door: 2, plus 1 for its width");
+  // Midrails on Shaker doors over 1700mm, priced and drawn alike (doorCounts); none on flat doors.
+  assert.equal(MIDRAIL_OVER_MM, R.MIDRAIL_OVER);
+  assert.equal(line(at({}), "Shaker door midrails").qty, 4);
+  assert.equal(line(at({ door: "flat" }), "Shaker door midrails"), undefined);
+  assert.equal(line(at({ h: 1800 }), "Shaker door midrails"), undefined, "a 1637mm door has none");
+  assert.deepEqual(doorCounts(DEFAULTS.wardrobe, SELL).map((x) => x.midrail), [true, true]);
+  // A Shaker door is never less than the least charged for one.
+  const small = priceDesign(describe({ ...DEFAULTS.alcove, base: 600, door: "shaker" }), P);
+  const doors = small.parts.filter((r) => r.tab === "Shaker doors");
+  const floor = doors.reduce((s, r) => s + r.Q * Math.max((r.areaTotal / r.Q) * P.items.get("CW_SHAKER_M2").each, P.items.get("SHAKER_DOOR_MIN").each), 0);
+  assert.ok(Math.abs(line(small, "Shaker doors").cost - floor) < 1e-6);
+  // Bought-in Shaker doors arrive bare: hand painting primes them though the boards come primed.
+  const painted = at({});
+  assert.ok(painted.counts.AREA_HAND_UNPRIMED > 0 && line(painted, "Hand paint: primer").qty > 0, "Shaker doors primed by hand");
+  assert.equal(line(at({ door: "flat" }), "Hand paint: primer").qty, 0, "flat doors come primed from the cutting shop");
+  // Sprayed: shaped doors at their own rate, and the finishing shop's least charge for a job.
+  const sprayed = at({ finish: 2 });
+  assert.ok(line(sprayed, "Outsourced spraying, shaped doors").qty > 8, "4 Shaker doors, both faces");
+  assert.equal(line(at({ finish: 2, door: "flat" }), "Outsourced spraying, shaped doors"), undefined);
+  const oneShelf = priceDesign(describe({ ...DEFAULTS.alcove, count: 1, finish: 2, door: "flat", shelves: 0 }), P);
+  const shop = oneShelf.lines.filter((l) => l.section === "D" && /^(Outsourced|Finishing shop)/.test(l.label)).reduce((s, l) => s + l.cost, 0);
+  assert.ok(shop >= P.items.get("SPRAY_OUT_MIN").each - 1e-6, "never under the least a job");
+  // LED: whole reels and lengths, drivers sized by watts, a sensor on every lit door.
+  const lit = at({ extras: ["lighting"] });
+  const m = lit.counts.LED_M;
+  assert.equal(line(lit, "LED strip, 5 m reels").qty, Math.ceil(m / 5));
+  assert.equal(line(lit, "LED profile, 2 m lengths").qty, Math.ceil(m / 2));
+  const watts = lit.lines.filter((l) => l.label.startsWith("LED drivers")).reduce((s, l) => s + l.qty * Number(/(\d+) W/.exec(l.label)[1]), 0);
+  assert.ok(watts * R.LED_DRIVER_LOAD >= m * R.LED_W_PER_M, `${watts} W carries ${m.toFixed(1)} m`);
+  assert.equal(line(lit, "LED switch / door sensor and connectors").qty, 4, "one a lit door");
+  assert.equal(line(lit, "LED distributor").qty, 1);
+  assert.equal(line(at({}), "LED distributor"), undefined, "no lighting, no LED parts");
+  // Rails over 900mm get a centre support; carcasses side by side are bolted; every hinge plate is screwed.
+  assert.equal(line(at({}), "Rail centre supports").qty, 2, "the default's two 1.1m rails");
+  assert.equal(line(at({}), "Connecting bolts between carcasses").qty, 2);
+  const hinges = at({}).counts.CNT_HINGES;
+  assert.equal(line(at({}), "Wood screws 4 x 40").qty, at({}).counts.CNT_CARCASS * R.USE_SCREWS + hinges * R.SCREWS_PER_HINGE);
+  // Full-height carcasses take more wall fixings than alcove bases.
+  assert.equal(line(at({}), "Wall fixings").qty, 2 * R.WALL_FIX_TALL);
+  assert.equal(line(priceDesign(describe(DEFAULTS.alcove), P), "Wall fixings").qty, 2 * R.WALL_FIX_PER_CARCASS);
+  // Edging: the metres plus what trimming loses, and the set-up once.
+  assert.equal(line(at({}), "Edge banding set-up").qty, 1);
+  // The page's selling rates still give exactly the private book's price with all of this in.
+  for (const d of [DEFAULTS.wardrobe, { ...DEFAULTS.wardrobe, finish: 2, extras: ["lighting", "mirror"] }, { ...DEFAULTS.alcove, extras: ["lighting", "drawers"] }]) {
+    assert.equal(guidePrice(d, SELL).from, priceDesign(describe(d), P).price);
+  }
 });
 
 test("the selling rates give the same price as the private book, and carry none of his costs", () => {

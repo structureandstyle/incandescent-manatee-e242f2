@@ -53,7 +53,7 @@ export function prepare(book) {
   const items = new Map(book.items.map((x) => {
     const pack = x.kasparPack ?? x.pack;
     const each = pack ? (own(x, "price") * (x.noVat ? 1 : vat)) / pack : 0;
-    return [x.code, { each, coverage: x.kasparCoverage ?? x.coverage }];
+    return [x.code, { each, pack, coverage: x.kasparCoverage ?? x.coverage }];
   }));
   const labour = book.labour.map((l) => ({ code: l.code, per: l.per, where: l.where, hours: own(l, "hours"), qty: l.qty }));
   return { R, vat, boards, edging, items, labour, runnerLengths: book.runnerLengths, builder: book.builder };
@@ -96,8 +96,10 @@ function derive(u, R, lengths) {
   const anyDrawers = drawers + (Number(u.innerDrawers) || 0);
   let runner = 0;
   if (carcass && anyDrawers > 0) for (const L of lengths) if (L <= partD - R.RUNNER_ALLOW) runner = L;
+  // BUILDER: one hinge more on a door wider than HINGE_WIDE_OVER (Blum's table holds to 600mm wide).
   const hingesPerDoor = doorH > 0
     ? 2 + (doorH > R.HINGE_2_MAX) + (doorH > R.HINGE_3_MAX) + (doorH > R.HINGE_4_MAX) + (doorH > R.HINGE_5_MAX)
+      + (R.HINGE_WIDE_OVER > 0 && doorW > R.HINGE_WIDE_OVER ? 1 : 0)
     : 0;
   const finished = valid && u.finish && u.finish !== "None";
   return { valid, carcass, carcassH, partD, insideW, frontH, frontW, drawerFrontH, doorH, doorW, runner, hingesPerDoor, finished };
@@ -182,6 +184,8 @@ export function cutList(units, P) {
         finishM2, finish: finishM2 > 0 ? route : "", tab, rate, boardCost: areaTotal * rate,
         style: part === "Door" ? u.doorStyle || "Slab" : "",
         hinges: part === "Door" ? Q * d.hingesPerDoor : 0,
+        // BUILDER: a bought-in Shaker door taller than MIDRAIL_OVER has a midrail (drawn and priced).
+        midrails: part === "Door" && tab === "Shaker doors" && R.MIDRAIL_OVER > 0 && d.doorH > R.MIDRAIL_OVER ? Q : 0,
         // Primed by the cutting service only where it is finished as the outside is (hand painting).
         primed: R._priming === "Y" && finishM2 > 0 && tab === "Board + edging" && route === u.finish,
       });
@@ -255,7 +259,45 @@ export function counts(units, parts, P) {
     SHOE_RACKS: live.reduce((s, u) => s + (Number(u.shoeRacks) || 0), 0),
     TROUSER_RAILS: live.reduce((s, u) => s + (Number(u.trouserRails) || 0), 0),
     FLOATING_SHELVES: live.reduce((s, u) => s + (Number(u.floatingShelves) || 0), 0),
+    // BUILDER, the market check of 18 Dec 2026 (each read only where the price book has its rule or item):
+    // midrails on tall Shaker doors; hanging rails long enough for a centre support; lit doors, each
+    // with its own sensor (open shelves take one switch a run); where carcasses meet, for connecting
+    // bolts; hand-painted faces the cutting shop has not primed (bought-in Shaker doors); sprayed
+    // Shaker, tongue and groove and fluted doors, which sprayers charge more for.
+    CNT_MIDRAILS: sumBy(parts, "midrails", () => true),
+    RAIL_CENTRES: live.reduce((s, u) => {
+      const rails = Number(u.railM) > 0 ? Number(u.rails) || 1 : 0;
+      return s + (rails && P.R.RAIL_CENTRE_OVER > 0 && (Number(u.railM) * 1000) / rails > P.R.RAIL_CENTRE_OVER ? rails * u.qty : 0);
+    }, 0),
+    LED_LIT_DOORS: live.reduce((s, u) => s + (Number(u.ledM) > 0 ? (Number(u.doors) > 0 ? Number(u.doors) * u.qty : 1) : 0), 0),
+    CNT_JOINS: live.reduce((s, u) => s + (Number(u.joins) || 0) * u.qty, 0),
+    AREA_HAND_UNPRIMED: sumBy(parts, "finishM2", (r) => r.finish === "Hand paint" && !r.primed),
+    AREA_SPRAY_OUT_SHAPED: sumBy(parts, "finishM2", (r) => r.finish === "Spray outsourced" && r.part === "Door" && SHAPED.has(r.style)),
   };
+}
+
+/** Door styles a sprayer charges the shaped rate for (SPRAY_OUT_SHAPED). */
+const SHAPED = new Set(["Shaker", "Tongue and groove", "Fluted"]);
+
+/**
+ * BUILDER: the LED drivers a job needs, sized by watts (the market check, 18 Dec 2026): as many
+ * 100 W drivers as the strip fills, then the smallest that carries what is left. Returns
+ * [[item code, count], ...]. Without the smaller drivers in the book, the workbook's rule.
+ */
+function ledDrivers(C, P) {
+  const { R } = P;
+  if (!(C.LED_M > 0)) return [];
+  if (!P.items.has("LED_DRIVER_30") || !(R.LED_W_PER_M > 0)) {
+    return [["LED_DRIVER", Math.max(Math.ceil(C.LED_M / R.LED_M_PER_DRIVER - 1e-9), C.LED_RUNS)]];
+  }
+  const load = R.LED_DRIVER_LOAD > 0 ? R.LED_DRIVER_LOAD : 1;
+  const carries = (w) => (w * load) / R.LED_W_PER_M;
+  let left = C.LED_M, big = 0;
+  while (left > carries(100) + 1e-9) { big++; left -= carries(100); }
+  const last = left <= carries(30) ? "LED_DRIVER_30" : left <= carries(60) ? "LED_DRIVER_60" : "LED_DRIVER";
+  const out = new Map([["LED_DRIVER", big]]);
+  out.set(last, (out.get(last) || 0) + 1);
+  return [...out].filter(([, n]) => n > 0);
 }
 
 /** Hours per task (the workbook's Labour sheet), travel, contingency, days and site days. */
@@ -298,11 +340,15 @@ export function costing(units, P) {
     const area = sumBy(parts, "areaTotal", (r) => r.mat === name && r.tab === "Board + edging");
     if (area > 0) lines.push(line("A", name, area, b.rate));
   }
+  // BUILDER: edging metres plus what trimming loses (EDGE_LOSS), and the banding set-up once a job.
+  const edgeLoss = 1 + (R.EDGE_LOSS > 0 ? R.EDGE_LOSS : 0);
+  let edged = false;
   for (const [name, rate] of P.edging) {
     if (name === "None") continue;
-    const m = sumBy(parts, "edgeM", (r) => r.edgeType === name);
-    if (m > 0) lines.push(line("A", `Edging: ${name}`, m, rate));
+    const m = sumBy(parts, "edgeM", (r) => r.edgeType === name) * edgeLoss;
+    if (m > 0) { lines.push(line("A", `Edging: ${name}`, m, rate)); edged = true; }
   }
+  if (edged && P.items.has("EDGE_SETUP")) lines.push(line("A", "Edge banding set-up", 1, itemEach(P, "EDGE_SETUP")));
   if (C.AREA_PRIMED > 0) lines.push(line("A", "Priming by Cutwrights (both faces)", C.AREA_PRIMED, itemEach(P, "CW_PRIME")));
   if (C.CNT_DRAWERS > 0) {
     const box = itemEach(P, "CW_DRAWER_BOX");
@@ -310,7 +356,13 @@ export function costing(units, P) {
     lines.push(box > 0 ? line("A", "Drawer boxes", C.CNT_DRAWERS, box) : { section: "A", label: "Drawer boxes (estimated from their board)", qty: C.CNT_DRAWERS, rate: 0, cost: est });
   }
   const shakerM2 = sumBy(parts, "areaTotal", (r) => r.tab === "Shaker doors");
-  if (shakerM2 > 0) lines.push(line("A", "Shaker doors", shakerM2, itemEach(P, "CW_SHAKER_M2")));
+  if (shakerM2 > 0) {
+    // BUILDER: never less than SHAKER_DOOR_MIN a door (the market check: small doors cost £20 at least).
+    const rate = itemEach(P, "CW_SHAKER_M2"), least = itemEach(P, "SHAKER_DOOR_MIN");
+    const cost = parts.reduce((s, r) => s + (r.tab === "Shaker doors" ? r.Q * Math.max((r.areaTotal / r.Q) * rate, least) : 0), 0);
+    lines.push({ section: "A", label: "Shaker doors", qty: shakerM2, rate: cost / shakerM2, cost });
+  }
+  if (C.CNT_MIDRAILS > 0) lines.push(line("A", "Shaker door midrails", C.CNT_MIDRAILS, itemEach(P, "SHAKER_MIDRAIL")));
   // BUILDER: tongue and groove and fluted doors are slab doors plus these.
   if (C.AREA_TG > 0) lines.push(line("A", "V-grooving, tongue and groove doors", C.AREA_TG, itemEach(P, "DOOR_TG_M2")));
   if (C.AREA_FLUTED > 0) lines.push(line("A", "Fluted MDF over plain, fluted doors", C.AREA_FLUTED, itemEach(P, "DOOR_FLUTED_M2")));
@@ -326,6 +378,7 @@ export function costing(units, P) {
   lines.push(line("B", "Shelf pins", C.CNT_ADJ * R.PINS_PER_SHELF, itemEach(P, "SHELF_PIN")));
   lines.push(line("B", "Hanging rail", C.RAIL_M, itemEach(P, "RAIL")));
   lines.push(line("B", "Rail end supports", C.RAILS, itemEach(P, "RAIL_END")));
+  if (C.RAIL_CENTRES && P.items.has("RAIL_CENTRE")) lines.push(line("B", "Rail centre supports", C.RAIL_CENTRES, itemEach(P, "RAIL_CENTRE")));
   // The workbook's single handle line, kept for rows that do not say which handle (its example).
   const untold = C.CNT_DOORS + C.CNT_DRAWERS - C.KNOBS - C.BARS - C.LONGBARS - C.EDGES - C.ROUTED - C.TIPON_DOORS - C.TIPON_DRAWERS;
   lines.push(line("B", "Handles / knobs", Math.max(0, untold), itemEach(P, "HANDLE")));
@@ -337,26 +390,51 @@ export function costing(units, P) {
   if (C.EDGES) lines.push(line("B", "Edge pulls", C.EDGES, itemEach(P, "HANDLE_EDGE")));
   if (C.TIPON_DOORS) lines.push(line("B", "Push to open, doors", C.TIPON_DOORS, itemEach(P, "TIPON_DOOR")));
   if (C.TIPON_DRAWERS) lines.push(line("B", "Push to open, drawers", C.TIPON_DRAWERS, itemEach(P, "TIPON_DRAWER")));
-  lines.push(line("B", "Wall fixings", C.CNT_CARCASS * R.WALL_FIX_PER_CARCASS, itemEach(P, "WALL_SCREW")));
-  lines.push(line("B", "LED profile", C.LED_M, itemEach(P, "LED_PROFILE")));
-  lines.push(line("B", "LED strip", C.LED_M, itemEach(P, "LED_STRIP")));
-  lines.push(line("B", "LED drivers", C.LED_M > 0 ? Math.max(Math.ceil(C.LED_M / R.LED_M_PER_DRIVER - 1e-9), C.LED_RUNS) : 0, itemEach(P, "LED_DRIVER")));
-  lines.push(line("B", "LED switch / door sensor and connectors", C.LED_RUNS, itemEach(P, "LED_SWITCH")));
+  // BUILDER: a full-height carcass takes more wall fixings than a low one (WALL_FIX_TALL, when set).
+  const wallFixings = R.WALL_FIX_TALL > 0
+    ? units.filter((u) => u.type && u.qty > 0 && u.type !== "Loose panel")
+      .reduce((s, u) => s + u.qty * (u.height > R.WALL_FIX_TALL_OVER ? R.WALL_FIX_TALL : R.WALL_FIX_PER_CARCASS), 0)
+    : C.CNT_CARCASS * R.WALL_FIX_PER_CARCASS;
+  lines.push(line("B", "Wall fixings", wallFixings, itemEach(P, "WALL_SCREW")));
+  // BUILDER: strip in whole reels and profile in whole lengths, per job (LED_WHOLE_PACKS).
+  const whole = (code) => {
+    const pack = P.items.get(code)?.pack || 1;
+    return R.LED_WHOLE_PACKS === "Y" && C.LED_M > 0
+      ? { qty: Math.ceil(C.LED_M / pack - 1e-9), rate: itemEach(P, code) * pack, unit: pack }
+      : { qty: C.LED_M, rate: itemEach(P, code), unit: 0 };
+  };
+  const profile = whole("LED_PROFILE"), strip = whole("LED_STRIP");
+  lines.push(line("B", profile.unit ? `LED profile, ${profile.unit} m lengths` : "LED profile", profile.qty, profile.rate));
+  lines.push(line("B", strip.unit ? `LED strip, ${strip.unit} m reels` : "LED strip", strip.qty, strip.rate));
+  const drivers = ledDrivers(C, P);
+  const DRIVER_NAMES = { LED_DRIVER_30: "LED drivers, 30 W", LED_DRIVER_60: "LED drivers, 60 W", LED_DRIVER: P.items.has("LED_DRIVER_30") ? "LED drivers, 100 W" : "LED drivers" };
+  if (drivers.length) for (const [code, n] of drivers) lines.push(line("B", DRIVER_NAMES[code], n, itemEach(P, code)));
+  else lines.push(line("B", "LED drivers", 0, itemEach(P, "LED_DRIVER")));
+  // A sensor on every lit door (LED_SENSOR_PER_DOOR); without the rule, one a run, as the workbook has it.
+  lines.push(line("B", "LED switch / door sensor and connectors", R.LED_SENSOR_PER_DOOR === "Y" ? C.LED_LIT_DOORS : C.LED_RUNS, itemEach(P, "LED_SWITCH")));
+  if (C.LED_M > 0 && P.items.has("LED_DISTRIBUTOR")) lines.push(line("B", "LED distributor", 1, itemEach(P, "LED_DISTRIBUTOR")));
+  if (C.LED_M > 0 && P.items.has("LED_LEAD")) lines.push(line("B", "LED connecting leads", C.LED_RUNS, itemEach(P, "LED_LEAD")));
   // BUILDER extras.
   if (C.MIRRORS) {
     lines.push(line("B", "Mirror glass, cut and polished", C.MIRRORS_M2, itemEach(P, "MIRROR_M2")));
     lines.push(line("B", "Mirror adhesive", C.MIRRORS, itemEach(P, "MIRROR_FIX")));
+    if (P.items.has("MIRROR_FILM")) lines.push(line("B", "Mirror safety film", C.MIRRORS, itemEach(P, "MIRROR_FILM")));
   }
   if (C.SHOE_RACKS) lines.push(line("B", "Shoe storage", C.SHOE_RACKS, itemEach(P, "SHOE_RACK")));
   if (C.TROUSER_RAILS) lines.push(line("B", "Pull-out trouser rail", C.TROUSER_RAILS, itemEach(P, "TROUSER_RAIL")));
   if (C.JEWELLERY_DRAWERS) lines.push(line("B", "Jewellery and watch drawer", C.JEWELLERY_DRAWERS, itemEach(P, "JEWELLERY_DRAWER")));
   if (C.TIE_RACKS) lines.push(line("B", "Tie and belt rack", C.TIE_RACKS, itemEach(P, "TIE_RACK")));
   if (C.FLOATING_SHELVES) lines.push(line("B", "Concealed shelf supports", C.FLOATING_SHELVES, itemEach(P, "SHELF_SUPPORT")));
+  if (C.CNT_JOINS && P.items.has("CABINET_BOLT")) lines.push(line("B", "Connecting bolts between carcasses", C.CNT_JOINS * (R.BOLTS_PER_JOIN || 0), itemEach(P, "CABINET_BOLT")));
+  // BUILDER: carriage on the hardware order, and on the lighting order when there is one.
+  if (P.items.has("HARDWARE_CARRIAGE")) lines.push(line("B", "Carriage on hardware", 1, itemEach(P, "HARDWARE_CARRIAGE")));
+  if (C.LED_M > 0 && P.items.has("LED_CARRIAGE")) lines.push(line("B", "Carriage on lighting", 1, itemEach(P, "LED_CARRIAGE")));
 
   // C. Consumables.
   const painted = C.AREA_HAND + C.AREA_SPRAY_OWN > 0;
   lines.push(line("C", "Confirmat screws", C.CNT_CARCASS * R.USE_CONFIRMAT, itemEach(P, "CONFIRMAT")));
-  lines.push(line("C", "Wood screws 4 x 40", C.CNT_CARCASS * R.USE_SCREWS, itemEach(P, "SCREW_4X40")));
+  // BUILDER: plus the screws for every hinge plate (SCREWS_PER_HINGE; hinges come without them).
+  lines.push(line("C", "Wood screws 4 x 40", C.CNT_CARCASS * R.USE_SCREWS + C.CNT_HINGES * (R.SCREWS_PER_HINGE || 0), itemEach(P, "SCREW_4X40")));
   lines.push(line("C", "Dowels", C.CNT_CARCASS * R.USE_DOWELS, itemEach(P, "DOWEL")));
   lines.push(line("C", "Wood glue", C.CNT_CARCASS * R.USE_GLUE_L, itemEach(P, "GLUE")));
   lines.push(line("C", "Grab adhesive", (C.CNT_FILLERS + C.CNT_LOOSE) * R.USE_GRAB, itemEach(P, "GRAB")));
@@ -368,13 +446,22 @@ export function costing(units, P) {
   // D. Finish materials.
   const primed = R._priming === "Y";
   const litres = (area, coats, code) => (coverage(P, code) > 0 ? (area * coats) / coverage(P, code) : 0);
-  lines.push(line("D", "Hand paint: primer", primed ? 0 : litres(C.AREA_HAND, R.PAINT_PRIMER_COATS, "PRIMER_BRUSH"), itemEach(P, "PRIMER_BRUSH")));
+  // BUILDER: what the cutting shop has not primed (bought-in Shaker doors arrive bare) is primed by
+  // hand (PRIME_BOUGHT_DOORS); without the rule, the workbook's: primed boards mean no primer at all.
+  const toPrime = primed ? (R.PRIME_BOUGHT_DOORS === "Y" ? C.AREA_HAND_UNPRIMED : 0) : C.AREA_HAND;
+  lines.push(line("D", "Hand paint: primer", litres(toPrime, R.PAINT_PRIMER_COATS, "PRIMER_BRUSH"), itemEach(P, "PRIMER_BRUSH")));
   lines.push(line("D", "Hand paint: topcoat", litres(C.AREA_HAND, R.PAINT_TOP_COATS, "PAINT_TOP"), itemEach(P, "PAINT_TOP")));
   lines.push(line("D", "Own spray: primer", primed ? 0 : litres(C.AREA_SPRAY_OWN, R.OWN_PRIMER_COATS, "PRIMER_SPRAY"), itemEach(P, "PRIMER_SPRAY")));
   lines.push(line("D", "Own spray: topcoat", litres(C.AREA_SPRAY_OWN, R.OWN_TOP_COATS, "TOP_SPRAY"), itemEach(P, "TOP_SPRAY")));
   lines.push(line("D", "Own spray: sundries", C.AREA_SPRAY_OWN, itemEach(P, "SPRAY_SUNDRIES")));
-  lines.push(line("D", "Outsourced spraying", C.AREA_SPRAY_OUT, itemEach(P, "SPRAY_OUT")));
+  // BUILDER: sprayers charge more a m2 for shaped doors (SPRAY_OUT_SHAPED), and a least a job (SPRAY_OUT_MIN).
+  const shaped = P.items.has("SPRAY_OUT_SHAPED") ? C.AREA_SPRAY_OUT_SHAPED : 0;
+  lines.push(line("D", "Outsourced spraying", C.AREA_SPRAY_OUT - shaped, itemEach(P, "SPRAY_OUT")));
+  if (shaped > 0) lines.push(line("D", "Outsourced spraying, shaped doors", shaped, itemEach(P, "SPRAY_OUT_SHAPED")));
   if (C.AREA_LACQUER_OUT) lines.push(line("D", "Outsourced stain and lacquer", C.AREA_LACQUER_OUT, itemEach(P, "LACQUER_OUT")));
+  const shop = lines.reduce((s, l) => s + (l.section === "D" && l.label.startsWith("Outsourced") ? l.cost : 0), 0);
+  const least = itemEach(P, "SPRAY_OUT_MIN");
+  if (shop > 0 && least > shop) lines.push(line("D", "Finishing shop minimum charge", 1, least - shop));
 
   // E. Labour.
   lines.push({ section: "E", label: "Kaspar's time", qty: lab.days, rate: R.DAY_RATE, cost: lab.cost });
@@ -554,6 +641,8 @@ export function unitsFor(s, P) {
         frontBoard: board.front, doorStyle, finish: fin.route, back: "Y", ...inside(fin.carcass, W.paintInside),
         // The fillers run floor to ceiling, as drawn (scene.mjs): the strip under the ceiling fits between them.
         fillers: first ? walls : 0, fillerH: s.h, ledM: lit ? ledMm / 1000 : 0,
+        // Where this section's carcass meets the one before it: connecting bolts (BOLTS_PER_JOIN).
+        joins: first ? 0 : 1,
         railM: (layout.rails * insideW) / 1000, rails: layout.rails, innerDrawers: layout.drawers, handle,
         mirrors: mirrorsHere,
         mirrorM2: mirrorsHere ? mirrorsHere * mirrorArea(s, P, width, doors, carcassH) : 0,
@@ -618,7 +707,18 @@ export function priceDesign(s, P) {
  * this many hinges on each door (18 Dec 2026: it drew two whatever the price counted).
  */
 export function hingesPerDoor(s, P) {
-  return unitsFor(s, P).filter((u) => u.type === "Cupboard").map((u) => derive(u, P.R, P.runnerLengths).hingesPerDoor);
+  return doorsAsPriced(s, P).map((x) => x.hinges);
+}
+
+/**
+ * BUILDER: each wardrobe section's or alcove's doors as the price has them: hinges a door, and
+ * whether a bought-in Shaker door has a midrail (MIDRAIL_OVER), so the picture draws the same.
+ */
+export function doorsAsPriced(s, P) {
+  return unitsFor(s, P).filter((u) => u.type === "Cupboard").map((u) => {
+    const d = derive(u, P.R, P.runnerLengths);
+    return { hinges: d.hingesPerDoor, midrail: u.doorStyle === "Shaker" && P.R.MIDRAIL_OVER > 0 && d.doorH > P.R.MIDRAIL_OVER };
+  });
 }
 
 /** The workbook's own job-level priming flag, for rows typed as in its Units sheet. */

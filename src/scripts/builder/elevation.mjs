@@ -9,7 +9,7 @@
  * Returns SVG markup as a string. No page and no library, so the tests run it.
  * Sizes are millimetres: one unit in the drawing is one millimetre on the wall.
  */
-import { WALL_FILLER_MM, accessoryPlaces, colourOf, describe } from "./model.mjs";
+import { MIDRAIL_OVER_MM, WALL_FILLER_MM, accessoryPlaces, colourOf, describe } from "./model.mjs";
 
 const INK = "#221D18";
 const PLINTH = 100;
@@ -33,8 +33,9 @@ function door(s, x, y, w, h, fill, handleSide, handleY) {
   if (s.door === "shaker" || s.door === "slim") {
     const f = s.door === "slim" ? Math.min(45, w * 0.12) : Math.min(75, w * 0.22);
     const panel = `fill="none" stroke="${INK}" stroke-width="4" opacity=".55"`;
-    if (h > 1500) {
-      // A tall door's mid rail, the small panel below it, as in the 3D view (scene.mjs MID_RAIL).
+    if (h > MIDRAIL_OVER_MM) {
+      // A tall door's mid rail, the small panel below it, as in the 3D view (scene.mjs MID_RAIL), on
+      // the doors the price gives one (model.mjs MIDRAIL_OVER_MM, the price book's MIDRAIL_OVER).
       const rail = y + h - h * 0.34;
       out += rect(x + f, y + f, w - 2 * f, rail - f / 2 - y - f, panel);
       out += rect(x + f, rail + f / 2, w - 2 * f, y + h - f - rail - f / 2, panel);

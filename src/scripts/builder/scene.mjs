@@ -46,7 +46,7 @@ import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js"
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
 import { SMAAPass } from "three/addons/postprocessing/SMAAPass.js";
-import { COLOURS, DOORS, EXTRAS, HANDLES, HANDLE_FINISHES, INSIDES, INSIDE_FINISHES, WALL_FILLER_MM, accessoryPlaces, colourOf, describe, hingeCounts, normalise } from "./model.mjs";
+import { COLOURS, DOORS, EXTRAS, HANDLES, HANDLE_FINISHES, INSIDES, INSIDE_FINISHES, MIDRAIL_OVER_MM, WALL_FILLER_MM, accessoryPlaces, colourOf, describe, doorCounts, normalise } from "./model.mjs";
 
 /** Every colour on the page's own lists; anything else came from the wheel. */
 const LIST_HEXES = new Set(COLOURS.flat().map((c) => c.hex));
@@ -1050,8 +1050,9 @@ export function createView(canvas, { onLost, onRestored, onPhoto, prices } = {})
 
   function build(design, { inside = false, person = true } = {}) {
     const s = describe(design);
-    // The hinges on each door as the price counts them (per wardrobe section, or per alcove).
-    const hinges = hingeCounts(design, prices);
+    // Each section's or alcove's doors as the price has them: hinges a door, and a midrail or not.
+    const priced = doorCounts(design, prices);
+    const hinges = priced?.map((x) => x.hinges);
     const g = new THREE.Group();
     const lights = [];
     /** Every LED strip drawn, for the photo, which lights each one as a real rectangle of light (photo.mjs). */
@@ -1311,7 +1312,7 @@ export function createView(canvas, { onLost, onRestored, onPhoto, prices } = {})
      * wide on a thinner slab); or a Shaker frame, slim or standard, around a
      * set-back panel. `inner` adds a mirror to its inside face.
      */
-    const door = ({ hinge, x, y0, w, h, z, handleY, inner = false, withHandle = true, hinges: count = 2 }) => {
+    const door = ({ hinge, x, y0, w, h, z, handleY, inner = false, withHandle = true, hinges: count = 2, midrail }) => {
       const pivot = new THREE.Group();
       pivot.position.set(x, y0, z);
       pivot.userData.swing = hinge === "left" ? -1 : 1;
@@ -1354,8 +1355,9 @@ export function createView(canvas, { onLost, onRestored, onPhoto, prices } = {})
         pivot.add(reeds);
       } else {
         const f = s.door === "slim" ? Math.min(0.045, w * 0.2) : Math.max(0.055, Math.min(0.085, w * 0.2));
-        // A tall door has a mid rail, as most Shaker wardrobe doors do, the small panel below it.
-        const mid = h > 1.5 ? h * MID_RAIL : null;
+        // A tall door has a mid rail, as most Shaker wardrobe doors do, the small panel below it:
+        // where the price gives one (doorCounts; above MIDRAIL_OVER_MM with no price book).
+        const mid = (midrail ?? h > MIDRAIL_OVER_MM * MM) ? h * MID_RAIL : null;
         piece(finish, x0, 0, -DOOR_T, f, h, DOOR_T, opts);
         piece(finish, x0 + w - f, 0, -DOOR_T, f, h, DOOR_T, opts);
         piece(finishAcross, x0 + f, 0, -DOOR_T, w - 2 * f, f, DOOR_T, opts);
@@ -1376,7 +1378,7 @@ export function createView(canvas, { onLost, onRestored, onPhoto, prices } = {})
         handle(hinge === "left" ? w - 0.042 : -w + 0.042, handleY - y0, 0,
           { parent: pivot, edge: hinge === "left" ? w : -w, out: hinge === "left" ? 1 : -1, span: h });
       }
-      // A hinge plate on the carcass side for every hinge the price counts (hingeCounts, by the
+      // A hinge plate on the carcass side for every hinge the price counts (doorCounts, by the
       // door's height), seen once the door is open: the end ones 120mm in, the rest evenly between.
       const n = Math.max(2, Number(count) || 2);
       for (let k = 0; k < n; k++) {
@@ -1520,7 +1522,9 @@ export function createView(canvas, { onLost, onRestored, onPhoto, prices } = {})
       // Fillers to a wall, or an end panel on an open side (framed like the doors when they
       // are Shaker); the strip under the ceiling, set back a little so a shadow line runs
       // above the doors; and the plinth in the door finish, set back, as fitted work has it.
-      const midY = PLINTH + GAP + (doorH - 2 * GAP) * MID_RAIL;
+      // The end panel's frame has a mid rail where the doors do.
+      const tallDoors = priced?.[0]?.midrail ?? doorH - 2 * GAP > MIDRAIL_OVER_MM * MM;
+      const midY = tallDoors ? PLINTH + GAP + (doorH - 2 * GAP) * MID_RAIL : null;
       if (wallL) piece(finish, x0, 0, d - DOOR_T, WALL_FILL, h, DOOR_T);
       else { piece(finish, x0, 0, 0, T, h, d); shakerSide(x0, -1, 0, d, 0, h, midY); }
       if (wallR) piece(finish, x1 - WALL_FILL, 0, d - DOOR_T, WALL_FILL, h, DOOR_T);
@@ -1557,7 +1561,7 @@ export function createView(canvas, { onLost, onRestored, onPhoto, prices } = {})
             hinge, x: hinge === "left" ? left : left + dw - GAP, y0: PLINTH + GAP, w: dw - GAP, h: doorH - 2 * GAP, z: d,
             // Mirrors inside the doors from the left, as many as chosen (18 Dec 2026).
             handleY, inner: s.extras.includes("mirror") && index < Math.max(1, Number(s.mirrors) || 1),
-            hinges: hinges?.[si],
+            hinges: hinges?.[si], midrail: priced?.[si]?.midrail,
           });
         }
       });
@@ -1847,8 +1851,8 @@ export function createView(canvas, { onLost, onRestored, onPhoto, prices } = {})
         }
         const doorH = doorTop - PLINTH - GAP;
         const hy = PLINTH + GAP + doorH - 0.13;
-        door({ hinge: "left", x: ax + f + GAP / 2, y0: PLINTH + GAP, w: dw - GAP, h: doorH, z: baseD, handleY: hy, hinges: hinges?.[which] });
-        door({ hinge: "right", x: bx - f - GAP / 2, y0: PLINTH + GAP, w: dw - GAP, h: doorH, z: baseD, handleY: hy, hinges: hinges?.[which] });
+        door({ hinge: "left", x: ax + f + GAP / 2, y0: PLINTH + GAP, w: dw - GAP, h: doorH, z: baseD, handleY: hy, hinges: hinges?.[which], midrail: priced?.[which]?.midrail });
+        door({ hinge: "right", x: bx - f - GAP / 2, y0: PLINTH + GAP, w: dw - GAP, h: doorH, z: baseD, handleY: hy, hinges: hinges?.[which], midrail: priced?.[which]?.midrail });
         if (!inside) block(darkInside, ax + f, PLINTH + T, baseD - DOOR_T - 0.008, aw - 2 * f, doorTop - PLINTH - T, 0.002, { cast: false, receive: false });
         if (inside) {
           piece(carcass, ax + f, PLINTH + doorH * 0.5, 0.008, aw - 2 * f, T, baseD - 0.07, { r: 0.0015 });

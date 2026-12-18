@@ -21,7 +21,7 @@
  * constant below.
  */
 
-import { accessoryPlaces, hingesPerDoor, prepare, priceDesign } from "./costing.mjs";
+import { accessoryPlaces, doorsAsPriced, hingesPerDoor, prepare, priceDesign } from "./costing.mjs";
 
 /** Where each wardrobe accessory goes, one of each: the picture and the price both read it (costing.mjs). */
 export { accessoryPlaces };
@@ -420,6 +420,19 @@ export function hingeCounts(input, prices) {
   if (!prices?.book) return null;
   return hingesPerDoor(describe(input), prepared(prices.book));
 }
+
+/** Each section's or alcove's doors as priced: { hinges, midrail }. Null with no price book. */
+export function doorCounts(input, prices) {
+  if (!prices?.book) return null;
+  return doorsAsPriced(describe(input), prepared(prices.book));
+}
+
+/**
+ * A Shaker door taller than this, in mm, has a midrail: the price book's MIDRAIL_OVER (the market
+ * check, 18 Dec 2026: recommended above 1700mm). The flat drawing reads it here; the 3D view
+ * asks the price (doorCounts). tests/builder-costing.test.mjs checks the two agree.
+ */
+export const MIDRAIL_OVER_MM = 1700;
 
 /**
  * The guide price of a design, worked out part by part (a founder, 19 Nov
