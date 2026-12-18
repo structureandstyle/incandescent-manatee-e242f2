@@ -12,12 +12,23 @@ export const CANONICAL_HOST = "structureandstyle.co.uk";
 
 /**
  * Permanent redirects, checked before anything else. Returns the target URL
- * or null. www goes to the apex in one direction; the two retired addresses
+ * or null. www goes to the apex in one direction; the retired addresses
  * forward to their pages (netlify.toml says why each exists).
  */
 const PATH_REDIRECTS = [
-  { from: /^\/carpenter-hampstead-design(?:\/.*)?$/, to: "/carpenter-hampstead/" },
+  /* Hampstead moved to /areas/hampstead/ on 25 Nov 2026 (a founder: one address
+     pattern for every area). Both old addresses go straight there in one hop. */
+  { from: /^\/carpenter-hampstead-design(?:\/.*)?$/, to: "/areas/hampstead/" },
+  { from: /^\/carpenter-hampstead(?:\/.*)?$/, to: "/areas/hampstead/" },
   { from: /^\/carpenter-camden(?:\/.*)?$/, to: "/areas/camden/" },
+  /* Islington moved to /areas/islington/ when it was released on 26 Nov 2026. Its
+     old address was live but noindexed, so nothing ranked there; it forwards anyway. */
+  { from: /^\/carpenter-islington(?:\/.*)?$/, to: "/areas/islington/" },
+  /* 19 Nov 2026: every picture named "...-ai-..." was renamed without it (a
+     founder: "please do not add any AI generated stuff anywhere even in alt
+     text"). The old addresses, which Google may have seen, forward to the new
+     files. Not in netlify.toml: the site no longer runs there. */
+  { from: /^(\/images\/journal\/[A-Za-z0-9-]+?)-ai-([A-Za-z0-9.-]+)$/, to: (m) => `${m[1]}-${m[2]}` },
 ];
 
 /** wrangler dev on this machine runs over plain http and is left alone. */
@@ -42,7 +53,8 @@ export function redirectFor(url) {
     u.port = "";
   }
   for (const rule of PATH_REDIRECTS) {
-    if (rule.from.test(u.pathname)) return new URL(rule.to, u.origin).toString();
+    const m = u.pathname.match(rule.from);
+    if (m) return new URL(typeof rule.to === "function" ? rule.to(m) : rule.to, u.origin).toString();
   }
   return insecure ? u.toString() : null;
 }

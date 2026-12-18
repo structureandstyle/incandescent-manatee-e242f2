@@ -23,11 +23,34 @@ import worker from "../worker/index.mjs";
 
 test("www goes to the apex, and the retired addresses forward", () => {
   assert.equal(redirectFor("https://www.structureandstyle.co.uk/contact/?a=1"), "https://structureandstyle.co.uk/contact/?a=1");
-  assert.equal(redirectFor("https://structureandstyle.co.uk/carpenter-hampstead-design/"), "https://structureandstyle.co.uk/carpenter-hampstead/");
-  assert.equal(redirectFor("https://structureandstyle.co.uk/carpenter-hampstead-design"), "https://structureandstyle.co.uk/carpenter-hampstead/");
+  assert.equal(redirectFor("https://structureandstyle.co.uk/carpenter-hampstead-design/"), "https://structureandstyle.co.uk/areas/hampstead/");
+  assert.equal(redirectFor("https://structureandstyle.co.uk/carpenter-hampstead-design"), "https://structureandstyle.co.uk/areas/hampstead/");
   assert.equal(redirectFor("https://structureandstyle.co.uk/carpenter-camden/x"), "https://structureandstyle.co.uk/areas/camden/");
-  assert.equal(redirectFor("https://structureandstyle.co.uk/carpenter-hampstead/"), null);
+  // Islington's old address, 26 Nov 2026: one hop, with or without the slash.
+  assert.equal(redirectFor("https://structureandstyle.co.uk/carpenter-islington/"), "https://structureandstyle.co.uk/areas/islington/");
+  assert.equal(redirectFor("https://structureandstyle.co.uk/carpenter-islington"), "https://structureandstyle.co.uk/areas/islington/");
+  // Hampstead's own old address, 25 Nov 2026: one hop, any path under it, query kept as the others are.
+  assert.equal(redirectFor("https://structureandstyle.co.uk/carpenter-hampstead/"), "https://structureandstyle.co.uk/areas/hampstead/");
+  assert.equal(redirectFor("https://structureandstyle.co.uk/carpenter-hampstead"), "https://structureandstyle.co.uk/areas/hampstead/");
+  assert.equal(redirectFor("https://structureandstyle.co.uk/areas/hampstead/"), null);
   assert.equal(redirectFor("https://structureandstyle.co.uk/"), null);
+});
+
+test("the renamed pictures: an old ...-ai-... address forwards to the file without it (19 Nov 2026)", () => {
+  assert.equal(
+    redirectFor("https://structureandstyle.co.uk/images/journal/alcove-ai-below-cornice.webp"),
+    "https://structureandstyle.co.uk/images/journal/alcove-below-cornice.webp",
+  );
+  assert.equal(
+    redirectFor("https://structureandstyle.co.uk/images/journal/built-in-wardrobes-ai-panelled-wall-640w.webp"),
+    "https://structureandstyle.co.uk/images/journal/built-in-wardrobes-panelled-wall-640w.webp",
+  );
+  assert.equal(
+    redirectFor("http://structureandstyle.co.uk/images/journal/staircase-ai-oak-treads.webp"),
+    "https://structureandstyle.co.uk/images/journal/staircase-oak-treads.webp",
+  );
+  assert.equal(redirectFor("https://structureandstyle.co.uk/images/journal/alcove-guide-shaker.webp"), null);
+  assert.equal(redirectFor("https://structureandstyle.co.uk/images/journal/maintained-floor.webp"), null);
 });
 
 test("http goes to https in one hop, as Netlify forced it; wrangler dev on this machine is left alone", () => {

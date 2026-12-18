@@ -208,7 +208,7 @@ export const ANSWERS = {
   q56: { value: null, about: "Whether he is happy to be photographed. No portrait at this stage, 30 Aug 2026" },
 
   /**
-   * Area page: /carpenter-hampstead/. NOT QUESTIONNAIRE NUMBERS: area keys take
+   * Area page: /areas/hampstead/ (until 25 Nov 2026 /carpenter-hampstead/). NOT QUESTIONNAIRE NUMBERS: area keys take
    * names rather than the next numbers.
    *
    * Released 12 Nov 2026. The first version's four fact keys (areaHampstead1 to
@@ -277,9 +277,15 @@ export const ANSWERS = {
    * the page's question card, not given a key of its own, so the questions to him
    * stay few (a founder, 7 Nov 2026: use what we have).
    */
-  areaCamdenCheck: { value: null, about: "Kaspar has read the Camden page (/carpenter-camden/) on the review link and his changes are in" },
+  areaCamdenCheck: {
+    value: "Answered 25 Nov 2026: Kaspar read the page on the review link and sent 18 comments (23 Nov); all are in, word for word or with the changes named in our replies (24 Nov). Released on its own at a founder's go, 25 Nov.",
+    about: "Kaspar has read the Camden page (/areas/camden/) on the review link and his changes are in",
+  },
   areaPrimroseHillCheck: { value: null, about: "Kaspar has read the Primrose Hill page (/carpenter-primrose-hill/) on the review link and his changes are in" },
-  areaIslingtonCheck: { value: null, about: "Kaspar has read the Islington page (/carpenter-islington/) on the review link and his changes are in" },
+  areaIslingtonCheck: {
+    value: "Answered 26 Nov 2026: Kaspar read the page on the review link and sent 22 comments (saved 24 Nov); 21 are in word for word (26 Nov), and the 22nd, on the illustrations line, he answered to a founder: keep it. Released on its own at a founder's go, 26 Nov.",
+    about: "Kaspar has read the Islington page (/areas/islington/) on the review link and his changes are in",
+  },
   areaBelsizeParkCheck: { value: null, about: "Kaspar has read the Belsize Park page (/carpenter-belsize-park/) on the review link and his changes are in" },
   areaKentishTownCheck: { value: null, about: "Kaspar has read the Kentish Town page (/carpenter-kentish-town/) on the review link and his changes are in" },
   areaSwissCottageCheck: { value: null, about: "Kaspar has read the Swiss Cottage page (/carpenter-swiss-cottage/) on the review link and his changes are in" },
