@@ -528,6 +528,9 @@ export function createView(canvas, { onLost, onRestored, onPhoto } = {}) {
     gradePass = new ShaderPass(GRADE);
     composer.addPass(gradePass);
     smaaPass = new SMAAPass();
+    // A computer draws at twice the size and the browser shrinks it, which smooths the edges
+    // already: there it would only cost time, until a slow chip drops the size (drawFull).
+    smaaPass.enabled = small;
     composer.addPass(smaaPass);
   } catch {
     composer = null; // an older phone: the quick drawing is the drawing
@@ -776,7 +779,8 @@ export function createView(canvas, { onLost, onRestored, onPhoto } = {}) {
       if (!photo) {
         photoLoading ??= import("./photo.mjs");
         const { createPhoto } = await photoLoading;
-        if (lost || photo) return;
+        // Night may have been chosen while the tracer was loading: no daylight photo over it.
+        if (lost || photo || state.options.night) return;
         photo = createPhoto({
           renderer, camera, drawRaster: drawFull, forced: photoForced,
           onState: (kind, n, progress) => {
@@ -796,6 +800,7 @@ export function createView(canvas, { onLost, onRestored, onPhoto } = {}) {
           },
         });
       }
+      if (state.options.night) return;
       photo.show(scene, { version: sceneVersion, strips: state.strips, key: keyLight, environmentIntensity: PHOTO_ENV });
     } catch (e) {
       // Anything the tracer cannot do leaves the real-time picture as it was.
@@ -848,10 +853,16 @@ export function createView(canvas, { onLost, onRestored, onPhoto } = {}) {
     const normals = new THREE.Group();
     const instanced = aoPass ? new THREE.InstancedMesh(unitBox, aoPass.normalMaterial, 1) : null;
     if (aoPass) normals.add(new THREE.Mesh(unitBox, aoPass.normalMaterial), instanced);
+    // The last pass draws to the screen, which makes a shader of its own: the grade on a
+    // computer, the smoothing on a phone (or on a computer once a slow chip turns it on).
+    const toScreen = new THREE.Scene();
+    for (const m of [gradePass?.material, smaaPass?._materialBlend]) if (m) toScreen.add(new THREE.Mesh(tri, m));
     const keep = renderer.getRenderTarget();
     renderer.setRenderTarget(composer.readBuffer); // every pass but the last draws into a render target
     try {
-      return Promise.all([renderer.compileAsync(passes, camera), renderer.compileAsync(normals, camera, scene)])
+      const inTargets = [renderer.compileAsync(passes, camera), renderer.compileAsync(normals, camera, scene)];
+      renderer.setRenderTarget(null);
+      return Promise.all([...inTargets, renderer.compileAsync(toScreen, camera)])
         .finally(() => { instanced?.dispose(); tri.dispose(); });
     } finally {
       renderer.setRenderTarget(keep);
@@ -976,6 +987,7 @@ export function createView(canvas, { onLost, onRestored, onPhoto } = {}) {
         const ratio = ms > 140 ? 1.25 : 1.5;
         renderer.setPixelRatio(ratio);
         composer.setPixelRatio(ratio);
+        if (smaaPass) smaaPass.enabled = true; // no longer smoothed by drawing at twice the size
         canvas.dataset.dyoPixelRatio = String(ratio);
         setTimeout(resize, 0); // sized again, then drawn again, at the new ratio
       }
@@ -2339,6 +2351,8 @@ export function createView(canvas, { onLost, onRestored, onPhoto } = {}) {
     for (const geo of geos.values()) geo.dispose();
     for (const geo of [unitBox, softBox, ball, rod, plane, hangerGeo, knobGeo, ...Object.values(garmentGeos), ...capsules.values()]) geo.dispose();
     aoPass?.dispose();
+    gradePass?.dispose();
+    smaaPass?.dispose();
     bloomPass?.dispose();
     composer?.dispose();
     envTexture.dispose();
