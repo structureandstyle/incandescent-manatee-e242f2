@@ -26,6 +26,29 @@
  * version of the shared template.
  */
 
+/**
+ * One photograph placed inside a section of a service page's copy (1 Dec
+ * 2026). Service pages show no pictures outside a copy section (Kas, 6 Sep
+ * 2026), so this is the only way a photograph reaches one.
+ *
+ * The rules for what is said about a photograph (a founder and Kas, 24 Nov
+ * 2026, ops repo, SS_KASPAR_REVIEW_RULES.md K20): the alt text is one sentence
+ * about the joinery and nothing else (not what is in it or around it), and the
+ * only visible words are the service name. Both are written here, per
+ * picture, and nothing derives one from the other.
+ */
+export type Figure = {
+  /** The `file` of a photograph already in public/images/_selection.json. */
+  src: string;
+  /** One sentence about the joinery only. */
+  alt: string;
+  /** As in _selection.json; [slug].astro fails the build if they differ. */
+  width: number;
+  height: number;
+  /** The service name only, e.g. "Fitted wardrobes". Shown under the photograph and when it is enlarged. */
+  caption: string;
+};
+
 export type ServiceCopy = {
   /** Body paragraphs rendered after the photography, before the spec sections. */
   intro: string[];
@@ -38,7 +61,14 @@ export type ServiceCopy = {
    */
   leads?: Record<string, string>;
   /** Extra sections. Set `after` to place one after a named shared section. */
-  sections: { meta: string; heading: string; body: string[]; after?: string }[];
+  sections: {
+    meta: string;
+    heading: string;
+    body: string[];
+    after?: string;
+    /** Photographs in this section, drawn between its heading and its body. */
+    figures?: { items: Figure[] }[];
+  }[];
   /**
    * Guide-price tables, rendered directly after the cost section. Source:
    * the client's pricing document, 31 Aug 2026 (ops repo,

@@ -17,6 +17,7 @@
  */
 import Base from "../layouts/Base.astro";
 import Value from "../components/Value.astro";
+import CopyFigures from "../components/CopyFigures.astro";
 import Wrap from "../components/ds/Wrap.astro";
 import Display from "../components/ds/Display.astro";
 import Kicker from "../components/ds/Kicker.astro";
@@ -111,6 +112,26 @@ const copy = SERVICE_COPY[service.slug];
  * 2026, see the note in the markup below.
  */
 const sel = selection as Record<string, { file: string; w: number; h: number }[]>;
+
+/**
+ * Photographs placed inside a copy section (service-copy.ts `figures`, 1 Dec
+ * 2026). Each must be one the registry already holds, at the size the registry
+ * records: the srcset and the plate's aspect ratio are worked out from the
+ * numbers typed into the copy file, so a wrong pair would crop the picture
+ * or mislead the browser without anything failing.
+ */
+const registered = new Map(Object.values(sel).flat().map((s) => [s.file, s]));
+for (const sec of copy?.sections ?? []) {
+  for (const group of sec.figures ?? []) {
+    for (const f of group.items) {
+      const entry = registered.get(f.src);
+      if (!entry) throw new Error(`${service.slug}: figure ${f.src} is not in public/images/_selection.json`);
+      if (entry.w !== f.width || entry.h !== f.height) {
+        throw new Error(`${service.slug}: figure ${f.src} is ${f.width} x ${f.height} in service-copy.ts but ${entry.w} x ${entry.h} in _selection.json`);
+      }
+    }
+  }
+}
 
 /**
  * This page's own share image, 5 September 2026.
@@ -460,6 +481,7 @@ const SECTIONS: Section[] = [
         {copy?.sections.filter((sec) => sec.after === section.id).map((sec) => (
           <Wrap style="padding-bottom:var(--section-y)">
             <SectionHead meta={sec.meta} level={4}>{sec.heading}</SectionHead>
+            {sec.figures?.map((g) => <CopyFigures items={g.items} />)}
             <div style="max-width:var(--measure)">
               {sec.body.map((p, i) => (
                 <p style={i ? "margin-top:var(--space-10)" : undefined}>{p}</p>
@@ -473,6 +495,7 @@ const SECTIONS: Section[] = [
     {copy && copy.sections.filter((sec) => !sec.after).map((sec) => (
       <Wrap style="padding-bottom:var(--section-y)">
         <SectionHead meta={sec.meta} level={4}>{sec.heading}</SectionHead>
+        {sec.figures?.map((g) => <CopyFigures items={g.items} />)}
         <div style="max-width:var(--measure)">
           {sec.body.map((p, i) => (
             <p style={i ? "margin-top:var(--space-10)" : undefined}>{p}</p>
